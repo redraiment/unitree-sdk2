@@ -1,0 +1,127 @@
+# unitree-sdk2
+
+Unitree SDK2 的异步 Rust 客户端与 DDS 消息类型。协议行为以 C++ SDK 为准，并在适用时补充 Python 独有的功能。不包含 RPC 服务端实现和电脑实体游戏手柄输入。
+
+SDK 的协议逻辑与机器人业务逻辑使用 Rust 实现。现有的 `cyclonedds` 依赖通过原生 Eclipse CycloneDDS C 库提供 DDS 传输。
+
+## 设备 feature
+
+默认不启用任何设备。请启用所使用设备对应的 feature：
+
+```toml
+[dependencies]
+unitree-sdk2 = { path = "../unitree-sdk2", features = ["g1"] }
+```
+
+| Feature | 接口 |
+| --- | --- |
+| `go2`, `go2w` | 运动控制、避障、机器人状态、配置、VUI、视频、UTrack |
+| `b2`, `b2w` | 运动控制、机器人状态、配置、前后摄像头视频、Python 版 VUI |
+| `g1`, `g1d` | 运动控制、机械臂动作、音频、AGV |
+| `h1` | 运动控制与里程计 |
+| `h2` | 运动控制与机械臂动作 |
+| `r1` | 运动控制与音频 |
+| `a2`, `as2` | 运动控制与音频 |
+| `all-robots` | 以上全部功能 |
+
+轮式型号复用其上游对应设备的客户端模块。RPC、通道、运动模式切换、ROS 消息类型和运行时工具为共享功能。设备 IDL 模块仅由需要它们的设备 feature 启用。
+
+## 启动时配置网络
+
+在应用程序的启动环境中设置 `CYCLONEDDS_URI`。它接受内联的 CycloneDDS XML，也接受配置文件 URI，例如 `file:///absolute/path/cyclonedds.xml`。以下示例在启动应用前选择 `eth0`：
+
+```sh
+export CYCLONEDDS_URI='<CycloneDDS><Domain Id="any"><General><Interfaces><NetworkInterface name="eth0"/></Interfaces></General></Domain></CycloneDDS>'
+```
+
+请将 `eth0` 替换为连接机器人的网卡名称。CycloneDDS 首次创建 domain 时读取配置；加入已有 domain 的 participant 会复用该 domain 的配置。也可以在启动 XML 中为不同 domain 指定配置。未设置此变量时，CycloneDDS 使用默认的自动网卡选择。
+
+`ChannelFactory::new(domain_id)` 使用上述启动配置。`ChannelFactory::with_qos(domain_id, qos)` 还接受 participant 和端点的 QoS 策略，但不负责配置网卡。SDK 仅使用公开的 `cyclonedds` API；其原生绑定仍作为 `cyclonedds` 的间接依赖存在。
+
+也可以调用 `ChannelFactory::with_interface(domain_id, network_interface)`，生成所选 domain 的 XML 并立即覆盖 `CYCLONEDDS_URI`。它是返回 future 的普通函数：必须在单线程启动阶段、**创建 Tokio、DDS 或其他线程之前**调用，再在 Tokio 内等待该 future。不要在 `#[tokio::main]` 内调用。公开函数不要求调用者编写 `unsafe` 块，但内部的 `std::env::set_var` 仍要求其他线程不能访问环境变量。在 Unix 上违反这一要求可能导致未定义行为；SDK 无法强制保证这一前提。
+
+```rust,no_run,standalone_crate
+use unitree_sdk2::channel::ChannelFactory;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Single-threaded startup: set the environment before creating Tokio.
+    let initialization = ChannelFactory::with_interface(0, "eth0");
+    let runtime = tokio::runtime::Runtime::new()?;
+    runtime.block_on(async move {
+        let factory = initialization.await?;
+        // Create subscribers and clients here.
+        factory.close().await
+    })?;
+    Ok(())
+}
+```
+
+该方法替换整个配置，不合并已有设置。它影响当前进程及随后继承其环境的子进程，不改变父 shell 或持久化系统设置。取消 future、初始化失败或关闭工厂都不会恢复原值；初始化完成前应保持配置不变。已有 domain 保留原来的配置。如需为多个 domain 使用不同网卡，请通过完整的启动 XML 配合 `ChannelFactory::new(domain_id)` 实现。
+
+## 读取机器人状态
+
+以下示例只订阅状态，不发送运动指令。请先在启动环境中配置本地网络接口，再在 Tokio 运行时中执行。
+
+```rust,no_run,standalone_crate
+# #[cfg(feature = "g1")]
+# async fn example() -> unitree_sdk2::Result<()> {
+use unitree_sdk2::{channel::ChannelFactory, idl::hg::LowState};
+
+let factory = ChannelFactory::new(0).await?;
+let subscriber = factory.subscriber::<LowState>("rt/lowstate").await?;
+let state = subscriber.recv().await?;
+let valid_crc = state.verify_crc();
+# let _ = valid_crc;
+subscriber.close().await?;
+factory.close().await?;
+# Ok(())
+# }
+```
+
+`ChannelFactory` 显式持有 DDS participant 的所有权。相关客户端可以通过传递或克隆工厂来共享它，无需可变的全局单例。主题名称和 DDS 类型名称保持与上游一致。
+
+## 服务客户端
+
+```rust,no_run,standalone_crate
+# #[cfg(feature = "g1")]
+# async fn example(factory: &unitree_sdk2::channel::ChannelFactory) -> unitree_sdk2::Result<()> {
+use std::time::Duration;
+use unitree_sdk2::robots::g1::loco::LocoClient;
+
+let client = LocoClient::connect(factory).await?;
+client.transport().set_timeout(Duration::from_secs(2));
+let fsm_id = client.get_fsm_id().await?;
+# let _ = fsm_id;
+# Ok(())
+# }
+```
+
+客户端提供类型明确的方法，并共享 `RpcClient` 传输层。需要上游数值错误码时，可调用 `Error::code()`。二进制图像和 PCM 载荷保留为字节数据。JSON 字符串转义和类型化响应解析使用 Serde。
+
+可以通过 `RpcClient::with_lease` 附加租约。`LeaseClient::connect` 接受显式的持有者上下文（上游约定为 `hostname/service/pid`），以服务端返回的微秒租期的 30% 为间隔续租；当服务端报告租约已不存在时，重新申请租约。释放最后一个租约句柄或调用 `close` 即可停止续租。
+
+## 异步执行与生命周期
+
+所有网络等待、休眠和用户回调均使用 Tokio。原生 DDS 实体的创建、缓存读取、写入与销毁在 Tokio 阻塞线程池中执行，不阻塞异步工作线程。原生 DDS 接收回调负责验证未读样本、记录到达时间并通知等待中的任务。通过跟踪样本状态，延迟接收不会刷新旧消息的到达时间；即使接收操作抢先于原生回调执行，也能记录新消息的到达。
+
+RPC future 被释放或超时后，会立即注销其请求 ID。克隆的客户端支持并发调用和乱序响应。接收操作取消后，正在执行的原生操作已取出的样本仍会保留。关闭接收端或回调订阅时，会等待这些接收操作结束。最后一个共享所有者释放后，原生资源才完成销毁；并发写入或原生回调可能在 `close` 返回后短暂保留所有权。请在关闭运行时之前完成未结束的操作，并关闭所有句柄。释放句柄会在创建资源时捕获的运行时上安排销毁任务，因此该运行时必须仍在运行。
+
+`utils::joystick` 对机器人的 40 字节 `wireless_remote` 数据进行编解码，并包含与 C++ 一致的按键边沿检测和摇杆轴平滑处理。Tokio 的 `oneshot`、`JoinHandle` 和同步原语替代了上游自定义的 future／线程封装。`utils` 还提供有界队列、周期任务和频率采样，且不进行同步控制台输出。
+
+## 验证
+
+测试以内联 `#[cfg(test)] mod tests` 的形式编写；没有将上游示例或测试程序直接移植为测试套件。
+
+请在 crate 根目录执行以下命令。原生测试要求 `CYCLONEDDS_URI` 的内容与提供的回环 XML 一致，并在创建 participant 前检查配置，避免未配置的测试自动选择机器人网卡。`sh scripts/check.sh` 会自动设置该配置，并检查每个设备 feature。
+
+```sh
+export CYCLONEDDS_URI="$(cat config/cyclonedds-loopback.xml)"
+cargo test --all-features
+cargo test --no-default-features
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+```
+
+测试套件将所有 DDS 消息编码与独立的二进制测试样本进行比较，校验由 C++ 类型计算得到的 CRC，捕获设备 API 请求，并验证 RPC 取消、超时、失败和响应分发。DDS 本机测试验证真实的发布／订阅传输。硬件行为仍需针对目标机器人及其固件进行验证。
+
+API 覆盖范围及已知 C++／Python 差异详见[客户端覆盖情况](docs/client-coverage.zh.md)。
