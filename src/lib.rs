@@ -1,8 +1,7 @@
-//! Unitree SDK2 clients and DDS messages, with asynchronous Tokio I/O.
+//! 使用 Tokio 异步 I/O 的宇树 SDK2 客户端和 DDS 消息。
 //!
-//! Enable the feature matching your robot. Common RPC and channel functionality
-//! remains available without a device feature. SDK logic is implemented in
-//! Rust; the DDS transport uses native Eclipse CycloneDDS through FFI bindings.
+//! 启用与机器人匹配的功能特性。通用 RPC 和通道功能在未启用设备特性时仍可使用。
+//! SDK 逻辑使用 Rust 实现；DDS 传输通过 FFI 绑定调用原生 Eclipse CycloneDDS。
 
 #![doc = include_str!("../README.md")]
 

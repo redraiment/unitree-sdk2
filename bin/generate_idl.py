@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Regenerate DDS bindings and independent XCDR1 fixtures from SDK2 C++ headers.
+"""根据 SDK2 C++ 头文件重新生成 DDS 绑定及独立的 XCDR1 测试数据。
 
-Run from any directory with --cpp /path/to/unitree_sdk2. This maintenance tool
-is not invoked by Cargo and introduces no Python requirement for SDK users.
-The C++ member declarations and XTypes metadata are the authoritative inputs.
+可在任意目录通过 --cpp /path/to/unitree_sdk2 运行。此维护工具不会由 Cargo 调用，
+因此 SDK 用户无需安装 Python。以 C++ 成员声明及 XTypes 元数据为权威输入。
 """
 from __future__ import annotations
 import argparse
@@ -147,8 +146,8 @@ def generate(messages):
     target = ROOT / 'src/idl'
     for m in messages: by_module[m['module']].append(m)
     for module, items in by_module.items():
-        lines = ['//! DDS message declarations matching the upstream C++ IDL.',
-                 '//! Regenerate with `python3 scripts/generate_idl.py --cpp ../unitree_sdk2`.', '']
+        lines = ['//! 与上游 C++ IDL 一致的 DDS 消息声明。',
+                 '//! 使用 `python3 bin/generate_idl.py --cpp ../unitree_sdk2` 重新生成。', '']
         metadata = target / 'metadata' / module
         fixtures = target / 'fixtures' / module
         metadata.mkdir(parents=True, exist_ok=True)
@@ -160,7 +159,7 @@ def generate(messages):
                 path = f'metadata/{module}/{name}.{kind}.bin'
                 (target / path).write_bytes(blob)
                 lines.append(f'const {prefix}_{kind.upper()}: &[u8] = include_bytes!("{path}");')
-            lines += ['', f'/// `{m["typename"]}` from `{m["source"]}`.',
+            lines += ['', f'/// `{m["typename"]}`，来源：`{m["source"]}`。',
                       f'#[derive(Clone, Debug, PartialEq{", Default" if not any(t[0] == "array" and t[2] > 32 for _, t in m["fields"]) else ""})]',
                       f'pub struct {name} {{']
             lines += [f'    pub {field_name(f)}: {rust_type(t)},' for f, t in m['fields']]
@@ -209,7 +208,7 @@ def assign(ty,value,expr):
 
 
 def generate_cpp_crc(cpp):
-    """Compile the upstream classes to validate the native packet ABI and CRC."""
+    """编译上游类，验证原生数据包的 ABI 和 CRC。"""
     import os
     compiler = os.environ.get('CXX', 'clang++')
     head='''#include <cstdio>

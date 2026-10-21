@@ -1,6 +1,6 @@
-//! Process-boundary tests shared verbatim with the pre-migration SDK.
-//! Set UNITREE_DDS_PEER_TEST_BINARY to another SDK's test executable to check
-//! interoperability. Without it, a second instance of this executable is used.
+//! 与迁移前 SDK 共享同一份源码的跨进程测试。
+//! 将 UNITREE_DDS_PEER_TEST_BINARY 设置为另一版本 SDK 的测试可执行文件可检查互操作性。
+//! 未设置时，使用本可执行文件的第二个实例。
 
 use crate::{
     channel::{ChannelFactory, ChannelQos},
@@ -40,7 +40,7 @@ impl PeerProcess {
 impl Drop for PeerProcess {
     fn drop(&mut self) {
         if let Some(mut child) = self.0.take() {
-            // Reap the peer even when an assertion or a timeout unwinds us.
+            // 即使断言失败或超时导致栈展开，也要回收对端进程。
             let _ = child.kill();
             let _ = child.wait();
         }
@@ -58,8 +58,7 @@ fn require_loopback() {
 async fn exchange(factory: &ChannelFactory, token: &str, peer: bool) -> Vec<Cleanup> {
     let mut cleanup: Vec<Cleanup> = Vec::new();
 
-    // Concrete types keep this source independent of either version's
-    // transport trait and derive macro.
+    // 使用具体类型，使此源码不依赖任一版本的传输 trait 或派生宏。
     macro_rules! exchange_type {
         ($ty:ty) => {{
             let typename = stringify!($ty).replace("::", "_").replace(' ', "");
@@ -99,9 +98,8 @@ async fn exchange(factory: &ChannelFactory, token: &str, peer: bool) -> Vec<Clea
                 }
             }
             reader.close().await.unwrap();
-            // Keep every writer alive until the parent's completion message
-            // confirms receipt of the last reply. This also prevents teardown
-            // from discarding asynchronously transmitted data.
+            // 保留所有写入器，直到父进程发来完成消息，确认收到最后一条回复。
+            // 这也能避免析构丢弃异步发送中的数据。
             cleanup.push(Box::pin(writer.close()));
         }};
     }

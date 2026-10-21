@@ -1,11 +1,11 @@
-//! Explicitly sized hand messages, complementing the C++ zero/empty defaults.
+//! 显式指定大小的手部消息，补充 C++ 的全零或空默认值。
 use super::hg::{HandCmd, HandState, MotorCmd, MotorState, PressSensorState};
 
 impl HandCmd {
-    /// Create a zeroed hand command with the requested number of motors.
+    /// 创建全零的手部指令，并指定电机数量。
     ///
-    /// `with_motor_count(7)` reproduces Python `idl/default.py`'s hand command.
-    /// [`Default`] follows C++ and leaves the variable-length sequence empty.
+    /// `with_motor_count(7)` 复现 Python `idl/default.py` 的手部指令。
+    /// [`Default`] 遵循 C++ 行为，将变长序列保留为空。
     pub fn with_motor_count(motor_count: usize) -> Self {
         Self {
             motor_cmd: vec![MotorCmd::default(); motor_count],
@@ -15,10 +15,10 @@ impl HandCmd {
 }
 
 impl HandState {
-    /// Create a zeroed hand state with explicitly sized component sequences.
+    /// 创建全零的手部状态，并显式指定各组件序列的大小。
     ///
-    /// Python `idl/default.py` uses `(7, 7)`. The C++ Dex3 example uses `(7, 9)`;
-    /// these are distinct choices, so neither is imposed on [`Default`].
+    /// Python `idl/default.py` 使用 `(7, 7)`，C++ Dex3 示例使用 `(7, 9)`；
+    /// 这两种选择不同，因此 [`Default`] 均不默认采用。
     pub fn with_counts(motor_count: usize, pressure_sensor_count: usize) -> Self {
         Self {
             motor_state: vec![MotorState::default(); motor_count],
@@ -42,8 +42,8 @@ mod tests {
         assert_eq!(python_command.motor_cmd.len(), 7);
         assert_eq!(python_state.motor_state.len(), 7);
         assert_eq!(python_state.press_sensor_state.len(), 7);
-        // Every initialized motor is independently owned, like the Python
-        // list comprehension rather than a repeated reference to one object.
+        // 每个初始化的电机都独立拥有其数据，类似 Python 的列表推导式，
+        // 而非重复引用同一个对象。
         python_command.motor_cmd[0].q = 1.0;
         assert_eq!(python_command.motor_cmd[1].q, 0.0);
         let cpp_dex3_state = HandState::with_counts(7, 9);

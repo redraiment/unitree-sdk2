@@ -1,85 +1,85 @@
-# High-level client coverage
+# 高层客户端覆盖情况
 
-The implementation uses the C++ SDK as the protocol authority. Headers with inline implementations were inspected directly. For declaration-only clients, `objdump -dr -C lib/x86_64/libunitree_sdk2.a` supplied call overloads, payload types, API registration, and local return codes; the Python implementation was used as a secondary reference. No C++ library is linked into the Rust library.
+本实现以 C++ SDK 的协议行为为准。对于包含内联实现的头文件，直接审查其代码；对于仅有声明的客户端，通过 `objdump -dr -C lib/x86_64/libunitree_sdk2.a` 核对调用重载、载荷类型、API 注册和本地返回码，Python 实现作为辅助参考。Rust 库不链接任何 C++ 库。
 
-| Device | Client | C++ methods¹ | Rust methods² | Evidence |
+| 设备 | 客户端 | C++ 方法数¹ | Rust 方法数² | 依据 |
 |---|---|---:|---:|---|
-| a2 | audio | 6 | 6 | C++ inline |
-| a2 | sport | 22 | 22 | C++ inline |
-| as2 | audio | 6 | 6 | C++ inline |
-| as2 | sport | 32 | 32 | C++ inline |
-| b2 | back_video | 1 | 1 | C++ header + x86_64 archive |
-| b2 | config | 5 | 5 | C++ header + x86_64 archive |
-| b2 | front_video | 1 | 1 | C++ header + x86_64 archive |
-| b2 | motion_switcher | 5 | 5 | C++ header + x86_64 archive |
-| b2 | robot_state | 6 | 6 | C++ header + x86_64 archive |
-| b2 | sport | 23 | 24 | C++ header + x86_64 archive |
-| g1 | agv | 2 | 2 | C++ inline |
-| g1 | arm | 4 | 4 | C++ inline |
-| g1 | audio | 6 | 6 | C++ inline |
-| g1 | loco | 33 | 36 | C++ inline |
-| go2 | config | 5 | 5 | C++ header + x86_64 archive |
-| go2 | obstacles_avoid | 6 | 6 | C++ header + x86_64 archive |
-| go2 | robot_state | 3 | 3 | C++ header + x86_64 archive |
-| go2 | sport | 39 | 41 | C++ header + x86_64 archive |
-| go2 | utrack | 3 | 3 | C++ header + x86_64 archive |
-| go2 | video | 1 | 1 | C++ header + x86_64 archive |
-| go2 | vui | 6 | 6 | C++ header + x86_64 archive |
-| h1 | loco | 32 | 32 | C++ inline |
-| h2 | arm | 4 | 4 | C++ inline |
-| h2 | loco | 35 | 35 | C++ inline |
-| r1 | audio | 6 | 6 | C++ inline |
-| r1 | loco | 13 | 13 | C++ inline |
-| b2 | vui | — | 6 | Python-only client |
+| a2 | audio | 6 | 6 | C++ 内联实现 |
+| a2 | sport | 22 | 22 | C++ 内联实现 |
+| as2 | audio | 6 | 6 | C++ 内联实现 |
+| as2 | sport | 32 | 32 | C++ 内联实现 |
+| b2 | back_video | 1 | 1 | C++ 头文件与 x86_64 静态库 |
+| b2 | config | 5 | 5 | C++ 头文件与 x86_64 静态库 |
+| b2 | front_video | 1 | 1 | C++ 头文件与 x86_64 静态库 |
+| b2 | motion_switcher | 5 | 5 | C++ 头文件与 x86_64 静态库 |
+| b2 | robot_state | 6 | 6 | C++ 头文件与 x86_64 静态库 |
+| b2 | sport | 23 | 24 | C++ 头文件与 x86_64 静态库 |
+| g1 | agv | 2 | 2 | C++ 内联实现 |
+| g1 | arm | 4 | 4 | C++ 内联实现 |
+| g1 | audio | 6 | 6 | C++ 内联实现 |
+| g1 | loco | 33 | 36 | C++ 内联实现 |
+| go2 | config | 5 | 5 | C++ 头文件与 x86_64 静态库 |
+| go2 | obstacles_avoid | 6 | 6 | C++ 头文件与 x86_64 静态库 |
+| go2 | robot_state | 3 | 3 | C++ 头文件与 x86_64 静态库 |
+| go2 | sport | 39 | 41 | C++ 头文件与 x86_64 静态库 |
+| go2 | utrack | 3 | 3 | C++ 头文件与 x86_64 静态库 |
+| go2 | video | 1 | 1 | C++ 头文件与 x86_64 静态库 |
+| go2 | vui | 6 | 6 | C++ 头文件与 x86_64 静态库 |
+| h1 | loco | 32 | 32 | C++ 内联实现 |
+| h2 | arm | 4 | 4 | C++ 内联实现 |
+| h2 | loco | 35 | 35 | C++ 内联实现 |
+| r1 | audio | 6 | 6 | C++ 内联实现 |
+| r1 | loco | 13 | 13 | C++ 内联实现 |
+| b2 | vui | — | 6 | Python 独有客户端 |
 
-¹ Excludes constructors/destructors and `Init`, includes C++ overloads. `SubscribeChangeStatus` is counted separately below because it returns `void`.
-² Excludes constructors, connection helpers, transport accessors, and subscription methods. Rust renames overloaded methods and exposes typed return values instead of output references. G1 includes three Python-only transition helpers; Go2 keeps both auto-recovery spellings. `move` is written `r#move` because it is a Rust keyword.
+¹ 不计构造函数、析构函数和 `Init`，包含 C++ 重载方法。`SubscribeChangeStatus` 的返回类型为 `void`，因此在下文单独说明。
+² 不计构造函数、连接辅助方法、传输层访问方法和订阅方法。Rust 为重载方法分别命名，并使用类型明确的返回值替代输出引用。G1 包含三个 Python 独有的状态转换辅助方法；Go2 保留自动恢复方法的两种拼写。由于 `move` 是 Rust 关键字，代码中使用 `r#move`。
 
-Cross-device `robots::motion_switcher` is always available, and `b2::motion_switcher` re-exports it. `go2w`, `b2w`, and `g1d` feature/module aliases reuse the corresponding upstream device service contracts.
+跨设备共享的 `robots::motion_switcher` 始终可用，`b2::motion_switcher` 会重新导出它。`go2w`、`b2w` 和 `g1d` 的 feature／模块别名复用上游对应设备的服务约定。
 
-## Deliberate C++ precedence
+## 明确采用 C++ 行为的差异
 
-| Operation | C++ behavior implemented | Python difference |
+| 操作 | 已实现的 C++ 行为 | Python 差异 |
 |---|---|---|
-| Most no-argument methods | Empty parameter string | Serializes `{}` |
-| Go2 `Euler` | No reply | Waits for reply |
+| 大多数无参数方法 | 参数为空字符串 | 序列化为 `{}` |
+| Go2 `Euler` | 无需回复 | 等待回复 |
 | Go2 `FreeWalk` | `{"data":true}` | `{}` |
-| B2 `Move` | Waits for reply | No reply |
-| B2 `MoveToPos` | Keys `x`, `y`, `z`; yaw in `z` | Uses `yaw` |
-| B2 continuous gait / handstand / auto recovery | Boolean payload | Python annotations accept integers |
-| B2 trajectory with length other than 30 | Returns SDK error `-3`, verified in archive | Returns `4101` |
-| Go2 obstacle avoidance movement | Waits for reply for velocity, incremental position, and absolute position | No reply |
-| G1 preset arm action | `{"action_id":id}` | `{"data":id}` |
-| G1 `right kiss` preset | ID `12` | ID `13` |
-| G1 custom arm action name | Raw string interpolation, as in C++ | No corresponding method |
-| G1 `SwitchToUserCtrl` | `{"data":false}`, C++ default-initialized boolean | Same behavior in current Python |
-| Audio stream | Parameter plus binary, no reply | Waits for reply via request-with-parameter-and-binary helper |
-| Audio stop | Awaits the attempt and discards its status | Same behavior in current Python |
-| Audio TTS | Wrapping `u32` counter cast to `i32`; speaker ID cast to `u16` | Python integers are unbounded |
-| Audio volume | C++ cast from `i32` response to `u8` | Python returns an untyped JSON object |
-| H2 available FSM IDs | Zip IDs/names, truncate to shorter list | Return parallel lists |
+| B2 `Move` | 等待回复 | 无需回复 |
+| B2 `MoveToPos` | 使用 `x`、`y`、`z` 字段；偏航角放在 `z` 中 | 使用 `yaw` |
+| B2 连续步态／倒立／自动恢复 | 布尔类型载荷 | Python 类型标注接受整数 |
+| B2 轨迹长度不为 30 | 返回 SDK 错误 `-3`，已通过静态库核实 | 返回 `4101` |
+| Go2 避障运动 | 速度、增量位置和绝对位置指令均等待回复 | 无需回复 |
+| G1 预设机械臂动作 | `{"action_id":id}` | `{"data":id}` |
+| G1 `right kiss` 预设 | ID 为 `12` | ID 为 `13` |
+| G1 自定义机械臂动作名称 | 与 C++ 一样，直接进行字符串插值 | 无对应方法 |
+| G1 `SwitchToUserCtrl` | `{"data":false}`，使用 C++ 默认初始化的布尔值 | 当前 Python 实现行为相同 |
+| 音频流 | 参数加二进制数据，无需回复 | 通过同时携带参数与二进制数据的请求辅助方法等待回复 |
+| 停止音频 | 等待调用完成，但丢弃其返回状态 | 当前 Python 实现行为相同 |
+| 音频 TTS | 溢出回绕的 `u32` 计数器转换为 `i32`；发音人 ID 转换为 `u16` | Python 整数不受固定位宽限制 |
+| 音频音量 | 按 C++ 规则，将响应中的 `i32` 转换为 `u8` | Python 返回未类型化的 JSON 对象 |
+| H2 可用 FSM ID | 将 ID 与名称逐项配对，截断到较短列表的长度 | 返回两个并列列表 |
 
-Suspected upstream defects are intentionally not corrected. In particular, the G1 right-kiss alias and unescaped custom-action name are preserved pending user approval for a behavior change. JSON object key ordering and insignificant whitespace are not treated as protocol differences.
+对于疑似上游缺陷，保持原有行为，不自行修正。尤其是 G1 的 right-kiss 别名和未转义的自定义动作名称，需要用户批准行为变更后才会调整。JSON 对象键的顺序和无语义影响的空白不视为协议差异。
 
-## C++ response parsing
+## C++ 响应解析
 
-The response decoders preserve the source JSON conversion rules as well as ordinary, correctly typed responses:
+响应解码器不仅处理常规、类型正确的响应，也保留源实现的 JSON 转换规则：
 
-- Integer fields use `AnyNumberCast` semantics: numeric floating-point values truncate toward zero; integral values narrow to the destination width. Boolean and string tokens are rejected for integer fields. Boolean fields accept both boolean tokens and numeric values, with zero meaning false. Floating-point values outside the integer destination range are rejected because C++ does not define that conversion.
-- Go2/B2 `ServiceSwitch` validates the response's required string `name` before interpreting numeric `status`; it does not compare the returned name with the requested name. Only status `5` becomes local error `5202`; other statuses except `0`/`1` become `5201`.
-- B2 `LowPowerSwitch` ignores its successful response body and propagates RPC status unchanged. `LowPowerStatus` returns the decoded integer status without inventing a local `5204` mapping. The declared `5203`/`5204` constants remain available.
-- Go2/B2 `meta_json` serializes the decoded metadata structure, retaining only `name`, `lastModified`, `size`, and `epoch`. Unknown fields at either JSON level are ignored.
-- Direct C++ vector/map decoders accept null or an empty response string as an empty collection. Nested collection fields also accept null or omission. A Jsonize response object itself is required: null, scalar, or array roots are rejected. These distinctions apply to service lists, package module versions, humanoid phases, H2 available FSM IDs, and A2/AS2 state maps.
-- H1's seven query methods and A2/AS2 `GetState` parse before returning RPC status. A malformed response therefore produces a JSON error even when RPC status is nonzero. H1 also attempts to decode an empty response after a transport failure, yielding a JSON error. A2/AS2 decode that empty response as an empty map and then propagate the transport error. `ClientTransport::call_with_status` retains status and payload so this ordering is preserved.
+- 整数字段遵循 `AnyNumberCast` 语义：浮点数向零截断，整数按目标位宽窄化。整数字段拒绝布尔值和字符串。布尔字段既接受布尔值，也接受数值，其中零表示假。超出目标整数范围的浮点数会被拒绝，因为 C++ 未定义这种转换的行为。
+- Go2／B2 的 `ServiceSwitch` 会先验证响应中必需的字符串字段 `name`，再解释数值字段 `status`；不会将返回名称与请求名称进行比较。只有状态 `5` 转换为本地错误 `5202`；除 `0`／`1` 外的其余状态转换为 `5201`。
+- B2 的 `LowPowerSwitch` 忽略成功响应的正文，原样传递 RPC 状态。`LowPowerStatus` 返回解码后的整数状态，不额外将其映射为本地错误 `5204`。已声明的 `5203`／`5204` 常量仍然保留。
+- Go2／B2 的 `meta_json` 对解码后的元数据结构重新序列化，仅保留 `name`、`lastModified`、`size` 和 `epoch`。两个 JSON 层级中的未知字段均被忽略。
+- C++ 直接解码 vector／map 时，将 null 或空响应字符串视为空集合。嵌套集合字段也接受 null 或字段缺省。但 Jsonize 响应本身必须是对象，根节点为 null、标量或数组时会被拒绝。这些区别适用于服务列表、软件包模块版本、人形机器人的相位、H2 可用 FSM ID，以及 A2／AS2 的状态映射。
+- H1 的七个查询方法及 A2／AS2 的 `GetState` 会先解析响应，再返回 RPC 状态。因此，即使 RPC 状态非零，格式错误的响应仍会优先产生 JSON 错误。H1 在传输失败后也会尝试解码空响应，因此返回 JSON 错误。A2／AS2 则将空响应解码为空映射，再传递原始传输错误。`ClientTransport::call_with_status` 保留状态和载荷，以维持这一处理顺序。
 
-Evidence includes `common/any.hpp::AnyNumberCast`, the corresponding Jsonize type headers, and relocations in the x86_64 archive. `FromAny(int32_t&)` calls `AnyNumberCast<int32_t>` at object offset `0x400`; `FromAny(int64_t&)` calls its 64-bit specialization at `0x452`; `FromAny(bool&)` calls its boolean specialization at `0x504`. `ClientBase::Call` copies response data at `0x3b5` before reading status at `0x3d9`. Empty input is handled by `FromJsonString` at `0x177e`–`0x1791`, while `FromAny(Jsonize&)` requires a map at `0x999`.
+核对依据包括 `common/any.hpp::AnyNumberCast`、对应的 Jsonize 类型头文件，以及 x86_64 静态库中的重定位信息。`FromAny(int32_t&)` 在目标文件偏移 `0x400` 处调用 `AnyNumberCast<int32_t>`；`FromAny(int64_t&)` 在 `0x452` 处调用其 64 位特化；`FromAny(bool&)` 在 `0x504` 处调用其布尔特化。`ClientBase::Call` 在 `0x3b5` 处复制响应数据，随后才在 `0x3d9` 处读取状态。空输入由 `FromJsonString` 在 `0x177e`–`0x1791` 处处理，而 `FromAny(Jsonize&)` 在 `0x999` 处要求输入为映射。
 
-## Configuration subscriptions
+## 配置订阅
 
-Go2 and B2 both use `unitree_go::msg::dds_::ConfigChangeStatus_` on `rt/config_change_status`. `subscribe_change_status` returns an owned `ConfigSubscription`, whose asynchronous `recv` yields updates for the requested name and skips other names. A caller can own several subscriptions; dropping one releases its reader. This replaces the C++ callback API with an asynchronous Rust stream-style interface.
+Go2 和 B2 均在 `rt/config_change_status` 主题上使用 `unitree_go::msg::dds_::ConfigChangeStatus_`。`subscribe_change_status` 返回具有所有权的 `ConfigSubscription`，其异步 `recv` 方法返回指定名称的更新，并跳过其他名称。调用方可以持有多个订阅；释放某个订阅时，会释放其对应的 reader。此设计以异步、类似 Rust 流的接口替代 C++ 回调 API。
 
-## Validation boundaries
+## 验证范围与限制
 
-Every typed public behavior method is exercised from an inline `mod tests` using an asynchronous recording transport. Tests verify request API IDs, integer/boolean distinctions, JSON field names, empty parameters, no-reply policies, binary preservation, typed response decoding, local state transitions, and source-specific error handling. DDS channel serialization and loopback RPC are tested in their respective modules. These tests do not substitute for hardware acceptance tests of robot-side motion or service availability.
+每个公开的、类型明确的业务方法，都通过文件内的 `mod tests` 和异步请求记录传输层进行测试。测试核对请求 API ID、整数与布尔值的区别、JSON 字段名、空参数、无需回复策略、二进制数据保真、类型化响应解码、本地状态转换和源实现特有的错误处理。DDS 通道序列化和 RPC 回环通信在各自模块中测试。这些测试不能替代针对机器人实际运动或服务可用性的硬件验收测试。
 
-No RPC server implementation or upstream test program was migrated.
+没有迁移 RPC 服务端实现或上游测试程序。

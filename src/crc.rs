@@ -1,9 +1,8 @@
-//! Unitree's word-oriented CRC-32 and CRC-16/MODBUS checksums.
+//! 宇树按字处理的 CRC-32 和 CRC-16/MODBUS 校验和。
 //!
-//! Low-level message CRCs cover the little-endian, four-byte-aligned C++
-//! memory layout, excluding the trailing `crc` field. This is different from
-//! both the DDS CDR stream and the reflected CRC-32 used by ZIP/Ethernet.
-//! Padding is explicitly zeroed; Rust object memory is never inspected.
+//! 底层消息的 CRC 覆盖小端、四字节对齐的 C++ 内存布局，不含末尾的 `crc` 字段。
+//! 这既不同于 DDS CDR 数据流，也不同于 ZIP/Ethernet 使用的反射式 CRC-32。
+//! 填充字节显式置零；不会读取 Rust 对象的原始内存。
 
 const CRC32_POLYNOMIAL: u32 = 0x04c1_1db7;
 
@@ -36,18 +35,18 @@ fn update_word(mut crc: u32, word: u32) -> u32 {
     crc
 }
 
-/// Compute the checksum used by C++ `crc32_core`, with initial value
-/// `0xffff_ffff`, polynomial `0x04c11db7`, and no final XOR.
+/// 计算 C++ `crc32_core` 使用的校验和，初始值为 `0xffff_ffff`，
+/// 多项式为 `0x04c11db7`，不执行最终异或。
 ///
-/// Each input word is processed most-significant bit first. When starting
-/// from a robot packet's bytes, decode each word as little endian first.
+/// 每个输入字从最高有效位开始处理。若输入为机器人数据包的字节，
+/// 应先按小端序解码各个字。
 pub fn crc32_words(words: &[u32]) -> u32 {
     words
         .iter()
         .fold(u32::MAX, |crc, &word| update_word(crc, word))
 }
 
-/// Compute the CRC-16/MODBUS checksum used by C++ `crc16_core`.
+/// 计算 C++ `crc16_core` 使用的 CRC-16/MODBUS 校验和。
 pub fn crc16(bytes: &[u8]) -> u16 {
     let mut crc = u16::MAX;
     for &byte in bytes {
@@ -76,7 +75,7 @@ pub fn crc16(bytes: &[u8]) -> u16 {
 mod message_crc {
     use super::update_word;
 
-    /// Streams the packed C++ layout without allocating an intermediate buffer.
+    /// 流式处理紧凑的 C++ 布局，无需分配中间缓冲区。
     struct Writer {
         crc: u32,
         word: [u8; 4],
@@ -157,8 +156,8 @@ mod message_crc {
     macro_rules! low_message {
         ($ty:ty, $size:expr, $($field:ident),+ $(,)?) => {
             impl $ty {
-                /// Checksum over the C++ packet layout, excluding `crc`.
-                /// This operation does not allocate.
+                /// 对 C++ 数据包布局计算校验和，不含 `crc`。
+                /// 此操作不分配内存。
                 pub fn compute_crc(&self) -> u32 {
                     let mut writer = Writer::new();
                     $(self.$field.write(&mut writer);)+
@@ -167,12 +166,12 @@ mod message_crc {
                     writer.finish()
                 }
 
-                /// Update the trailing checksum after changing a command.
+                /// 修改指令后更新末尾的校验和。
                 pub fn update_crc(&mut self) {
                     self.crc = self.compute_crc();
                 }
 
-                /// Verify the checksum received with a low-level message.
+                /// 验证底层消息携带的校验和。
                 pub fn verify_crc(&self) -> bool {
                     self.crc == self.compute_crc()
                 }
@@ -423,8 +422,8 @@ mod tests {
                 .chunks_exact(4)
                 .map(|chunk| u32::from_le_bytes(chunk.try_into().unwrap()))
                 .collect();
-            // The bytes and expected checksum came from compiling the actual
-            // upstream C++ classes and calling their crc32_core function.
+            // 字节数据及预期校验和来自编译真实的上游 C++ 类，
+            // 并调用其 crc32_core 函数的结果。
             assert_eq!(crc32_words(&words), $crc);
             assert_eq!(message.compute_crc(), $crc);
             message.update_crc();

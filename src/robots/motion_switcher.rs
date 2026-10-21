@@ -1,4 +1,4 @@
-//! Cross-device motion switcher, using the C++ B2 protocol.
+//! 采用 C++ B2 协议的跨设备运动模式切换器。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -34,14 +34,14 @@ pub struct Mode {
     pub form: String,
 }
 
-/// Typed asynchronous interface to the `motion_switcher` service.
+/// `motion_switcher` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct MotionSwitcherClient<T = RpcClient> {
     rpc: T,
 }
 
 impl MotionSwitcherClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,

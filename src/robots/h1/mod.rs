@@ -1,3 +1,3 @@
-//! H1 device clients.
+//! H1 设备客户端。
 
 pub mod loco;

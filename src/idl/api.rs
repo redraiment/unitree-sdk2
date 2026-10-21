@@ -1,10 +1,10 @@
-//! DDS message declarations matching the upstream C++ IDL.
-//! Regenerate with `python3 scripts/generate_idl.py --cpp ../unitree_sdk2`.
+//! 与上游 C++ IDL 一致的 DDS 消息声明。
+//! 使用 `python3 bin/generate_idl.py --cpp ../unitree_sdk2` 重新生成。
 
 const REQUEST_HEADER_INFO: &[u8] = include_bytes!("metadata/api/RequestHeader.info.bin");
 const REQUEST_HEADER_MAP: &[u8] = include_bytes!("metadata/api/RequestHeader.map.bin");
 
-/// `unitree_api::msg::dds_::RequestHeader_` from `include/unitree/robot/internal/internal_idl_decl/RequestHeader_.hpp`.
+/// `unitree_api::msg::dds_::RequestHeader_`，来源：`include/unitree/robot/internal/internal_idl_decl/RequestHeader_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct RequestHeader {
     pub identity: crate::idl::api::RequestIdentity,
@@ -23,7 +23,7 @@ crate::impl_dds_type!(
 const REQUEST_IDENTITY_INFO: &[u8] = include_bytes!("metadata/api/RequestIdentity.info.bin");
 const REQUEST_IDENTITY_MAP: &[u8] = include_bytes!("metadata/api/RequestIdentity.map.bin");
 
-/// `unitree_api::msg::dds_::RequestIdentity_` from `include/unitree/robot/internal/internal_idl_decl/RequestIdentity_.hpp`.
+/// `unitree_api::msg::dds_::RequestIdentity_`，来源：`include/unitree/robot/internal/internal_idl_decl/RequestIdentity_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct RequestIdentity {
     pub id: i64,
@@ -40,7 +40,7 @@ crate::impl_dds_type!(
 const REQUEST_LEASE_INFO: &[u8] = include_bytes!("metadata/api/RequestLease.info.bin");
 const REQUEST_LEASE_MAP: &[u8] = include_bytes!("metadata/api/RequestLease.map.bin");
 
-/// `unitree_api::msg::dds_::RequestLease_` from `include/unitree/robot/internal/internal_idl_decl/RequestLease_.hpp`.
+/// `unitree_api::msg::dds_::RequestLease_`，来源：`include/unitree/robot/internal/internal_idl_decl/RequestLease_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct RequestLease {
     pub id: i64,
@@ -55,7 +55,7 @@ crate::impl_dds_type!(
 const REQUEST_POLICY_INFO: &[u8] = include_bytes!("metadata/api/RequestPolicy.info.bin");
 const REQUEST_POLICY_MAP: &[u8] = include_bytes!("metadata/api/RequestPolicy.map.bin");
 
-/// `unitree_api::msg::dds_::RequestPolicy_` from `include/unitree/robot/internal/internal_idl_decl/RequestPolicy_.hpp`.
+/// `unitree_api::msg::dds_::RequestPolicy_`，来源：`include/unitree/robot/internal/internal_idl_decl/RequestPolicy_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct RequestPolicy {
     pub priority: i32,
@@ -72,7 +72,7 @@ crate::impl_dds_type!(
 const REQUEST_INFO: &[u8] = include_bytes!("metadata/api/Request.info.bin");
 const REQUEST_MAP: &[u8] = include_bytes!("metadata/api/Request.map.bin");
 
-/// `unitree_api::msg::dds_::Request_` from `include/unitree/robot/internal/internal_idl_decl/Request_.hpp`.
+/// `unitree_api::msg::dds_::Request_`，来源：`include/unitree/robot/internal/internal_idl_decl/Request_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Request {
     pub header: crate::idl::api::RequestHeader,
@@ -91,7 +91,7 @@ crate::impl_dds_type!(
 const RESPONSE_HEADER_INFO: &[u8] = include_bytes!("metadata/api/ResponseHeader.info.bin");
 const RESPONSE_HEADER_MAP: &[u8] = include_bytes!("metadata/api/ResponseHeader.map.bin");
 
-/// `unitree_api::msg::dds_::ResponseHeader_` from `include/unitree/robot/internal/internal_idl_decl/ResponseHeader_.hpp`.
+/// `unitree_api::msg::dds_::ResponseHeader_`，来源：`include/unitree/robot/internal/internal_idl_decl/ResponseHeader_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct ResponseHeader {
     pub identity: crate::idl::api::RequestIdentity,
@@ -108,7 +108,7 @@ crate::impl_dds_type!(
 const RESPONSE_STATUS_INFO: &[u8] = include_bytes!("metadata/api/ResponseStatus.info.bin");
 const RESPONSE_STATUS_MAP: &[u8] = include_bytes!("metadata/api/ResponseStatus.map.bin");
 
-/// `unitree_api::msg::dds_::ResponseStatus_` from `include/unitree/robot/internal/internal_idl_decl/ResponseStatus_.hpp`.
+/// `unitree_api::msg::dds_::ResponseStatus_`，来源：`include/unitree/robot/internal/internal_idl_decl/ResponseStatus_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct ResponseStatus {
     pub code: i32,
@@ -123,7 +123,7 @@ crate::impl_dds_type!(
 const RESPONSE_INFO: &[u8] = include_bytes!("metadata/api/Response.info.bin");
 const RESPONSE_MAP: &[u8] = include_bytes!("metadata/api/Response.map.bin");
 
-/// `unitree_api::msg::dds_::Response_` from `include/unitree/robot/internal/internal_idl_decl/Response_.hpp`.
+/// `unitree_api::msg::dds_::Response_`，来源：`include/unitree/robot/internal/internal_idl_decl/Response_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Response {
     pub header: crate::idl::api::ResponseHeader,

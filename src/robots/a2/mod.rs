@@ -1,4 +1,4 @@
-//! A2 device clients.
+//! A2 设备客户端。
 
 pub mod audio;
 pub mod sport;

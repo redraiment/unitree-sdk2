@@ -1,4 +1,4 @@
-//! R1 loco client. Protocol follows the C++ SDK.
+//! R1 运动控制客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -23,7 +23,7 @@ pub const API_IDS: &[(i32, i32)] = &[
     (ROBOT_API_ID_LOCO_SET_SPEED_MODE, 0),
 ];
 
-/// Typed asynchronous interface to the `sport` service.
+/// `sport` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct LocoClient<T = RpcClient> {
     rpc: T,
@@ -31,7 +31,7 @@ pub struct LocoClient<T = RpcClient> {
 }
 
 impl LocoClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,
@@ -133,7 +133,7 @@ impl<T: ClientTransport> LocoClient<T> {
             .await
     }
 
-    /// Changes the duration used by subsequent `move` calls; performs no IO.
+    /// 修改后续 `move` 调用使用的时长；不执行 I/O。
     pub fn switch_move_mode(&mut self, continuous_move: bool) {
         self.continuous_move = continuous_move;
     }

@@ -1,12 +1,12 @@
-//! Frequency sampling without an output stream or a dedicated thread.
+//! 无需输出流或专用线程的频率采样。
 
 use std::{
     sync::atomic::{AtomicU64, Ordering},
     time::Duration,
 };
 
-/// Counts events in a caller-defined sampling window.
-/// Use a Tokio interval to call [`Self::sample_hz`] at the selected period.
+/// 统计调用方指定采样窗口内的事件数。
+/// 使用 Tokio interval 按选定周期调用 [`Self::sample_hz`]。
 #[derive(Debug)]
 pub struct FrequencySampler {
     count: AtomicU64,
@@ -14,7 +14,7 @@ pub struct FrequencySampler {
 }
 
 impl FrequencySampler {
-    /// A zero interval uses the upstream default of one second.
+    /// 间隔为零时使用上游默认值一秒。
     pub fn new(interval: Duration) -> Self {
         Self {
             count: AtomicU64::new(0),
@@ -31,7 +31,7 @@ impl FrequencySampler {
     pub fn interval(&self) -> Duration {
         self.interval
     }
-    /// Return and reset the count, divided by the configured window in seconds.
+    /// 返回并重置计数，返回值为计数除以配置窗口的秒数。
     pub fn sample_hz(&self) -> f64 {
         self.count.swap(0, Ordering::Relaxed) as f64 / self.interval.as_secs_f64()
     }

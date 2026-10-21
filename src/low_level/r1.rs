@@ -1,4 +1,4 @@
-//! R1 arm-SDK joint selection and integer-percent weight encoding.
+//! R1 手臂 SDK 关节选择及整数百分比权重编码。
 use super::MessagePublisher;
 use crate::Result;
 use crate::channel::ChannelFactory;
@@ -86,7 +86,7 @@ impl ArmSdk {
 }
 
 pub fn set_arm_weight(command: &mut LowCmd, coefficient: f32) {
-    // C++ converts to int before clamping; truncation is observable at 0.999.
+    // C++ 在限幅前先转换为 int；在 0.999 处可观察到截断行为。
     command.mode_pr = ((coefficient * 100.0) as i32).clamp(0, 100) as u8;
 }
 

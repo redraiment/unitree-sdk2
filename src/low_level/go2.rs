@@ -1,4 +1,4 @@
-//! Go2 low-level publisher defaults, subscriptions, and joint indices.
+//! Go2 底层发布器默认值、订阅及关节索引。
 use super::{MessagePublisher, StateSubscription};
 use crate::Result;
 use crate::channel::ChannelFactory;
@@ -22,7 +22,7 @@ pub enum JointIndex {
     RlCalf = 11,
 }
 
-/// C++ convenience-publisher defaults. Plain IDL `Default` remains all zero.
+/// C++ 便捷发布器的默认值。普通 IDL `Default` 仍保持全零。
 pub fn low_command() -> msg::LowCmd {
     let mut command = msg::LowCmd {
         head: [0xfe, 0xef],

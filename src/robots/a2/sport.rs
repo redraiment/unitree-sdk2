@@ -1,4 +1,4 @@
-//! A2 sport client. Protocol follows the C++ SDK.
+//! A2 运动客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -62,7 +62,7 @@ pub struct PathPoint {
     pub yaw: f32,
 }
 
-/// Optional external localization used by the A2 trajectory controller.
+/// A2 轨迹控制器使用的可选外部定位。
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct TrajectoryFeedback {
     pub mode: i32,
@@ -87,14 +87,14 @@ pub const ID_BASE_HEIGHT_CTRL: i32 = 13;
 pub const ID_POSE: i32 = 14;
 pub const ID_EULER: i32 = 15;
 
-/// Typed asynchronous interface to the `sport` service.
+/// `sport` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct SportClient<T = RpcClient> {
     rpc: T,
 }
 
 impl SportClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,
@@ -290,7 +290,7 @@ impl<T: ClientTransport> SportClient<T> {
             .call_with_status(ROBOT_SPORT_API_ID_GETSTATE, String::new())
             .await;
         crate::robots::parse_unconditional_response(response, |data| {
-            // C++ FromJsonString("") yields null; FromAny(map) accepts it as empty.
+            // C++ FromJsonString("") 得到 null；FromAny(map) 将其视为空映射。
             Ok(
                 serde_json::from_str::<Option<std::collections::BTreeMap<String, String>>>(
                     if data.is_empty() { "null" } else { data },

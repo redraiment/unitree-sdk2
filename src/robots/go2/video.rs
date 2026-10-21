@@ -1,4 +1,4 @@
-//! GO2 video client. Protocol follows the C++ SDK.
+//! GO2 视频客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -9,14 +9,14 @@ pub const ROBOT_VIDEO_API_ID_GETIMAGESAMPLE: i32 = 1001;
 pub const UT_ROBOT_VIDEO_ERR_COMM: i32 = 100;
 pub const API_IDS: &[(i32, i32)] = &[(ROBOT_VIDEO_API_ID_GETIMAGESAMPLE, 0)];
 
-/// Typed asynchronous interface to the `videohub` service.
+/// `videohub` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct VideoClient<T = RpcClient> {
     rpc: T,
 }
 
 impl VideoClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,

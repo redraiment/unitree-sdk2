@@ -1,4 +1,4 @@
-//! B2 sport client. Protocol follows the C++ SDK.
+//! B2 运动客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -57,7 +57,7 @@ pub const API_IDS: &[(i32, i32)] = &[
     (ROBOT_SPORT_API_ID_GAIT_HEIGHT, 0),
 ];
 
-/// One path sample, in metres, radians, and seconds from trajectory start.
+/// 单个路径采样点，单位依次为米、弧度及距轨迹起点的秒数。
 #[derive(Debug, Default, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PathPoint {
     pub t_from_start: f32,
@@ -70,14 +70,14 @@ pub struct PathPoint {
 }
 pub const SPORT_PATH_POINT_SIZE: usize = 30;
 
-/// Typed asynchronous interface to the `sport` service.
+/// `sport` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct SportClient<T = RpcClient> {
     rpc: T,
 }
 
 impl SportClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,
@@ -296,7 +296,7 @@ impl<T: ClientTransport> SportClient<T> {
             .map(|_| ())
     }
 
-    /// Requires exactly 30 points and sends without waiting for a reply, as in C++.
+    /// 与 C++ 一致：要求恰好 30 个点，发送后不等待回复。
     pub async fn trajectory_follow(&self, path: &[PathPoint]) -> Result<()> {
         if path.len() != SPORT_PATH_POINT_SIZE {
             return Err(crate::Error::Client(-3));
@@ -309,7 +309,7 @@ impl<T: ClientTransport> SportClient<T> {
             .await
     }
 
-    /// Python-only convenience API. C++ exposes `euler` on the same API ID.
+    /// 仅 Python 提供的便捷 API。C++ 在相同 API ID 上提供 `euler`。
     pub async fn free_euler(&self, flag: bool) -> Result<()> {
         self.rpc
             .call(

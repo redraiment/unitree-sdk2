@@ -1,7 +1,7 @@
-//! Runtime termination predicates shared by the C++ G1 and H2 SDKs.
+//! C++ G1 和 H2 SDK 共用的运行时终止条件。
 //!
-//! Limits are strict comparisons. Quaternion components are interpreted in
-//! `[w, x, y, z]` order without normalization, matching Eigen in the SDK.
+//! 阈值采用严格比较。四元数分量按 `[w, x, y, z]` 顺序解释且不归一化，
+//! 与 SDK 中 Eigen 的行为一致。
 
 use crate::channel::ChannelSubscriber;
 use crate::idl::hg::{BmsState, LowState};
@@ -19,8 +19,8 @@ pub fn bad_orientation(state: &LowState, limit_angle: f32) -> bool {
     let [w, x, y, z] = state.imu_state.quaternion;
     let vector = [-x, -y, -z];
     let gravity = [0.0, 0.0, -1.0];
-    // Retain Eigen's cross-product steps instead of simplifying to x/y only:
-    // even w or z multiplied by zero must propagate their NaN/Inf values.
+    // 保留 Eigen 的叉积步骤，而非简化为仅计算 x/y：
+    // 即使 w 或 z 乘以零，也必须传播其 NaN/Inf 值。
     let mut uv = [
         vector[1] * gravity[2] - vector[2] * gravity[1],
         vector[2] * gravity[0] - vector[0] * gravity[2],

@@ -1,8 +1,7 @@
-//! Device clients with typed arguments and asynchronous RPC transports.
+//! 使用类型化参数及异步 RPC 传输的设备客户端。
 //!
-//! Enable a device feature to compile its clients. The default transport is
-//! [`RpcClient`]; [`ClientTransport`] also supports deterministic tests and custom
-//! transports without changing device protocol behavior.
+//! 启用设备特性以编译相应客户端。默认传输为 [`RpcClient`]；
+//! [`ClientTransport`] 也支持确定性测试和自定义传输，且不改变设备协议行为。
 
 use crate::{Result, rpc::RpcClient};
 use std::future::Future;
@@ -25,7 +24,7 @@ pub mod motion_switcher;
 #[cfg(feature = "r1")]
 pub mod r1;
 
-/// RPC status and text payload before status-to-error conversion.
+/// 转换状态码为错误之前的 RPC 状态及文本载荷。
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CallResponse {
     pub status: i32,
@@ -43,10 +42,10 @@ impl CallResponse {
     }
 }
 
-/// Transport operations needed by the high-level clients.
+/// 高层客户端所需的传输操作。
 ///
-/// `call` turns nonzero SDK status codes into errors. `call_with_status` retains
-/// both fields for the C++ clients that parse responses before checking status.
+/// `call` 将非零 SDK 状态码转换为错误。`call_with_status` 保留状态与载荷，
+/// 供先解析响应再检查状态的 C++ 客户端使用。
 pub trait ClientTransport: Send + Sync {
     fn call_with_status(
         &self,
@@ -115,9 +114,9 @@ impl ClientTransport for RpcClient {
     }
 }
 
-// H1 getters and A2/AS2 state queries decode even when Call returns an error.
-// C++ leaves the output string empty on transport failure, so parsing that empty
-// string must happen before deciding which error is returned.
+// 即使 Call 返回错误，H1 查询方法及 A2/AS2 状态查询仍会解码。
+// C++ 在传输失败时保留空输出字符串，因此必须先解析该空字符串，
+// 再决定返回哪一个错误。
 #[cfg(any(feature = "h1", feature = "a2", feature = "as2"))]
 fn parse_unconditional_response<T>(
     response: Result<CallResponse>,
@@ -132,8 +131,8 @@ fn parse_unconditional_response<T>(
     Ok(parsed)
 }
 
-// Serde-derived structs may accept JSON arrays as positional fields; C++
-// Jsonize always requires a JSON object before invoking its field decoder.
+// Serde 派生的结构体可能接受 JSON 数组作为按位置排列的字段；
+// C++ Jsonize 在调用字段解码器前始终要求输入为 JSON 对象。
 fn response_object<T: serde::de::DeserializeOwned>(response: &str) -> Result<T> {
     let fields: serde_json::Map<String, serde_json::Value> = serde_json::from_str(response)?;
     Ok(serde_json::from_value(serde_json::Value::Object(fields))?)
@@ -381,12 +380,12 @@ mod tests {
     }
 }
 
-/// B2-W uses the B2 service contracts supplied by the upstream SDK.
+/// B2-W 使用上游 SDK 提供的 B2 服务契约。
 #[cfg(feature = "b2w")]
 pub use b2 as b2w;
-/// G1-D uses the G1 service contracts supplied by the upstream SDK.
+/// G1-D 使用上游 SDK 提供的 G1 服务契约。
 #[cfg(feature = "g1d")]
 pub use g1 as g1d;
-/// Go2-W uses the Go2 service contracts supplied by the upstream SDK.
+/// Go2-W 使用上游 SDK 提供的 Go2 服务契约。
 #[cfg(feature = "go2w")]
 pub use go2 as go2w;

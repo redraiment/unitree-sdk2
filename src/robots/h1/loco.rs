@@ -1,4 +1,4 @@
-//! H1 loco client. Protocol follows the C++ SDK.
+//! H1 运动控制客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -54,7 +54,7 @@ pub struct Odometry {
     pub yaw: f32,
 }
 
-/// Typed asynchronous interface to the `loco` service.
+/// `loco` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct LocoClient<T = RpcClient> {
     rpc: T,
@@ -63,7 +63,7 @@ pub struct LocoClient<T = RpcClient> {
 }
 
 impl LocoClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,
@@ -253,12 +253,12 @@ impl<T: ClientTransport> LocoClient<T> {
             .await
     }
 
-    /// Changes the duration used by subsequent `move` calls; performs no IO.
+    /// 修改后续 `move` 调用使用的时长；不执行 I/O。
     pub fn switch_move_mode(&mut self, continuous_move: bool) {
         self.continuous_move = continuous_move;
     }
 
-    /// Uses the C++ uint32 maximum converted to float as the height sentinel.
+    /// 使用 C++ uint32 最大值转换为浮点数后的值作为高度哨兵值。
     pub async fn high_stand(&self) -> Result<()> {
         self.set_stand_height(u32::MAX as f32).await
     }
@@ -279,7 +279,7 @@ impl<T: ClientTransport> LocoClient<T> {
         self.set_task_id(0).await
     }
 
-    /// Stages 0/1 explicitly select the phase; all other values alternate, starting with phase 0.
+    /// 阶段 0/1 显式选择对应阶段；其他值从阶段 0 开始交替切换。
     pub async fn shake_hand(&mut self, stage: i32) -> Result<()> {
         let task_id = match stage {
             0 => {

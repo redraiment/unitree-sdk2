@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run from the crate root. Configure localhost before starting any DDS process.
+# 从 crate 根目录运行。在启动任何 DDS 进程前配置本地回环接口。
 set -eu
 CYCLONEDDS_URI="$(cat config/cyclonedds-loopback.xml)"
 export CYCLONEDDS_URI

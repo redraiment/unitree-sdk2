@@ -1,8 +1,8 @@
-//! Wireless controller decoding and input filtering.
+//! 无线控制器解码与输入滤波。
 //!
-//! Behavior follows `common/unitree_joystick.hpp`: clicks use a strict 500 ms
-//! interval, axis presses use a positive threshold, and triggers are smoothed.
-//! The 40-byte wire packet is little endian on the supported robot platforms.
+//! 行为遵循 `common/unitree_joystick.hpp`：点击使用严格的 500 毫秒间隔，
+//! 摇杆轴按压使用正阈值，扳机输入进行平滑处理。
+//! 在支持的机器人平台上，40 字节的线格式数据包采用小端序。
 
 use std::time::{Duration, Instant};
 
@@ -37,7 +37,7 @@ impl KeyState {
                 .last_click
                 .map_or(Duration::ZERO, |last| now.saturating_duration_since(last));
         } else if !self.on_released {
-            // C++ preserves the last sampled duration for the release frame.
+            // C++ 为释放帧保留上一次采样时长。
             self.pressed_time = Duration::ZERO;
         }
     }
@@ -87,8 +87,8 @@ impl Axis {
         } else {
             f64::from(data)
         };
-        // The C++ expression promotes its float operands to double before the
-        // assignment back to float. Keep that rounding behavior here.
+        // C++ 表达式先将 float 操作数提升为 double，再赋值回 float。
+        // 此处保留该舍入行为。
         let filtered = (f64::from(self.data) * (1.0 - f64::from(self.smooth))
             + input * f64::from(self.smooth)) as f32;
         self.state.update_at(filtered > self.threshold, now);
@@ -96,7 +96,7 @@ impl Axis {
     }
 }
 
-/// Defined fields of the native remote packet, including its reserved bytes.
+/// 原生遥控数据包中已定义的字段，包括保留字节。
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct RemoteData {
     pub header: [u8; 2],
@@ -204,8 +204,8 @@ impl Joystick {
         self.ly.update_at(data.ly, now);
     }
 
-    /// Serialize the filtered state. Fields left indeterminate by upstream C++
-    /// (`header`, analog `l2`, padding) are deterministically zeroed.
+    /// 序列化滤波后的状态。上游 C++ 中未确定初始化的字段
+    /// （`header`、模拟量 `l2`、填充字节）统一置零。
     pub fn combine(&self) -> [u8; 40] {
         let mut buttons = 0;
         for (value, bit) in [
@@ -304,8 +304,8 @@ mod tests {
 
     #[test]
     fn filtered_float_bits_match_cpp_reference() {
-        // Captured by compiling the upstream unitree_joystick.hpp and reading
-        // the IEEE-754 representation after each Axis update (clang++ C++17).
+        // 通过编译上游 unitree_joystick.hpp，并在每次 Axis 更新后
+        // 读取 IEEE-754 表示获取数据（clang++ C++17）。
         let inputs = [0.009, 1.0, -1.0, 0.5, 1.0, 0.01, -0.005];
         let expected = [
             0x0000_0000,

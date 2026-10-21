@@ -1,7 +1,7 @@
-//! JSON number conversions used by the C++ SDK's `AnyNumberCast`.
+//! C++ SDK 的 `AnyNumberCast` 使用的 JSON 数值转换。
 
-// C++ accepts every numeric JSON token here, including floats, and casts to the
-// destination integer. Its supported platforms narrow integers modulo 2^N.
+// C++ 在此接受所有数值 JSON 标记，包括浮点数，并转换为目标整数。
+// 其支持的平台通过对 2^N 取模来缩窄整数。
 #[cfg(any(
     feature = "go2",
     feature = "b2",
@@ -26,8 +26,8 @@ pub(crate) fn deserialize_cpp_i32<'de, D: serde::Deserializer<'de>>(
         .as_f64()
         .expect("JSON number has a numeric representation")
         .trunc();
-    // Floating-to-integer conversion outside the target range is undefined in
-    // C++; reject it instead of silently inventing a saturating conversion.
+    // 超出目标范围的浮点数转整数在 C++ 中属于未定义行为；
+    // 因此拒绝此类输入，避免擅自采用饱和转换。
     if value < f64::from(i32::MIN) || value > f64::from(i32::MAX) {
         return Err(serde::de::Error::custom(
             "floating-point value is outside int32 range",
@@ -50,7 +50,7 @@ pub(crate) fn deserialize_cpp_i64<'de, D: serde::Deserializer<'de>>(
         .as_f64()
         .expect("JSON number has a numeric representation")
         .trunc();
-    // i64::MAX rounds up to 2^63 as f64, so the upper bound is exclusive.
+    // i64::MAX 转为 f64 时向上舍入到 2^63，因此上界不包含该值。
     if !(i64::MIN as f64..-(i64::MIN as f64)).contains(&value) {
         return Err(serde::de::Error::custom(
             "floating-point value is outside int64 range",
@@ -59,8 +59,8 @@ pub(crate) fn deserialize_cpp_i64<'de, D: serde::Deserializer<'de>>(
     Ok(value as i64)
 }
 
-// A C++ bool destination accepts numeric sources, while numeric destinations
-// reject bool sources because AnyNumberCast has no source-bool conversion arm.
+// C++ 的 bool 目标接受数值来源，但数值目标拒绝 bool 来源，
+// 因为 AnyNumberCast 没有处理 bool 来源的转换分支。
 pub(crate) fn deserialize_cpp_bool<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> std::result::Result<bool, D::Error> {

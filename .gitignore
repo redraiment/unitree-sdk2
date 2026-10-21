@@ -1,26 +1,26 @@
-# Rust build and profiling artifacts. Keep Cargo.lock for reproducible checks.
+# Rust 构建及性能分析产物。保留 Cargo.lock，以便复现检查结果。
 /target/
 **/*.rs.bk
 *.profraw
 *.profdata
 
-# Python generator caches.
+# Python 生成器缓存。
 __pycache__/
 *.py[cod]
 
-# Local IDE settings and editor swap files.
+# 本地 IDE 设置及编辑器交换文件。
 .idea/
 .vscode/
 *.swp
 *.swo
 
-# Operating system metadata.
+# 操作系统元数据。
 .DS_Store
 ._*
 Thumbs.db
 Desktop.ini
 
-# Local environment overrides; retain shareable templates.
+# 本地环境覆盖配置；保留可共享的模板。
 .env
 .env.*
 !.env.example

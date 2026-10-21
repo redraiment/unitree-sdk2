@@ -1,4 +1,4 @@
-//! B2 device clients.
+//! B2 设备客户端。
 
 pub mod back_video;
 pub mod config;

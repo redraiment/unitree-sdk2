@@ -1,9 +1,9 @@
-//! Device-specific low-level DDS helpers.
+//! 各设备专用的底层 DDS 辅助功能。
 //!
-//! Publishers prepare checksums and controller fields before asynchronous
-//! writes. Subscriptions retain the latest sample and expose connection and
-//! joystick timeouts. Receiving a message does not silently discard it on CRC
-//! mismatch; call the message's `verify_crc` when validation is required.
+//! 发布器在异步写入前准备校验和及控制器字段。
+//! 订阅保留最新样本，并提供连接超时和手柄超时状态。
+//! 接收消息时不会因 CRC 不匹配而静默丢弃；
+//! 需要验证时，请调用消息的 `verify_crc`。
 
 use crate::channel::{ChannelFactory, ChannelPublisher, Subscription};
 use crate::dds::DdsType;
@@ -21,8 +21,8 @@ pub mod r1;
 #[cfg(any(feature = "g1", feature = "h2"))]
 pub mod terminations;
 
-/// An owned command buffer and asynchronous publisher. Mutable access ensures
-/// preparation and publication cannot race with edits to the command.
+/// 持有所有权的指令缓冲区和异步发布器。可变访问保证
+/// 准备和发布过程不会与指令编辑发生竞争。
 pub struct MessagePublisher<T: DdsType> {
     pub message: T,
     pub joystick: Option<Joystick>,
@@ -35,7 +35,7 @@ impl<T: DdsType + Clone + Sync> MessagePublisher<T> {
         Self::with_prepare(factory, topic, message, |_, _| {}).await
     }
 
-    /// Customize a topic and its pre-publication preparation.
+    /// 自定义主题及发布前的准备操作。
     pub async fn with_prepare(
         factory: &ChannelFactory,
         topic: &str,
@@ -58,7 +58,7 @@ impl<T: DdsType + Clone + Sync> MessagePublisher<T> {
         self.channel.matched_readers()
     }
 
-    /// Prepare a sample and allow time for a subscriber to match before writing.
+    /// 准备样本，并在写入前为订阅者匹配预留时间。
     pub async fn publish_with_wait(&mut self, wait: Duration) -> Result<()> {
         (self.prepare)(&mut self.message, self.joystick.as_ref());
         self.channel
@@ -76,8 +76,8 @@ impl<T: DdsType + Clone + Sync> MessagePublisher<T> {
     }
 }
 
-/// Background subscription with an owned snapshot of the latest message.
-/// Cloning a snapshot never retains a lock across an `.await` point.
+/// 后台订阅，持有最新消息快照的所有权。
+/// 克隆快照不会跨 `.await` 点持有锁。
 pub struct StateSubscription<T: DdsType> {
     channel: Subscription,
     state: watch::Receiver<(T, Option<Instant>)>,
@@ -112,7 +112,7 @@ impl<T: DdsType + Clone + Sync> StateSubscription<T> {
         &self.topic
     }
 
-    /// Await a snapshot newer than the last version observed by this receiver.
+    /// 等待比此接收器上次观测版本更新的快照。
     pub async fn changed(&mut self) -> Result<T> {
         self.state.changed().await.map_err(|_| Error::Closed)?;
         Ok(self.state.borrow_and_update().0.clone())
@@ -130,8 +130,8 @@ impl<T: DdsType + Clone + Sync> StateSubscription<T> {
         expired(self.last_update_time(), Instant::now(), self.timeout)
     }
 
-    /// Wait for a fresh sample, then allow the upstream 100 ms stabilization
-    /// interval. The future can be bounded with `tokio::time::timeout`.
+    /// 等待新样本，然后等待上游规定的 100 毫秒稳定期。
+    /// 可通过 `tokio::time::timeout` 限制此 future 的等待时间。
     pub async fn wait_for_connection(&mut self) -> Result<()> {
         while self.is_timeout() {
             self.state.changed().await.map_err(|_| Error::Closed)?;
@@ -149,12 +149,12 @@ fn expired(last: Option<Instant>, now: Instant, timeout: Duration) -> bool {
     last.is_none_or(|last| now.saturating_duration_since(last) > timeout)
 }
 
-/// A decoded joystick and the upstream 3-second all-zero-packet timeout.
+/// 解码后的手柄及上游规定的全零数据包三秒超时状态。
 ///
-/// This flag is updated only when [`Self::update`] is called. It follows C++'s
-/// wall-clock time and examines the supplied packet, even if it is an older
-/// snapshot. Use [`StateSubscription::is_timeout`] separately to detect a lost
-/// DDS connection. Button and axis timing uses a monotonic clock.
+/// 此标志仅在调用 [`Self::update`] 时更新。它遵循 C++ 的系统时钟行为，
+/// 检查传入的数据包，即使该数据包是较旧的快照。
+/// 应单独使用 [`StateSubscription::is_timeout`] 检测 DDS 连接丢失。
+/// 按钮和摇杆轴的计时使用单调时钟。
 #[derive(Clone, Debug)]
 pub struct RemoteTracker {
     pub joystick: Joystick,
@@ -184,8 +184,8 @@ impl RemoteTracker {
         monotonic_time: Instant,
     ) {
         if packet.iter().all(|&byte| byte == 0) {
-            // A clock adjustment into the past produces negative elapsed time
-            // in C++; it neither sets nor clears an existing timeout flag.
+            // 时钟向过去调整会在 C++ 中产生负的经过时间；
+            // 此时既不设置也不清除已有超时标志。
             if wall_time
                 .duration_since(self.last_active)
                 .is_ok_and(|elapsed| elapsed > Duration::from_secs(3))
@@ -213,8 +213,8 @@ impl RemoteTracker {
     feature = "g1"
 ))]
 impl StateSubscription<crate::idl::go2::LowState> {
-    /// Update filtered joystick state from the most recent snapshot, matching
-    /// the explicit `update` call made by the C++ convenience subscription.
+    /// 根据最新快照更新滤波后的手柄状态，
+    /// 与 C++ 便捷订阅中显式调用 `update` 的行为一致。
     pub fn update_joystick(&mut self) {
         let packet = self.state.borrow().0.wireless_remote;
         self.remote.update(&packet);
@@ -285,9 +285,8 @@ mod tests {
         assert!(tracker.is_timeout());
         tracker.update_with_clocks(&[0; 40], now - Duration::from_secs(10), monotonic_time);
         assert!(tracker.is_timeout());
-        // C++ treats a repeatedly processed nonzero snapshot as active even
-        // when DDS has not received a fresh message. Connection timeout is
-        // independent and must be checked separately by the caller.
+        // 即使 DDS 没有收到新消息，C++ 仍将重复处理的非零快照视为活跃状态。
+        // 连接超时独立判断，调用方必须另行检查。
         tracker.update_with_clocks(&packet, now + Duration::from_secs(100), monotonic_time);
         assert!(!tracker.is_timeout());
     }

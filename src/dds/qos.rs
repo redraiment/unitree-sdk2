@@ -1,4 +1,4 @@
-//! Immutable QoS settings for channel participants and endpoints.
+//! 通道参与者和端点的不可变 QoS 设置。
 
 use super::{DdsError, DdsResult};
 use cyclonedds_rust_sys::*;
@@ -73,8 +73,8 @@ pub struct TypeConsistencyPolicy {
 
 struct QosInner(NonNull<dds_qos_t>);
 
-// Shared QoS is immutable, and each native entity constructor only reads and
-// copies it. Property mutations first obtain unique ownership of a native copy.
+// 共享的 QoS 不可变，各原生实体构造函数仅读取并复制它。
+// 修改属性前，先取得原生副本的独占所有权。
 unsafe impl Send for QosInner {}
 unsafe impl Sync for QosInner {}
 
@@ -84,10 +84,10 @@ impl Drop for QosInner {
     }
 }
 
-/// Native DDS QoS. Clones share policies until a property is modified.
+/// 原生 DDS QoS。克隆对象共享策略，直到某个属性被修改。
 ///
-/// Unspecified policies use CycloneDDS defaults. Durations in the builder are
-/// nanoseconds; `i64::MAX` means infinite, following the native DDS API.
+/// 未指定的策略使用 CycloneDDS 默认值。构建器中的时长单位为纳秒；
+/// 遵循原生 DDS API，`i64::MAX` 表示无限时长。
 #[derive(Clone)]
 pub struct Qos {
     inner: Arc<QosInner>,
@@ -175,9 +175,9 @@ impl Qos {
     }
 }
 
-/// Builds policies for [`super::super::channel::ChannelQos`].
+/// 为 [`super::super::channel::ChannelQos`] 构建策略。
 ///
-/// DDS checks consistency between policies when creating each entity.
+/// DDS 在创建每个实体时检查策略之间的一致性。
 #[derive(Default)]
 pub struct QosBuilder {
     reliability: Option<(Reliability, i64)>,
@@ -229,7 +229,7 @@ impl QosBuilder {
         self.reliability = Some((kind, max_blocking_time));
         self
     }
-    /// Reliable delivery with a one-second maximum blocking time.
+    /// 可靠投递，最大阻塞时间为一秒。
     pub fn reliable(self) -> Self {
         self.reliability(Reliability::Reliable, 1_000_000_000)
     }
@@ -350,10 +350,10 @@ impl QosBuilder {
 
     pub fn build(self) -> DdsResult<Qos> {
         let pointer = NonNull::new(unsafe { dds_create_qos() }).ok_or(DdsError::OutOfResources)?;
-        // Install an owner before any fallible string conversion.
+        // 在任何可能失败的字符串转换前建立资源所有者。
         let inner = QosInner(pointer);
         let pointer = pointer.as_ptr();
-        // Setters copy strings and byte buffers into the native QoS object.
+        // 设置方法会将字符串和字节缓冲区复制到原生 QoS 对象中。
         unsafe {
             if let Some((kind, duration)) = self.reliability {
                 let kind = match kind {

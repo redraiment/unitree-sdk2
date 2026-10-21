@@ -1,11 +1,11 @@
-//! DDS message declarations matching the upstream C++ IDL.
-//! Regenerate with `python3 scripts/generate_idl.py --cpp ../unitree_sdk2`.
+//! 与上游 C++ IDL 一致的 DDS 消息声明。
+//! 使用 `python3 bin/generate_idl.py --cpp ../unitree_sdk2` 重新生成。
 
 const DOUBLE_IMU_STATE_INFO: &[u8] =
     include_bytes!("metadata/hg_doubleimu/DoubleImuState.info.bin");
 const DOUBLE_IMU_STATE_MAP: &[u8] = include_bytes!("metadata/hg_doubleimu/DoubleImuState.map.bin");
 
-/// `unitree_hg_doubleimu::msg::dds_::doubleIMUState_` from `include/unitree/idl/hg_doubleimu/doubleIMUState_.hpp`.
+/// `unitree_hg_doubleimu::msg::dds_::doubleIMUState_`，来源：`include/unitree/idl/hg_doubleimu/doubleIMUState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct DoubleImuState {
     pub quaternion: [f32; 4],

@@ -1,4 +1,4 @@
-//! Test adapters to the native CDR codec; fixtures are generated independently.
+//! 原生 CDR 编解码器的测试适配器；测试数据独立生成。
 use super::{DdsType, WriteArena};
 use crate::dds::{DdsError, DdsResult};
 use cyclonedds_rust_sys as sys;
@@ -121,8 +121,8 @@ impl<T: DdsType> CdrDeserializer<T> {
         if !valid || actual_size != size {
             return Err(DdsError::BadParameter("malformed CDR sample".into()));
         }
-        // The unsafe DdsType contract guarantees zero-valid, non-owning native
-        // storage. The C codec allocates members; this guard always frees them.
+        // 不安全的 DdsType 契约保证原生存储可全零初始化且不持有所有权。
+        // C 编解码器分配成员；此守卫始终负责释放它们。
         let mut decoded = Decoded::<T> {
             native: Box::new(unsafe { mem::zeroed() }),
             descriptor: &descriptor,

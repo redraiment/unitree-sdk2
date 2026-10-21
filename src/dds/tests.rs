@@ -18,7 +18,7 @@ fn strings_preserve_nul_rejection_and_lossy_incoming_utf8() {
     ));
     let text = CString::new(vec![b'a', 0xff, b'b', 0xe4, 0xb8, 0xad]).unwrap();
     let native = text.as_ptr().cast_mut();
-    // The test supplies the same valid NUL-terminated C string layout as DDS.
+    // 测试提供与 DDS 相同的有效、以 NUL 结尾的 C 字符串布局。
     let decoded = unsafe { String::from_field(&native) }.unwrap();
     drop(text);
     assert_eq!(decoded, "a\u{fffd}b中");
@@ -106,8 +106,8 @@ fn native_qos_policies_and_property_mutations_preserve_cloned_configuration() {
     assert!(!changed.equals(&original));
     assert_eq!(property(&original), Some(("original 名称".into(), true)));
     assert_eq!(binary_property(&original), Some((vec![0, 255, 0], true)));
-    // CycloneDDS preserves an existing property's propagate flag when its
-    // value is updated; this matches the pre-migration wrapper's behavior.
+    // CycloneDDS 更新已有属性值时保留其 propagate 标志；
+    // 这与迁移前封装库的行为一致。
     assert_eq!(property(&changed), Some(("changed".into(), true)));
     assert_eq!(binary_property(&changed), Some((vec![9, 8], true)));
     changed.unset_property("name").unwrap();
@@ -325,9 +325,8 @@ async fn transient_local_history_reaches_late_joiner_and_records_initial_arrival
         }
         let reader = factory.subscriber::<StringMsg>(&topic).await.unwrap();
         factory.close().await.unwrap();
-        // The default durability-service history retains only the last value,
-        // independently of the writer's ordinary KeepLast(2) history. These
-        // two expectations were also checked against cyclonedds 3.0.2.
+        // 默认持久性服务历史仅保留最后一个值，独立于写入器普通的 KeepLast(2) 历史。
+        // 这两个预期也已通过 cyclonedds 3.0.2 验证。
         let expected: &[&str] = if explicit_service {
             &["retained first", "retained second"]
         } else {
@@ -396,7 +395,7 @@ async fn rejected_nul_write_does_not_break_a_later_large_binary_transfer() {
     writer.close().await.unwrap();
     reader.close().await.unwrap();
     factory.close().await.unwrap();
-    // This tests allocation, native conversion and ownership of a large
-    // buffer. Same-process DDS transfer need not exercise UDP fragmentation.
+    // 测试大缓冲区的分配、原生转换和所有权。
+    // 同进程 DDS 传输未必会涉及 UDP 分片。
     assert_eq!(received, expected);
 }

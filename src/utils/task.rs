@@ -1,10 +1,10 @@
-//! Periodic asynchronous work, replacing the upstream timerfd thread.
+//! 周期性异步任务，替代上游基于 timerfd 的线程。
 
 use std::{future::Future, time::Duration};
 use tokio::{sync::oneshot, task::JoinHandle, time::MissedTickBehavior};
 
-/// A recurrent task that starts immediately, skips missed ticks, and owns its
-/// cancellation signal. Dropping the handle cancels the task.
+/// 立即启动、跳过错过的时刻并持有自身取消信号的周期任务。
+/// 丢弃句柄会取消任务。
 pub struct RecurrentTask {
     stop: Option<oneshot::Sender<()>>,
     task: Option<JoinHandle<()>>,
@@ -25,8 +25,7 @@ impl RecurrentTask {
                         Err(oneshot::error::TryRecvError::Empty) => {}
                     }
                     callback().await;
-                    // A synchronous-ready callback must not starve cancellation
-                    // or other tasks on a single-thread runtime.
+                    // 立即就绪的回调不得让单线程运行时中的取消操作或其他任务饥饿。
                     tokio::task::yield_now().await;
                 }
             } else {
@@ -47,7 +46,7 @@ impl RecurrentTask {
         }
     }
 
-    /// Finish the current callback and wait for termination.
+    /// 完成当前回调，并等待任务终止。
     pub async fn stop(mut self) -> Result<(), tokio::task::JoinError> {
         if let Some(stop) = self.stop.take() {
             let _ = stop.send(());

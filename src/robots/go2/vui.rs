@@ -1,4 +1,4 @@
-//! GO2 vui client. Protocol follows the C++ SDK.
+//! GO2 VUI客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -21,14 +21,14 @@ pub const API_IDS: &[(i32, i32)] = &[
     (ROBOT_VUI_API_ID_GETBRIGHTNESS, 0),
 ];
 
-/// Typed asynchronous interface to the `vui` service.
+/// `vui` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct VuiClient<T = RpcClient> {
     rpc: T,
 }
 
 impl VuiClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,

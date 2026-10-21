@@ -1,7 +1,7 @@
-//! Native layouts and type descriptors for this SDK's unkeyed DDS messages.
+//! 本 SDK 无键 DDS 消息的原生布局与类型描述符。
 //!
-//! Rust values never cross the FFI boundary directly. Generated C-layout values
-//! borrow their strings and sequences from a write arena for one native write.
+//! Rust 值不会直接跨越 FFI 边界。生成的 C 布局值在一次原生写入期间，
+//! 从写入内存区借用字符串和序列。
 
 use super::{DdsError, DdsResult};
 use cyclonedds_rust_sys as sys;
@@ -11,13 +11,15 @@ use std::{
     mem, ptr, slice,
 };
 
-/// A message with a CycloneDDS C representation and an unkeyed descriptor.
+/// 具有 CycloneDDS C 表示及无键描述符的消息。
 ///
 /// # Safety
-/// `Native` must be a C-compatible, all-zero-valid layout with no Rust-owned
-/// fields or destructors. `ops` must describe that exact layout, including all
-/// nested fields. Conversion must keep every pointer valid through the write
-/// arena's lifetime and clone all borrowed native data on receipt.
+///
+/// 安全性要求：
+/// `Native` 必须兼容 C 布局，允许全零初始化，且不含 Rust 拥有的字段或析构函数。
+/// `ops` 必须准确描述该布局，包括所有嵌套字段。
+/// 转换必须在写入内存区的整个生命周期内保持每个指针有效，
+/// 并在接收时克隆所有借用的原生数据。
 pub unsafe trait DdsType: Sized + Send + 'static {
     type Native: Sized + 'static;
     fn type_name() -> &'static str;
@@ -27,12 +29,14 @@ pub unsafe trait DdsType: Sized + Send + 'static {
     }
     fn to_native(&self, arena: &mut WriteArena) -> DdsResult<Self::Native>;
     /// # Safety
-    /// All native pointers must reference valid, correctly aligned DDS data
-    /// for the duration of this call. No returned value may borrow that data.
+    ///
+    /// 安全性要求：
+    /// 在本次调用期间，所有原生指针必须指向有效且正确对齐的 DDS 数据。
+    /// 返回值不得借用这些数据。
     unsafe fn from_native(native: &Self::Native) -> DdsResult<Self>;
 }
 
-/// Owns temporary allocations referenced by one native sample.
+/// 持有单个原生样本引用的临时分配。
 #[derive(Default)]
 pub struct WriteArena {
     values: Vec<Box<dyn Any>>,
@@ -71,7 +75,7 @@ impl WriteArena {
     }
 }
 
-/// CycloneDDS's C sequence header. Its buffer is owned by DDS or a write arena.
+/// CycloneDDS 的 C 序列头；其缓冲区由 DDS 或写入内存区持有。
 #[doc(hidden)]
 #[repr(C)]
 pub struct NativeSequence<T> {
@@ -87,17 +91,21 @@ pub enum FieldKind {
     Composite(Vec<u32>),
 }
 
-/// Field conversion used by generated message declarations.
+/// 生成的消息声明使用的字段转换。
 ///
 /// # Safety
-/// The native layout, field kind, and conversion obey `DdsType`'s contract.
+///
+/// 安全性要求：
+/// 原生布局、字段种类及转换遵守 `DdsType` 的契约。
 #[doc(hidden)]
 pub unsafe trait DdsField: Sized {
     type Native: 'static;
     fn kind() -> FieldKind;
     fn to_field(&self, arena: &mut WriteArena) -> DdsResult<Self::Native>;
     /// # Safety
-    /// The value and all pointed-to allocations must be valid DDS native data.
+    ///
+    /// 安全性要求：
+    /// 该值及其指向的全部分配必须是有效的 DDS 原生数据。
     unsafe fn from_field(native: &Self::Native) -> DdsResult<Self>;
 }
 
@@ -125,8 +133,8 @@ scalar_fields! {
     f64 => sys::dds_stream_typecode_primary_DDS_OP_TYPE_8BY | sys::DDS_OP_FLAG_FP,
 }
 
-// Use byte storage so even a malformed wire boolean never constructs an
-// invalid Rust `bool` before conversion can inspect it.
+// 使用字节存储，确保即使收到格式错误的布尔值，
+// 也不会在转换检查前构造出无效的 Rust `bool`。
 unsafe impl DdsField for bool {
     type Native = u8;
     fn kind() -> FieldKind {
@@ -265,7 +273,7 @@ unsafe impl<T: DdsField, const N: usize> DdsField for [T; N] {
     }
 }
 
-/// Builds member instructions followed by their nested instruction programs.
+/// 构建成员指令，随后附加其嵌套指令程序。
 #[doc(hidden)]
 #[derive(Default)]
 pub struct OpsBuilder {
@@ -304,7 +312,7 @@ impl OpsBuilder {
     }
 }
 
-/// Implements the SDK's unkeyed native type adapter for a declared Rust struct.
+/// 为声明的 Rust 结构体实现 SDK 的无键原生类型适配器。
 #[doc(hidden)]
 #[macro_export]
 macro_rules! impl_dds_type {
@@ -312,8 +320,8 @@ macro_rules! impl_dds_type {
         #[doc(hidden)]
         #[repr(C)]
         pub struct $native { $(pub $field: <$ty as $crate::dds::DdsField>::Native),* }
-        // SAFETY: the generated C-layout fields and offsets use the same
-        // DdsField implementations for conversion and descriptor construction.
+        // 安全性：生成的 C 布局字段及偏移量在转换与描述符构建时
+        // 使用相同的 DdsField 实现。
         unsafe impl $crate::dds::DdsType for $name {
             type Native = $native;
             fn type_name() -> &'static str { $typename }

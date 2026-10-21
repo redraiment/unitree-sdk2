@@ -1,4 +1,4 @@
-//! G1 command publishers, hand topics, and arm-SDK weight encoding.
+//! G1 指令发布器、手部主题及手臂 SDK 权重编码。
 use super::{MessagePublisher, StateSubscription};
 use crate::Result;
 use crate::channel::ChannelFactory;
@@ -61,7 +61,7 @@ pub const ARM_JOINTS: [JointIndex; 17] = [
     JointIndex::WaistPitch,
 ];
 
-/// Mode zero denotes a simulator and accepts every configured machine mode.
+/// 模式零表示模拟器，接受所有已配置的机器模式。
 pub fn mode_machine_matches(command: &msg::LowCmd, state: &msg::LowState) -> bool {
     state.mode_machine == 0 || state.mode_machine == command.mode_machine
 }
@@ -139,7 +139,7 @@ pub async fn dex3_right_hand_state_subscription(
     StateSubscription::new(factory, "rt/dex3/right/state", msg::HandState::default()).await
 }
 
-/// G1 arm-SDK publisher. Upstream does not add a low-level CRC on this topic.
+/// G1 手臂 SDK 发布器。上游不会为此主题添加底层 CRC。
 pub struct ArmSdk {
     pub publisher: MessagePublisher<msg::LowCmd>,
 }

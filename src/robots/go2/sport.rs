@@ -1,4 +1,4 @@
-//! GO2 sport client. Protocol follows the C++ SDK.
+//! GO2 运动客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -89,7 +89,7 @@ pub const API_IDS: &[(i32, i32)] = &[
     (ROBOT_SPORT_API_ID_SWITCHAVOIDMODE, 0),
 ];
 
-/// One path sample, in metres, radians, and seconds from trajectory start.
+/// 单个路径采样点，单位依次为米、弧度及距轨迹起点的秒数。
 #[derive(Debug, Default, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PathPoint {
     pub t_from_start: f32,
@@ -101,14 +101,14 @@ pub struct PathPoint {
     pub vyaw: f32,
 }
 
-/// Typed asynchronous interface to the `sport` service.
+/// `sport` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct SportClient<T = RpcClient> {
     rpc: T,
 }
 
 impl SportClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,
@@ -439,7 +439,7 @@ impl<T: ClientTransport> SportClient<T> {
         crate::robots::response_cpp_bool_field(&response, "data")
     }
 
-    /// Python-compatible spelling of `auto_recover_set`.
+    /// 与 Python 兼容的 `auto_recover_set` 拼写形式。
     pub async fn auto_recovery_set(&self, enabled: bool) -> Result<()> {
         self.auto_recover_set(enabled).await
     }

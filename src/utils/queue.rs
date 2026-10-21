@@ -1,4 +1,4 @@
-//! Bounded FIFO with the upstream SDK's optional oldest-message eviction.
+//! 有界 FIFO，支持上游 SDK 的可选最旧消息淘汰策略。
 
 use std::{
     collections::VecDeque,
@@ -7,8 +7,8 @@ use std::{
 };
 use tokio::sync::{Mutex, Notify};
 
-/// A bounded asynchronous queue. A zero capacity selects the C++ default
-/// (`INT_MAX`); storage is allocated only as messages arrive.
+/// 有界异步队列。容量零表示使用 C++ 默认值（`INT_MAX`）；
+/// 仅在消息到达时分配存储。
 #[derive(Debug)]
 pub struct BoundedQueue<T> {
     capacity: usize,
@@ -38,8 +38,8 @@ impl<T> BoundedQueue<T> {
         }
     }
 
-    /// Returns `true` only when insertion succeeds without evicting an item.
-    /// If full and `replace` is false, the new item is discarded.
+    /// 仅在插入成功且未淘汰元素时返回 `true`。
+    /// 队列已满且 `replace` 为 false 时，丢弃新元素。
     pub async fn put(&self, value: T, replace: bool, front: bool) -> bool {
         let mut queue = self.queue.lock().await;
         let unmodified = queue.values.len() < self.capacity;
@@ -59,8 +59,8 @@ impl<T> BoundedQueue<T> {
         unmodified
     }
 
-    /// Wait for an item, returning `None` on timeout or interruption.
-    /// Unlike upstream's condition variable, spurious wakeups do not lose data.
+    /// 等待元素，超时或中断时返回 `None`。
+    /// 与上游条件变量不同，虚假唤醒不会导致数据丢失。
     pub async fn get(&self, timeout: Option<Duration>) -> Option<T> {
         let get = async {
             let interrupt = Arc::new(Notify::new());
@@ -71,8 +71,7 @@ impl<T> BoundedQueue<T> {
             loop {
                 let notified = self.available.notified();
                 tokio::pin!(notified);
-                // Register before examining the queue to avoid lost wakeups
-                // when several consumers race for the same item.
+                // 在检查队列前注册，避免多个消费者竞争同一元素时丢失唤醒。
                 notified.as_mut().enable();
                 let mut queue = self.queue.lock().await;
                 if let Some(value) = queue.values.pop_front() {
@@ -107,7 +106,7 @@ impl<T> BoundedQueue<T> {
         self.queue.lock().await.values.clear();
     }
 
-    /// Wake one waiter, or every current waiter when `all` is true.
+    /// 唤醒一个等待者；`all` 为 true 时唤醒当前所有等待者。
     pub async fn interrupt(&self, all: bool) {
         let mut queue = self.queue.lock().await;
         while let Some(waiter) = queue.waiters.pop_front() {

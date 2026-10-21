@@ -1,9 +1,9 @@
-//! Errors from the native DDS transport.
+//! 原生 DDS 传输错误。
 
-/// A fallible DDS operation.
+/// 可能失败的 DDS 操作。
 pub type DdsResult<T> = Result<T, DdsError>;
 
-/// A native return code or an invalid Rust-side transport argument.
+/// 原生返回码或 Rust 侧无效的传输参数。
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum DdsError {
     #[error("bad parameter: {0}")]

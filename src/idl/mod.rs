@@ -1,21 +1,19 @@
-//! Wire-compatible DDS messages for the Unitree SDK2 protocols.
+//! 与宇树 SDK2 协议线格式兼容的 DDS 消息。
 //!
-//! Rust names follow normal naming conventions while `DdsType` preserves the
-//! original fully qualified DDS name and the C++ SDK's XTypes metadata. Numeric
-//! widths, array lengths, declaration order, and zero defaults follow C++.
+//! Rust 名称遵循常规命名规范，`DdsType` 保留原始 DDS 完全限定名
+//! 及 C++ SDK 的 XTypes 元数据。数值宽度、数组长度、声明顺序和全零默认值均遵循 C++。
 //!
-//! `Default` replaces the Python `idl/default.py` factories. Hand message
-//! sequences are empty by default as in C++; use `HandCmd::with_motor_count(7)`
-//! and `HandState::with_counts(7, 7)` for Python's preallocated hand shapes.
-//! Rust names such as [`ros2::StringMsg`] keep their original DDS names; aliases
-//! in upstream Python import modules do not define additional wire types.
-//! The Go-family `LidarState` includes C++'s `dirty_percentage` field, which is
-//! absent from the older Python declaration.
+//! `Default` 替代 Python `idl/default.py` 中的工厂函数。
+//! 手部消息序列默认与 C++ 一样为空；使用 `HandCmd::with_motor_count(7)`
+//! 及 `HandState::with_counts(7, 7)` 可得到 Python 预分配的手部结构。
+//! [`ros2::StringMsg`] 等 Rust 名称保留原始 DDS 名称；
+//! 上游 Python 导入模块中的别名不会定义额外的线格式类型。
+//! Go 系列的 `LidarState` 包含 C++ 的 `dirty_percentage` 字段，
+//! 较旧的 Python 声明中没有该字段。
 //!
-//! Text fields use Rust `String` and the SDK's native DDS
-//! string conversion: embedded NUL bytes are rejected on write and non-UTF-8
-//! input is decoded lossily on read. Arbitrary binary data belongs in `Vec<u8>`
-//! fields. This is a transport limitation compared with C++ `std::string`.
+//! 文本字段使用 Rust `String` 及 SDK 的原生 DDS 字符串转换：
+//! 写入时拒绝内嵌 NUL 字节，读取时对非 UTF-8 输入采用有损解码。
+//! 任意二进制数据应放入 `Vec<u8>` 字段。与 C++ `std::string` 相比，这是传输层的限制。
 
 pub mod api;
 #[cfg(any(feature = "g1", feature = "h1", feature = "h2", feature = "r1"))]
@@ -35,7 +33,7 @@ pub mod hg;
 pub mod hg_doubleimu;
 pub mod ros2;
 
-/// ROS 2 point-cloud element datatype identifiers.
+/// ROS 2 点云元素的数据类型标识符。
 pub mod point_field {
     pub const INT8: u8 = 1;
     pub const UINT8: u8 = 2;
@@ -129,8 +127,8 @@ pub(crate) mod test_support {
         );
         let decoded = CdrDeserializer::<T>::deserialize(golden, CdrEncoding::Xcdr1).unwrap();
         assert_eq!(decoded, populated);
-        // Empty sequences/strings and the zero constructors are separate paths
-        // in the DDS native conversion, so exercise them for every message.
+        // 空序列、空字符串和全零构造函数在 DDS 原生转换中走不同路径，
+        // 因此对每种消息都进行测试。
         let zero = T::default();
         let zero_bytes = CdrSerializer::serialize(&zero, CdrEncoding::Xcdr1).unwrap();
         assert_eq!(
@@ -139,8 +137,8 @@ pub(crate) mod test_support {
         );
     }
 
-    /// Exercise discovery, native write conversion, reader loans, and owned
-    /// receive conversion for every generated type, including its empty case.
+    /// 对每个生成类型及其空值情形，测试发现、原生写入转换、
+    /// 读取器借用及取得所有权的接收转换。
     pub(super) async fn native_roundtrip<T>(factory: &crate::channel::ChannelFactory, topic: &str)
     where
         T: DdsType + Sample + Default + Debug + PartialEq + Sync + Clone,

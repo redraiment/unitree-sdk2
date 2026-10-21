@@ -1,4 +1,4 @@
-//! G1 loco client. Protocol follows the C++ SDK.
+//! G1 运动控制客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -43,7 +43,7 @@ pub const API_IDS: &[(i32, i32)] = &[
     (ROBOT_API_ID_LOCO_SWITCH_TO_INTERNAL_CTRL, 0),
 ];
 
-/// Controller selected when leaving user control.
+/// 退出用户控制时选择的控制器。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(i32)]
 pub enum InternalFsmMode {
@@ -52,7 +52,7 @@ pub enum InternalFsmMode {
     WalkRun = 2,
 }
 
-/// Typed asynchronous interface to the `sport` service.
+/// `sport` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct LocoClient<T = RpcClient> {
     rpc: T,
@@ -61,7 +61,7 @@ pub struct LocoClient<T = RpcClient> {
 }
 
 impl LocoClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,
@@ -247,12 +247,12 @@ impl<T: ClientTransport> LocoClient<T> {
             .await
     }
 
-    /// Changes the duration used by subsequent `move` calls; performs no IO.
+    /// 修改后续 `move` 调用使用的时长；不执行 I/O。
     pub fn switch_move_mode(&mut self, continuous_move: bool) {
         self.continuous_move = continuous_move;
     }
 
-    /// Uses the C++ uint32 maximum converted to float as the height sentinel.
+    /// 使用 C++ uint32 最大值转换为浮点数后的值作为高度哨兵值。
     pub async fn high_stand(&self) -> Result<()> {
         self.set_stand_height(u32::MAX as f32).await
     }
@@ -273,7 +273,7 @@ impl<T: ClientTransport> LocoClient<T> {
         self.set_task_id(i32::from(turn)).await
     }
 
-    /// Stages 0/1 explicitly select the phase; all other values alternate, starting with phase 0.
+    /// 阶段 0/1 显式选择对应阶段；其他值从阶段 0 开始交替切换。
     pub async fn shake_hand(&mut self, stage: i32) -> Result<()> {
         let task_id = match stage {
             0 => {
@@ -292,22 +292,22 @@ impl<T: ClientTransport> LocoClient<T> {
         self.set_task_id(task_id).await
     }
 
-    /// Convenience transition provided only by the Python SDK.
+    /// 仅 Python SDK 提供的便捷状态切换。
     pub async fn squat_to_stand_up(&self) -> Result<()> {
         self.set_fsm_id(706).await
     }
 
-    /// Convenience transition provided only by the Python SDK.
+    /// 仅 Python SDK 提供的便捷状态切换。
     pub async fn lie_to_stand_up(&self) -> Result<()> {
         self.set_fsm_id(702).await
     }
 
-    /// Convenience transition provided only by the Python SDK.
+    /// 仅 Python SDK 提供的便捷状态切换。
     pub async fn stand_up_to_squat(&self) -> Result<()> {
         self.set_fsm_id(706).await
     }
 
-    /// Preserves the C++ default-initialized JsonizeDataBool payload.
+    /// 保留 C++ 默认初始化的 JsonizeDataBool 载荷。
     pub async fn switch_to_user_ctrl(&self) -> Result<()> {
         self.rpc
             .call(

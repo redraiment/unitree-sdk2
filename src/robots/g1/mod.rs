@@ -1,4 +1,4 @@
-//! G1 device clients.
+//! G1 设备客户端。
 
 pub mod agv;
 pub mod arm;

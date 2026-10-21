@@ -1,4 +1,4 @@
-//! Client-side lease acquisition and renewal. No RPC server is implemented.
+//! 客户端租约获取与续期；未实现 RPC 服务器。
 
 use super::{API_LEASE_APPLY, API_LEASE_RENEWAL, DEFAULT_TIMEOUT, RpcClient};
 use crate::{Error, Result, channel::ChannelFactory};
@@ -12,7 +12,7 @@ use std::{
 };
 use tokio::{sync::watch, task::JoinHandle};
 
-/// The server's lease term is expressed in microseconds, including on the wire.
+/// 服务器租期以微秒表示，线格式中也使用此单位。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LeaseContext {
     #[serde(deserialize_with = "crate::json::deserialize_cpp_i64")]
@@ -32,7 +32,7 @@ impl LeaseContext {
     pub fn is_valid(self) -> bool {
         self.id != 0
     }
-    /// The C++ client renews after 30% of the term, truncating to microseconds.
+    /// C++ 客户端在租期经过 30% 后续期，时间截断到微秒。
     pub fn renewal_delay(self) -> Duration {
         let term = if self.is_valid() && self.term > 0 {
             self.term
@@ -54,19 +54,19 @@ impl Drop for LeaseInner {
     }
 }
 
-/// Renews until explicitly closed or the last clone is dropped.
+/// 持续续期，直到显式关闭或最后一个克隆被丢弃。
 #[derive(Clone)]
 pub struct LeaseClient(Arc<LeaseInner>);
 impl LeaseClient {
-    /// `context_name` identifies the owner; upstream uses `hostname/service/pid`.
-    /// Accepting it explicitly avoids global hostname configuration and lets
-    /// applications distinguish multiple controllers within a process.
+    /// `context_name` 标识所有者；上游使用 `hostname/service/pid`。
+    /// 显式接收该参数可避免全局主机名配置，
+    /// 并允许应用区分同一进程中的多个控制器。
     pub async fn connect(
         factory: &ChannelFactory,
         service: &str,
         context_name: impl Into<String>,
     ) -> Result<Self> {
-        // LeaseClient inherits ClientBase upstream, so it does not issue Noop.
+        // 上游 LeaseClient 继承 ClientBase，因此不发送 Noop。
         let rpc = RpcClient::connect_base(
             factory,
             format!("{service}_lease"),
@@ -76,7 +76,7 @@ impl LeaseClient {
         .await?;
         Ok(Self::start(rpc, context_name))
     }
-    /// Start renewal using an existing lease-service transport.
+    /// 使用已有的租约服务传输启动续期。
     pub fn start(rpc: RpcClient, context_name: impl Into<String>) -> Self {
         let name = context_name.into();
         let (sender, state) = watch::channel(LeaseContext::default());
@@ -136,13 +136,13 @@ async fn step(rpc: &RpcClient, name: &str, context: LeaseContext) -> Result<Leas
                 DEFAULT_TIMEOUT,
             )
             .await?;
-        // ApplyLeaseData inherits Jsonize and requires a JSON object. Serde's
-        // default struct decoder would also accept a positional JSON array.
+        // ApplyLeaseData 继承 Jsonize，要求输入为 JSON 对象。
+        // Serde 的默认结构体解码器还会接受按位置排列的 JSON 数组。
         let fields: serde_json::Map<String, serde_json::Value> =
             serde_json::from_str(&response.data)?;
         Ok(serde_json::from_value(serde_json::Value::Object(fields))?)
     } else {
-        // C++ sends an empty string here; Python sends "{}".
+        // C++ 在此发送空字符串；Python 发送 "{}"。
         match rpc
             .request_with_policy(
                 API_LEASE_RENEWAL,

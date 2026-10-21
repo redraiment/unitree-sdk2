@@ -1,10 +1,10 @@
-//! DDS message declarations matching the upstream C++ IDL.
-//! Regenerate with `python3 scripts/generate_idl.py --cpp ../unitree_sdk2`.
+//! 与上游 C++ IDL 一致的 DDS 消息声明。
+//! 使用 `python3 bin/generate_idl.py --cpp ../unitree_sdk2` 重新生成。
 
 const AGV_BMS_STATE_INFO: &[u8] = include_bytes!("metadata/hg/AgvBmsState.info.bin");
 const AGV_BMS_STATE_MAP: &[u8] = include_bytes!("metadata/hg/AgvBmsState.map.bin");
 
-/// `unitree_hg::msg::dds_::AgvBmsState_` from `include/unitree/idl/hg/AgvBmsState_.hpp`.
+/// `unitree_hg::msg::dds_::AgvBmsState_`，来源：`include/unitree/idl/hg/AgvBmsState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct AgvBmsState {
     pub software_version: String,
@@ -31,7 +31,7 @@ crate::impl_dds_type!(
 const BMS_CMD_INFO: &[u8] = include_bytes!("metadata/hg/BmsCmd.info.bin");
 const BMS_CMD_MAP: &[u8] = include_bytes!("metadata/hg/BmsCmd.map.bin");
 
-/// `unitree_hg::msg::dds_::BmsCmd_` from `include/unitree/idl/hg/BmsCmd_.hpp`.
+/// `unitree_hg::msg::dds_::BmsCmd_`，来源：`include/unitree/idl/hg/BmsCmd_.hpp`。
 #[derive(Clone, Debug, PartialEq)]
 pub struct BmsCmd {
     pub cmd: u8,
@@ -57,7 +57,7 @@ crate::impl_dds_type!(
 const BMS_STATE_INFO: &[u8] = include_bytes!("metadata/hg/BmsState.info.bin");
 const BMS_STATE_MAP: &[u8] = include_bytes!("metadata/hg/BmsState.map.bin");
 
-/// `unitree_hg::msg::dds_::BmsState_` from `include/unitree/idl/hg/BmsState_.hpp`.
+/// `unitree_hg::msg::dds_::BmsState_`，来源：`include/unitree/idl/hg/BmsState_.hpp`。
 #[derive(Clone, Debug, PartialEq)]
 pub struct BmsState {
     pub version_high: u8,
@@ -116,7 +116,7 @@ crate::impl_dds_type!(
 const HAND_CMD_INFO: &[u8] = include_bytes!("metadata/hg/HandCmd.info.bin");
 const HAND_CMD_MAP: &[u8] = include_bytes!("metadata/hg/HandCmd.map.bin");
 
-/// `unitree_hg::msg::dds_::HandCmd_` from `include/unitree/idl/hg/HandCmd_.hpp`.
+/// `unitree_hg::msg::dds_::HandCmd_`，来源：`include/unitree/idl/hg/HandCmd_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct HandCmd {
     pub motor_cmd: Vec<crate::idl::hg::MotorCmd>,
@@ -133,7 +133,7 @@ crate::impl_dds_type!(
 const HAND_STATE_INFO: &[u8] = include_bytes!("metadata/hg/HandState.info.bin");
 const HAND_STATE_MAP: &[u8] = include_bytes!("metadata/hg/HandState.map.bin");
 
-/// `unitree_hg::msg::dds_::HandState_` from `include/unitree/idl/hg/HandState_.hpp`.
+/// `unitree_hg::msg::dds_::HandState_`，来源：`include/unitree/idl/hg/HandState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct HandState {
     pub motor_state: Vec<crate::idl::hg::MotorState>,
@@ -164,7 +164,7 @@ crate::impl_dds_type!(
 const IMU_STATE_INFO: &[u8] = include_bytes!("metadata/hg/ImuState.info.bin");
 const IMU_STATE_MAP: &[u8] = include_bytes!("metadata/hg/ImuState.map.bin");
 
-/// `unitree_hg::msg::dds_::IMUState_` from `include/unitree/idl/hg/IMUState_.hpp`.
+/// `unitree_hg::msg::dds_::IMUState_`，来源：`include/unitree/idl/hg/IMUState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct ImuState {
     pub quaternion: [f32; 4],
@@ -187,7 +187,7 @@ crate::impl_dds_type!(
 const LOW_CMD_INFO: &[u8] = include_bytes!("metadata/hg/LowCmd.info.bin");
 const LOW_CMD_MAP: &[u8] = include_bytes!("metadata/hg/LowCmd.map.bin");
 
-/// `unitree_hg::msg::dds_::LowCmd_` from `include/unitree/idl/hg/LowCmd_.hpp`.
+/// `unitree_hg::msg::dds_::LowCmd_`，来源：`include/unitree/idl/hg/LowCmd_.hpp`。
 #[derive(Clone, Debug, PartialEq)]
 pub struct LowCmd {
     pub mode_pr: u8,
@@ -222,7 +222,7 @@ crate::impl_dds_type!(
 const LOW_STATE_INFO: &[u8] = include_bytes!("metadata/hg/LowState.info.bin");
 const LOW_STATE_MAP: &[u8] = include_bytes!("metadata/hg/LowState.map.bin");
 
-/// `unitree_hg::msg::dds_::LowState_` from `include/unitree/idl/hg/LowState_.hpp`.
+/// `unitree_hg::msg::dds_::LowState_`，来源：`include/unitree/idl/hg/LowState_.hpp`。
 #[derive(Clone, Debug, PartialEq)]
 pub struct LowState {
     pub version: [u32; 2],
@@ -269,7 +269,7 @@ crate::impl_dds_type!(
 const MAIN_BOARD_STATE_INFO: &[u8] = include_bytes!("metadata/hg/MainBoardState.info.bin");
 const MAIN_BOARD_STATE_MAP: &[u8] = include_bytes!("metadata/hg/MainBoardState.map.bin");
 
-/// `unitree_hg::msg::dds_::MainBoardState_` from `include/unitree/idl/hg/MainBoardState_.hpp`.
+/// `unitree_hg::msg::dds_::MainBoardState_`，来源：`include/unitree/idl/hg/MainBoardState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct MainBoardState {
     pub fan_state: [u16; 6],
@@ -290,7 +290,7 @@ crate::impl_dds_type!(
 const MOTOR_CMD_INFO: &[u8] = include_bytes!("metadata/hg/MotorCmd.info.bin");
 const MOTOR_CMD_MAP: &[u8] = include_bytes!("metadata/hg/MotorCmd.map.bin");
 
-/// `unitree_hg::msg::dds_::MotorCmd_` from `include/unitree/idl/hg/MotorCmd_.hpp`.
+/// `unitree_hg::msg::dds_::MotorCmd_`，来源：`include/unitree/idl/hg/MotorCmd_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorCmd {
     pub mode: u8,
@@ -317,7 +317,7 @@ crate::impl_dds_type!(
 const MOTOR_STATE_INFO: &[u8] = include_bytes!("metadata/hg/MotorState.info.bin");
 const MOTOR_STATE_MAP: &[u8] = include_bytes!("metadata/hg/MotorState.map.bin");
 
-/// `unitree_hg::msg::dds_::MotorState_` from `include/unitree/idl/hg/MotorState_.hpp`.
+/// `unitree_hg::msg::dds_::MotorState_`，来源：`include/unitree/idl/hg/MotorState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorState {
     pub mode: u8,
@@ -350,7 +350,7 @@ crate::impl_dds_type!(
 const PRESS_SENSOR_STATE_INFO: &[u8] = include_bytes!("metadata/hg/PressSensorState.info.bin");
 const PRESS_SENSOR_STATE_MAP: &[u8] = include_bytes!("metadata/hg/PressSensorState.map.bin");
 
-/// `unitree_hg::msg::dds_::PressSensorState_` from `include/unitree/idl/hg/PressSensorState_.hpp`.
+/// `unitree_hg::msg::dds_::PressSensorState_`，来源：`include/unitree/idl/hg/PressSensorState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct PressSensorState {
     pub pressure: [f32; 12],
@@ -371,7 +371,7 @@ crate::impl_dds_type!(
 const SPORT_MODE_STATE_INFO: &[u8] = include_bytes!("metadata/hg/SportModeState.info.bin");
 const SPORT_MODE_STATE_MAP: &[u8] = include_bytes!("metadata/hg/SportModeState.map.bin");
 
-/// `unitree_hg::msg::dds_::SportModeState_` from `include/unitree/idl/hg/SportModeState_.hpp`.
+/// `unitree_hg::msg::dds_::SportModeState_`，来源：`include/unitree/idl/hg/SportModeState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct SportModeState {
     pub fsm_id: u32,

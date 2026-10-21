@@ -1,9 +1,8 @@
-//! Asynchronous DDS channels for Unitree topics.
+//! 用于宇树主题的异步 DDS 通道。
 //!
-//! Entity creation, history-cache drains, writes, and deletion run on Tokio's
-//! blocking pool. Native listeners track arrival and wake a Tokio task; user
-//! callbacks never run on a CycloneDDS receive thread. Close resources before
-//! shutting down the runtime when deterministic DDS teardown is required.
+//! 实体创建、历史缓存读取、写入和删除均在 Tokio 阻塞线程池中执行。
+//! 原生监听器记录到达事件并唤醒 Tokio 任务；用户回调不会在 CycloneDDS 接收线程中执行。
+//! 若要求确定性地释放 DDS 资源，应在关闭运行时之前关闭这些资源。
 
 mod arrival;
 
@@ -44,8 +43,8 @@ pub fn response_topic(service: &str) -> String {
     format!("{CHANNEL_PREFIX}{service}{RESPONSE_SUFFIX}")
 }
 
-/// Native QoS policies. Missing policies retain the CycloneDDS defaults used by
-/// the upstream factory. Builders are supplied by [`crate::dds::Qos`].
+/// 原生 QoS 策略。未指定的策略沿用上游工厂使用的 CycloneDDS 默认值。
+/// 构建器由 [`crate::dds::Qos`] 提供。
 #[derive(Clone, Default)]
 pub struct ChannelQos {
     pub participant: Option<Qos>,
@@ -56,8 +55,8 @@ pub struct ChannelQos {
     pub reader: Option<Qos>,
 }
 
-// Native entity destruction may join network threads. Capture the runtime when
-// creating an entity so its destructor never joins those threads on a worker.
+// 原生实体析构可能等待网络线程退出。创建实体时捕获运行时，
+// 确保析构函数不会在异步工作线程中等待这些线程。
 struct DeferredDrop<T: Send + 'static> {
     value: Option<T>,
     runtime: Handle,
@@ -88,7 +87,7 @@ impl<T: Send + 'static> Drop for DeferredDrop<T> {
 }
 async fn release<T: Send + Sync + 'static>(resource: Arc<DeferredDrop<T>>) -> Result<()> {
     tokio::task::spawn_blocking(move || {
-        // Other users (including in-flight writes) retain their own reference.
+        // 其他使用方（包括尚未完成的写入操作）各自保留引用。
         if let Ok(resource) = Arc::try_unwrap(resource) {
             resource.destroy();
         }
@@ -104,67 +103,58 @@ struct FactoryEntities {
     qos: ChannelQos,
 }
 
-/// An explicitly owned participant. Clone this factory to share its DDS domain.
+/// 显式持有所有权的参与者。克隆此工厂可共享其 DDS 域。
 #[derive(Clone)]
 pub struct ChannelFactory {
     entities: Arc<DeferredDrop<FactoryEntities>>,
     domain_id: u32,
 }
 impl ChannelFactory {
-    /// Create a participant using the process's startup DDS configuration.
+    /// 使用进程启动时的 DDS 配置创建参与者。
     ///
-    /// Set `CYCLONEDDS_URI` before launching the application to select network
-    /// interfaces. CycloneDDS reads it when first creating the selected domain;
-    /// participants in an existing domain reuse that domain's configuration.
-    /// If unset, CycloneDDS uses its default network selection. This constructor
-    /// does not modify the environment or reconfigure an existing domain.
+    /// 在启动应用前设置 `CYCLONEDDS_URI` 以选择网络接口。
+    /// CycloneDDS 首次创建指定域时读取该配置；已有域中的参与者复用该域的配置。
+    /// 未设置时，CycloneDDS 使用默认的网络选择方式。
+    /// 此构造函数不会修改环境变量，也不会重新配置已有域。
     pub async fn new(domain_id: u32) -> Result<Self> {
         Self::with_qos(domain_id, ChannelQos::default()).await
     }
 
-    /// Select a network interface at startup, then asynchronously create a participant.
+    /// 在启动时选择网络接口，然后异步创建参与者。
     ///
-    /// The interface is an OS interface name (for example, `eth0`), not an IP
-    /// address. Invalid names (empty, blank, control characters, or invalid XML
-    /// characters) produce [`Error::InvalidParameter`] without changing the
-    /// environment. Whether the interface exists is checked by CycloneDDS when
-    /// the returned future is polled.
+    /// 接口参数是操作系统接口名（例如 `eth0`），而非 IP 地址。
+    /// 无效名称（空字符串、空白、控制字符或无效 XML 字符）会产生
+    /// [`Error::InvalidParameter`]，且不会修改环境变量。
+    /// CycloneDDS 会在返回的 future 被轮询时检查接口是否存在。
     ///
-    /// # Startup requirement
+    /// # 启动要求
     ///
-    /// **Call only during single-threaded process startup, before creating a
-    /// Tokio runtime, DDS entities, or any other threads.** This ordinary `fn`
-    /// sets `CYCLONEDDS_URI` immediately; only DDS creation is deferred to the
-    /// returned future. Do not call it inside `#[tokio::main]`.
+    /// **仅可在进程单线程启动阶段调用，且必须早于 Tokio 运行时、DDS 实体或任何其他线程的创建。**
+    /// 此普通 `fn` 会立即设置 `CYCLONEDDS_URI`；仅 DDS 创建操作延迟到返回的 future 中执行。
+    /// 不要在 `#[tokio::main]` 内调用它。
     ///
-    /// Although this interface does not require an `unsafe` block from its
-    /// caller, it wraps [`std::env::set_var`]. On Unix, concurrent environment
-    /// access from other threads (including native libraries and implicit reads
-    /// such as DNS resolution) can cause undefined behavior. The SDK cannot
-    /// enforce this process-wide precondition; an SDK mutex would not protect
-    /// accesses made outside the SDK.
+    /// 虽然调用方无需使用 `unsafe` 块，但此接口封装了 [`std::env::set_var`]。
+    /// 在 Unix 上，其他线程并发访问环境变量（包括原生库访问以及 DNS 解析等隐式读取）
+    /// 可能导致未定义行为。SDK 无法强制满足此进程级前置条件；
+    /// SDK 内部的互斥锁也无法保护 SDK 之外的访问。
     ///
-    /// # Configuration scope
+    /// # 配置作用范围
     ///
-    /// Replaces the entire existing `CYCLONEDDS_URI` with XML for `domain_id`;
-    /// it does not merge settings. The change affects this process and children
-    /// subsequently inheriting its environment, not its parent shell or system
-    /// settings. Dropping the future, failed initialization, and closing the
-    /// factory do not restore the old value. Keep the configuration unchanged
-    /// until initialization finishes. Existing DDS domains retain their prior
-    /// configuration. For multiple domains with different settings, supply a
-    /// combined startup XML and use [`Self::new`] instead.
+    /// 使用针对 `domain_id` 的 XML 完整替换现有 `CYCLONEDDS_URI`，不会合并设置。
+    /// 此变更影响当前进程及随后继承其环境的子进程，不影响父 shell 或系统设置。
+    /// 丢弃 future、初始化失败或关闭工厂均不会恢复旧值。
+    /// 初始化完成前应保持配置不变。已有 DDS 域保留原配置。
+    /// 若多个域需要不同设置，应在启动时提供合并后的 XML，并使用 [`Self::new`]。
     ///
-    /// See the crate's startup example for calling this before building Tokio.
+    /// 在构建 Tokio 前调用此方法的方式，请参见本 crate 的启动示例。
     pub fn with_interface(
         domain_id: u32,
         network_interface: &str,
     ) -> impl Future<Output = Result<Self>> + Send + 'static + use<> {
         let configured = interface_config(domain_id, network_interface).map(|xml| {
-            // The documented single-threaded startup restriction is required
-            // for set_var on Unix. It is a caller obligation, not a guarantee
-            // established by this wrapper. Do not move this into the future:
-            // polling normally happens after Tokio has started its threads.
+            // 文档要求的单线程启动限制是 Unix 上调用 set_var 的必要条件。
+            // 这是调用方的责任，并非此封装能够保证的条件。不要将其移入 future：
+            // 轮询通常发生在 Tokio 启动线程之后。
             unsafe { std::env::set_var("CYCLONEDDS_URI", xml) };
         });
         async move {
@@ -173,8 +163,8 @@ impl ChannelFactory {
         }
     }
 
-    /// Apply participant and endpoint QoS policies. Network configuration still
-    /// comes from `CYCLONEDDS_URI`, as described in [`Self::new`].
+    /// 应用参与者和端点的 QoS 策略。网络配置仍来自 `CYCLONEDDS_URI`，
+    /// 详见 [`Self::new`]。
     pub async fn with_qos(domain_id: u32, qos: ChannelQos) -> Result<Self> {
         let runtime = Handle::current();
         let entities = tokio::task::spawn_blocking(move || -> Result<_> {
@@ -234,7 +224,7 @@ impl ChannelFactory {
             )))
         })
         .await??;
-        // DdsTopicChannel::SetWriter allows discovery 100 ms before returning.
+        // DdsTopicChannel::SetWriter 在返回前预留 100 毫秒用于发现。
         tokio::time::sleep(Duration::from_millis(100)).await;
         Ok(ChannelPublisher {
             resource,
@@ -262,13 +252,11 @@ impl ChannelFactory {
             };
             let listener = Listener::builder()
                 .on_data_available(move |_| {
-                    // Record arrival on the DDS receive thread, not when a
-                    // delayed application eventually drains its history cache.
+                    // 在 DDS 接收线程中记录到达时间，避免使用应用延迟读取历史缓存时的时间。
                     let arrival = Instant::now();
                     candidate.send_replace(Some(arrival));
-                    // A weak reference avoids a reader -> listener -> reader
-                    // ownership cycle. Reading marks samples as observed, so
-                    // a later cache drain cannot refresh their arrival time.
+                    // 弱引用避免形成读取器 -> 监听器 -> 读取器的所有权环。
+                    // 读取会将样本标记为已观测，因此后续读取缓存不会刷新其到达时间。
                     if let Some(resource) = listener_reader.get().and_then(Weak::upgrade) {
                         let _ = resource.arrival.observe(&resource.reader, arrival);
                     }
@@ -289,8 +277,7 @@ impl ChannelFactory {
                 },
                 runtime,
             ));
-            // Only this constructor sets the link. Transient-local data can
-            // trigger the listener before create_reader has returned.
+            // 仅此构造函数设置该关联。瞬态本地数据可能在 create_reader 返回前触发监听器。
             let _ = listener_resource.set(Arc::downgrade(&resource));
             let initial = *initial_arrival.borrow();
             if let Some(arrival) = initial {
@@ -308,8 +295,8 @@ impl ChannelFactory {
         })
     }
 
-    /// Run an asynchronous callback. A nonzero capacity uses the C++ SDK's
-    /// oldest-message eviction policy when the callback cannot keep up.
+    /// 执行异步回调。容量非零且回调处理速度不足时，
+    /// 使用 C++ SDK 的最旧消息淘汰策略。
     pub async fn subscribe<T, F, Fut>(
         &self,
         topic: &str,
@@ -324,8 +311,8 @@ impl ChannelFactory {
         let subscriber = self.subscriber::<T>(topic).await?;
         let last_received = subscriber.last_received.subscribe();
         let evicted = Arc::new(AtomicU64::new(0));
-        // Retain the reader until close has joined the subscription tasks and
-        // waited for any uncancellable native cache drain to finish.
+        // 保留读取器，直到 close 等待订阅任务结束，
+        // 并等待所有无法取消的原生缓存读取操作完成。
         let cleanup = Some(Box::pin(release_reader(
             subscriber.resource.clone(),
             subscriber.pending.clone(),
@@ -434,9 +421,8 @@ impl<T: DdsType + Sync> ChannelPublisher<T> {
         tokio::task::spawn_blocking(move || resource.writer.write(&message)).await??;
         Ok(())
     }
-    /// Match the C++ writer's discovery grace period: wait for half the supplied
-    /// duration, capped at one second, in 10 ms slices. It still writes if no
-    /// reader is matched at the end; this argument is not a write deadline.
+    /// 与 C++ 写入器的发现宽限期保持一致：等待指定时长的一半，最长一秒，
+    /// 每次等待 10 毫秒。结束时即使没有匹配的读取器也会写入；此参数不是写入截止时间。
     pub async fn write_with_wait(&self, message: T, wait: Duration) -> Result<()> {
         let mut remaining = reader_wait_budget(wait);
         while !remaining.is_zero() && self.matched_readers() == 0 {
@@ -450,9 +436,8 @@ impl<T: DdsType + Sync> ChannelPublisher<T> {
     }
 }
 fn reader_wait_budget(wait: Duration) -> Duration {
-    // Upstream receives an integer count of microseconds before halving it.
-    // Keeping a fractional microsecond would add an extra 10 ms sleep slice
-    // at boundaries such as a requested wait of 20,001 microseconds.
+    // 上游先接收整数微秒数，再将其减半。若保留不足一微秒的小数部分，
+    // 在请求等待 20,001 微秒等边界处会多等待一个 10 毫秒片段。
     let micros = wait.as_micros();
     if micros < 10_000 {
         Duration::ZERO
@@ -471,8 +456,8 @@ async fn release_reader<T: DdsType + Sync>(
     resource: Arc<DeferredDrop<ReaderEntities<T>>>,
     pending: Arc<Mutex<VecDeque<T>>>,
 ) -> Result<()> {
-    // A cancelled receive may still have a native take on the blocking pool.
-    // Its owned buffer guard is released only after that operation finishes.
+    // 已取消的接收操作仍可能在阻塞线程池中执行原生取样。
+    // 仅当操作完成后，才释放其持有的缓冲区守卫。
     let _pending = pending.lock().await;
     release(resource).await
 }
@@ -503,8 +488,8 @@ impl<T: DdsType + Sync> ChannelSubscriber<T> {
         *self.last_received.borrow()
     }
 
-    /// Receive the next valid sample. Concurrent receivers are serialized; a
-    /// cancelled receive leaves buffered messages available to the next caller.
+    /// 接收下一个有效样本。并发接收按顺序执行；
+    /// 取消接收会保留缓冲消息，供下一次调用使用。
     pub async fn recv(&self) -> Result<T> {
         let mut pending = self.pending.clone().lock_owned().await;
         loop {
@@ -515,10 +500,9 @@ impl<T: DdsType + Sync> ChannelSubscriber<T> {
             tokio::pin!(notified);
             notified.as_mut().enable();
             let resource = self.resource.clone();
-            // Native observations and takes share a short lock. Keep both it
-            // and native sample conversion off Tokio's asynchronous workers.
-            // Moving the owned buffer guard into the job also preserves data
-            // if this receive is cancelled after the native take has begun.
+            // 原生观测与取样共享一个短时锁。该锁操作及原生样本转换
+            // 均应在 Tokio 异步工作线程之外执行。将持有所有权的缓冲区守卫移入任务，
+            // 也能在原生取样开始后接收被取消时保留数据。
             pending = buffer_samples(pending, move || {
                 Ok(resource.arrival.take(&resource.reader)?)
             })
@@ -543,7 +527,7 @@ impl Drop for StopOnDrop {
     }
 }
 
-/// Owns a callback subscription and cancels it on drop.
+/// 持有回调订阅，并在析构时取消订阅。
 pub struct Subscription {
     reader: Option<JoinHandle<Result<()>>>,
     callback: Option<JoinHandle<()>>,
@@ -658,13 +642,12 @@ pub(crate) mod test_support {
     }
 
     pub(crate) async fn factory(domain_id: u32, qos: ChannelQos) -> ChannelFactory {
-        // Check before native creation: these tests must never fall back to
-        // automatic interface selection. The test launcher sets the environment
-        // before the process starts; no test changes global environment state.
+        // 在创建原生实体前检查：这些测试绝不能回退到自动选择网络接口。
+        // 测试启动器在进程启动前设置环境变量；测试本身不修改全局环境状态。
         let config = std::env::var("CYCLONEDDS_URI").ok();
         assert!(
             is_loopback_config(config.as_deref()),
-            "DDS tests require the loopback XML in CYCLONEDDS_URI; run sh scripts/check.sh or follow the README test commands"
+            "DDS tests require the loopback XML in CYCLONEDDS_URI; run sh bin/check.sh or follow the README test commands"
         );
         ChannelFactory::with_qos(domain_id, qos).await.unwrap()
     }
@@ -755,8 +738,8 @@ mod tests {
             .unwrap();
         publisher.close().await.unwrap();
         subscriber.close().await.unwrap();
-        // Comparison happens after returning the DDS loan and deleting both
-        // endpoints, so strings and sequences must own their decoded storage.
+        // 比较在归还 DDS 借用并删除两个端点后进行，
+        // 因此字符串和序列必须拥有解码后存储空间的所有权。
         assert_eq!(received, value);
         received
     }
@@ -854,8 +837,8 @@ mod tests {
 
     crate::impl_dds_type!(TestSample, NativeTestSample, "TestSample", &[] as &[u8], &[] as &[u8], { value: i32 });
 
-    // A reader without a native listener allows tests to choose which of the
-    // two history-cache consumers observes a sample first, deterministically.
+    // 不带原生监听器的读取器使测试能够确定性地选择
+    // 两个历史缓存消费者中哪一个先观测到样本。
     async fn unobserved_subscriber(
         factory: &ChannelFactory,
         topic_name: &str,
@@ -913,7 +896,7 @@ mod tests {
         let publisher = second.publisher::<TestSample>(&topic).await.unwrap();
         first.close().await.unwrap();
         second.close().await.unwrap();
-        // Each endpoint retains its participant and the shared implicit domain.
+        // 每个端点均保留其参与者及共享的隐式域。
         publisher
             .write_with_wait(TestSample { value: 42 }, Duration::from_secs(2))
             .await
@@ -969,7 +952,7 @@ mod tests {
         let topic = format!("unitree_arrival_backlog_{}", std::process::id());
         let subscriber = unobserved_subscriber(&factory, &topic).await;
         let publisher = factory.publisher::<TestSample>(&topic).await.unwrap();
-        // More than two native loan batches must all be marked as observed.
+        // 超过两批原生借用的所有样本都必须标记为已观测。
         for value in 0..600 {
             publisher
                 .write_with_wait(TestSample { value }, Duration::from_secs(2))
@@ -995,7 +978,7 @@ mod tests {
         }
         assert_eq!(subscriber.last_data_available_time(), Some(arrival));
 
-        // valid_data, rather than ALIVE instance state, is the C++ criterion.
+        // C++ 的判断依据是 valid_data，而非 ALIVE 实例状态。
         let writer = publisher.resource.clone();
         tokio::task::spawn_blocking(move || {
             writer.writer.write_dispose(&TestSample { value: 601 })
@@ -1126,8 +1109,8 @@ mod tests {
 
     #[tokio::test]
     async fn queued_callback_evicts_oldest_while_handler_is_busy() {
-        // Preserve all native samples so this test exercises application queue
-        // overload independently of the reader's default KeepLast(1) history.
+        // 保留所有原生样本，使本测试可独立验证应用队列过载，
+        // 不受读取器默认 KeepLast(1) 历史策略的影响。
         let qos = ChannelQos {
             reader: Some(Qos::builder().keep_all().build().unwrap()),
             ..ChannelQos::default()

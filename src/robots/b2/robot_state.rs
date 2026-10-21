@@ -1,4 +1,4 @@
-//! B2 robot state client. Protocol follows the C++ SDK.
+//! B2 机器人状态客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -44,14 +44,14 @@ pub struct PackageVersion {
     pub module_version_map: std::collections::BTreeMap<String, String>,
 }
 
-/// Typed asynchronous interface to the `robot_state` service.
+/// `robot_state` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct RobotStateClient<T = RpcClient> {
     rpc: T,
 }
 
 impl RobotStateClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,
@@ -73,8 +73,8 @@ impl<T: ClientTransport> RobotStateClient<T> {
             .rpc
             .call(ROBOT_STATE_API_ID_SERVICE_LIST, String::new())
             .await?;
-        // FromAny(vector) treats null or an empty response as an empty collection;
-        // each ServiceStateData element still requires a JSON object.
+        // FromAny(vector) 将 null 或空响应视为空集合；
+        // 每个 ServiceStateData 元素仍须为 JSON 对象。
         let entries = serde_json::from_str::<
             Option<Vec<serde_json::Map<String, serde_json::Value>>>,
         >(if response.is_empty() {
@@ -89,7 +89,7 @@ impl<T: ClientTransport> RobotStateClient<T> {
             .collect()
     }
 
-    /// Returns the new service status; protected services and invalid states use SDK error codes.
+    /// 返回新的服务状态；受保护的服务及无效状态使用 SDK 错误码。
     pub async fn service_switch(&self, name: &str, switch: i32) -> Result<i32> {
         let response = self
             .rpc
@@ -250,7 +250,7 @@ mod tests {
             r#"{"name":"another service","status":1.9,"extra":true}"#.into(),
         ))
         .await;
-        // C++ validates the returned name's type but does not compare its value.
+        // C++ 验证返回名称的类型，但不比较其值。
         assert_eq!(client.service_switch("sport", 1).await.unwrap(), 1);
         for response in [
             r#"{"status":1}"#,

@@ -1,4 +1,4 @@
-//! The native entities used by the asynchronous channel implementation.
+//! 异步通道实现使用的原生实体。
 
 use super::error::{check, check_entity};
 use super::{DdsError, DdsResult, DdsType, Qos, WriteArena};
@@ -13,8 +13,8 @@ use std::{
     sync::Arc,
 };
 
-// A child retains every handle whose deletion could invalidate it. In
-// particular, retaining the topic also retains its descriptor buffers.
+// 子实体保留所有删除后可能使其失效的句柄。
+// 特别是，保留主题也会保留其描述符缓冲区。
 struct Entity {
     handle: dds_entity_t,
     parents: Vec<Arc<Entity>>,
@@ -39,8 +39,8 @@ impl Entity {
 
 impl Drop for Entity {
     fn drop(&mut self) {
-        // CycloneDDS waits for in-flight callbacks before deletion returns.
-        // All callback and ancestor owners therefore remain live during it.
+        // CycloneDDS 在删除返回前等待执行中的回调结束。
+        // 因此，所有回调及祖先实体的所有者在此期间均保持有效。
         let result = unsafe { dds_delete(self.handle) };
         if result < 0 {
             let _ = writeln!(
@@ -48,8 +48,8 @@ impl Drop for Entity {
                 "unitree-sdk2: DDS entity {} could not be deleted ({result})",
                 self.handle
             );
-            // If native deletion ever fails, leaking these owners is safer
-            // than leaving a live native entity with dangling callback data.
+            // 若原生删除失败，泄漏这些所有者比让仍存活的原生实体
+            // 持有悬空回调数据更安全。
             std::mem::forget(self.listener.take());
             std::mem::forget(std::mem::take(&mut self.parents));
             std::mem::forget(self.descriptor.take());
@@ -222,8 +222,8 @@ impl<T: DdsType> DataWriter<T> {
     ) -> DdsResult<()> {
         let mut arena = WriteArena::new();
         let native = value.to_native(&mut arena)?;
-        // The native value and all pointed-to buffers remain live until the
-        // synchronous C call has copied/serialized the sample.
+        // 在同步 C 调用完成样本复制或序列化之前，
+        // 原生值及其指向的全部缓冲区始终保持有效。
         check(unsafe { operation(self.inner.handle, (&native as *const T::Native).cast()) })
     }
 
@@ -285,8 +285,7 @@ impl<T: DdsType> DataReader<T> {
         let mut loan = Loan {
             reader: self,
             samples: vec![ptr::null_mut(); BATCH],
-            // All-zero DDS sample info is valid; the C function fills the
-            // entries identified by its nonnegative result.
+            // 全零的 DDS 样本信息有效；C 函数填充的条目数量由其非负返回值指定。
             infos: vec![unsafe { std::mem::zeroed() }; BATCH],
             count: 0,
         };
@@ -340,8 +339,8 @@ impl<T: DdsType> Loan<'_, T> {
                 if !info.valid_data || sample.is_null() {
                     None
                 } else {
-                    // DdsType's unsafe contract guarantees the descriptor and
-                    // native representation agree. The loan owns this memory.
+                    // DdsType 的不安全契约保证描述符与原生表示一致。
+                    // 该内存由借用对象管理。
                     Some(NativeSample {
                         data: unsafe { &*sample.cast::<T::Native>() },
                         info,
@@ -352,7 +351,7 @@ impl<T: DdsType> Loan<'_, T> {
 
     pub(crate) fn iter(&self) -> impl Iterator<Item = DdsResult<Sample<T>>> {
         self.iter_native().map(|sample| {
-            // Conversion must clone all borrowed native buffers into owned T.
+            // 转换必须将所有借用的原生缓冲区克隆到拥有所有权的 T 中。
             unsafe { T::from_native(sample.data) }.map(|data| Sample { data })
         })
     }
@@ -360,8 +359,8 @@ impl<T: DdsType> Loan<'_, T> {
 
 impl<T: DdsType> Drop for Loan<'_, T> {
     fn drop(&mut self) {
-        // A non-null buffer is also returned if a future C implementation
-        // partially fills an array before reporting a read error.
+        // 如果未来的 C 实现先填充部分数组再报告读取错误，
+        // 此处也会返回非空缓冲区。
         if self
             .samples
             .first()
@@ -422,8 +421,8 @@ struct ListenerInner {
     callbacks: Box<ListenerBuilder>,
 }
 
-// The listener and its callback table are immutable after construction. Every
-// closure is Send + Sync; entities retain the Arc until native deletion ends.
+// 监听器及其回调表在构造后不可变。每个闭包均满足 Send + Sync；
+// 实体保留 Arc，直到原生删除结束。
 unsafe impl Send for ListenerInner {}
 unsafe impl Sync for ListenerInner {}
 
@@ -494,7 +493,7 @@ impl ListenerBuilder {
 }
 
 unsafe extern "C" fn on_data_available(entity: dds_entity_t, argument: *mut c_void) {
-    // The owning entity retains ListenerInner until callbacks have stopped.
+    // 所属实体保留 ListenerInner，直到所有回调停止。
     let callbacks = unsafe { &*argument.cast::<ListenerBuilder>() };
     contain_callback_panic(|| {
         if let Some(callback) = &callbacks.on_data_available {
@@ -518,8 +517,8 @@ unsafe extern "C" fn on_publication_matched(
 
 fn contain_callback_panic(callback: impl FnOnce()) {
     if let Err(payload) = catch_unwind(AssertUnwindSafe(callback)) {
-        // A custom panic payload may itself panic when dropped. Never let a
-        // second unwind cross the C callback boundary either.
+        // 自定义 panic 载荷在析构时也可能触发 panic。
+        // 同样不能让第二次栈展开跨越 C 回调边界。
         std::mem::forget(payload);
         let _ = writeln!(std::io::stderr(), "unitree-sdk2: DDS listener panicked");
     }

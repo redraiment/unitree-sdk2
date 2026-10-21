@@ -1,4 +1,4 @@
-//! GO2 obstacles avoid client. Protocol follows the C++ SDK.
+//! GO2 避障客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -16,14 +16,14 @@ pub const API_IDS: &[(i32, i32)] = &[
     (ROBOT_API_ID_OBSTACLES_AVOID_USE_REMOTE_COMMAND_FROM_API, 0),
 ];
 
-/// Typed asynchronous interface to the `obstacles_avoid` service.
+/// `obstacles_avoid` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct ObstaclesAvoidClient<T = RpcClient> {
     rpc: T,
 }
 
 impl ObstaclesAvoidClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,
@@ -58,7 +58,7 @@ impl<T: ClientTransport> ObstaclesAvoidClient<T> {
         crate::robots::response_cpp_bool_field(&response, "enable")
     }
 
-    /// Waits for the service reply, matching the C++ implementation.
+    /// 等待服务回复，与 C++ 实现一致。
     pub async fn r#move(&self, x: f32, y: f32, yaw: f32) -> Result<()> {
         self.rpc
             .call(
@@ -69,7 +69,7 @@ impl<T: ClientTransport> ObstaclesAvoidClient<T> {
             .map(|_| ())
     }
 
-    /// Waits for the service reply, matching the C++ implementation.
+    /// 等待服务回复，与 C++ 实现一致。
     pub async fn move_to_increment_position(&self, x: f32, y: f32, yaw: f32) -> Result<()> {
         self.rpc
             .call(
@@ -80,7 +80,7 @@ impl<T: ClientTransport> ObstaclesAvoidClient<T> {
             .map(|_| ())
     }
 
-    /// Waits for the service reply, matching the C++ implementation.
+    /// 等待服务回复，与 C++ 实现一致。
     pub async fn move_to_absolute_position(&self, x: f32, y: f32, yaw: f32) -> Result<()> {
         self.rpc
             .call(

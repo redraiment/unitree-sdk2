@@ -1,10 +1,10 @@
-//! DDS message declarations matching the upstream C++ IDL.
-//! Regenerate with `python3 scripts/generate_idl.py --cpp ../unitree_sdk2`.
+//! 与上游 C++ IDL 一致的 DDS 消息声明。
+//! 使用 `python3 bin/generate_idl.py --cpp ../unitree_sdk2` 重新生成。
 
 const HEADER_INFO: &[u8] = include_bytes!("metadata/ros2/Header.info.bin");
 const HEADER_MAP: &[u8] = include_bytes!("metadata/ros2/Header.map.bin");
 
-/// `std_msgs::msg::dds_::Header_` from `include/unitree/idl/ros2/Header_.hpp`.
+/// `std_msgs::msg::dds_::Header_`，来源：`include/unitree/idl/ros2/Header_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Header {
     pub stamp: crate::idl::ros2::Time,
@@ -21,7 +21,7 @@ crate::impl_dds_type!(
 const IMU_INFO: &[u8] = include_bytes!("metadata/ros2/Imu.info.bin");
 const IMU_MAP: &[u8] = include_bytes!("metadata/ros2/Imu.map.bin");
 
-/// `sensor_msgs::msg::dds_::Imu_` from `include/unitree/idl/ros2/Imu_.hpp`.
+/// `sensor_msgs::msg::dds_::Imu_`，来源：`include/unitree/idl/ros2/Imu_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Imu {
     pub header: crate::idl::ros2::Header,
@@ -48,7 +48,7 @@ crate::impl_dds_type!(
 const MAP_META_DATA_INFO: &[u8] = include_bytes!("metadata/ros2/MapMetaData.info.bin");
 const MAP_META_DATA_MAP: &[u8] = include_bytes!("metadata/ros2/MapMetaData.map.bin");
 
-/// `nav_msgs::msg::dds_::MapMetaData_` from `include/unitree/idl/ros2/MapMetaData_.hpp`.
+/// `nav_msgs::msg::dds_::MapMetaData_`，来源：`include/unitree/idl/ros2/MapMetaData_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct MapMetaData {
     pub map_load_time: crate::idl::ros2::Time,
@@ -71,7 +71,7 @@ crate::impl_dds_type!(
 const OCCUPANCY_GRID_INFO: &[u8] = include_bytes!("metadata/ros2/OccupancyGrid.info.bin");
 const OCCUPANCY_GRID_MAP: &[u8] = include_bytes!("metadata/ros2/OccupancyGrid.map.bin");
 
-/// `nav_msgs::msg::dds_::OccupancyGrid_` from `include/unitree/idl/ros2/OccupancyGrid_.hpp`.
+/// `nav_msgs::msg::dds_::OccupancyGrid_`，来源：`include/unitree/idl/ros2/OccupancyGrid_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct OccupancyGrid {
     pub header: crate::idl::ros2::Header,
@@ -90,7 +90,7 @@ crate::impl_dds_type!(
 const ODOMETRY_INFO: &[u8] = include_bytes!("metadata/ros2/Odometry.info.bin");
 const ODOMETRY_MAP: &[u8] = include_bytes!("metadata/ros2/Odometry.map.bin");
 
-/// `nav_msgs::msg::dds_::Odometry_` from `include/unitree/idl/ros2/Odometry_.hpp`.
+/// `nav_msgs::msg::dds_::Odometry_`，来源：`include/unitree/idl/ros2/Odometry_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Odometry {
     pub header: crate::idl::ros2::Header,
@@ -111,7 +111,7 @@ crate::impl_dds_type!(
 const POINT32_INFO: &[u8] = include_bytes!("metadata/ros2/Point32.info.bin");
 const POINT32_MAP: &[u8] = include_bytes!("metadata/ros2/Point32.map.bin");
 
-/// `geometry_msgs::msg::dds_::Point32_` from `include/unitree/idl/ros2/Point32_.hpp`.
+/// `geometry_msgs::msg::dds_::Point32_`，来源：`include/unitree/idl/ros2/Point32_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Point32 {
     pub x: f32,
@@ -130,7 +130,7 @@ crate::impl_dds_type!(
 const POINT_CLOUD2_INFO: &[u8] = include_bytes!("metadata/ros2/PointCloud2.info.bin");
 const POINT_CLOUD2_MAP: &[u8] = include_bytes!("metadata/ros2/PointCloud2.map.bin");
 
-/// `sensor_msgs::msg::dds_::PointCloud2_` from `include/unitree/idl/ros2/PointCloud2_.hpp`.
+/// `sensor_msgs::msg::dds_::PointCloud2_`，来源：`include/unitree/idl/ros2/PointCloud2_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct PointCloud2 {
     pub header: crate::idl::ros2::Header,
@@ -161,7 +161,7 @@ crate::impl_dds_type!(
 const POINT_FIELD_INFO: &[u8] = include_bytes!("metadata/ros2/PointField.info.bin");
 const POINT_FIELD_MAP: &[u8] = include_bytes!("metadata/ros2/PointField.map.bin");
 
-/// `sensor_msgs::msg::dds_::PointField_` from `include/unitree/idl/ros2/PointField_.hpp`.
+/// `sensor_msgs::msg::dds_::PointField_`，来源：`include/unitree/idl/ros2/PointField_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct PointField {
     pub name: String,
@@ -182,7 +182,7 @@ crate::impl_dds_type!(
 const POINT_STAMPED_INFO: &[u8] = include_bytes!("metadata/ros2/PointStamped.info.bin");
 const POINT_STAMPED_MAP: &[u8] = include_bytes!("metadata/ros2/PointStamped.map.bin");
 
-/// `geometry_msgs::msg::dds_::PointStamped_` from `include/unitree/idl/ros2/PointStamped_.hpp`.
+/// `geometry_msgs::msg::dds_::PointStamped_`，来源：`include/unitree/idl/ros2/PointStamped_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct PointStamped {
     pub header: crate::idl::ros2::Header,
@@ -199,7 +199,7 @@ crate::impl_dds_type!(
 const POINT_INFO: &[u8] = include_bytes!("metadata/ros2/Point.info.bin");
 const POINT_MAP: &[u8] = include_bytes!("metadata/ros2/Point.map.bin");
 
-/// `geometry_msgs::msg::dds_::Point_` from `include/unitree/idl/ros2/Point_.hpp`.
+/// `geometry_msgs::msg::dds_::Point_`，来源：`include/unitree/idl/ros2/Point_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Point {
     pub x: f64,
@@ -218,7 +218,7 @@ crate::impl_dds_type!(
 const POSE2D_INFO: &[u8] = include_bytes!("metadata/ros2/Pose2d.info.bin");
 const POSE2D_MAP: &[u8] = include_bytes!("metadata/ros2/Pose2d.map.bin");
 
-/// `geometry_msgs::msg::dds_::Pose2D_` from `include/unitree/idl/ros2/Pose2D_.hpp`.
+/// `geometry_msgs::msg::dds_::Pose2D_`，来源：`include/unitree/idl/ros2/Pose2D_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Pose2d {
     pub x: f64,
@@ -237,7 +237,7 @@ crate::impl_dds_type!(
 const POSE_STAMPED_INFO: &[u8] = include_bytes!("metadata/ros2/PoseStamped.info.bin");
 const POSE_STAMPED_MAP: &[u8] = include_bytes!("metadata/ros2/PoseStamped.map.bin");
 
-/// `geometry_msgs::msg::dds_::PoseStamped_` from `include/unitree/idl/ros2/PoseStamped_.hpp`.
+/// `geometry_msgs::msg::dds_::PoseStamped_`，来源：`include/unitree/idl/ros2/PoseStamped_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct PoseStamped {
     pub header: crate::idl::ros2::Header,
@@ -256,7 +256,7 @@ const POSE_WITH_COVARIANCE_STAMPED_INFO: &[u8] =
 const POSE_WITH_COVARIANCE_STAMPED_MAP: &[u8] =
     include_bytes!("metadata/ros2/PoseWithCovarianceStamped.map.bin");
 
-/// `geometry_msgs::msg::dds_::PoseWithCovarianceStamped_` from `include/unitree/idl/ros2/PoseWithCovarianceStamped_.hpp`.
+/// `geometry_msgs::msg::dds_::PoseWithCovarianceStamped_`，来源：`include/unitree/idl/ros2/PoseWithCovarianceStamped_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct PoseWithCovarianceStamped {
     pub header: crate::idl::ros2::Header,
@@ -274,7 +274,7 @@ const POSE_WITH_COVARIANCE_INFO: &[u8] =
     include_bytes!("metadata/ros2/PoseWithCovariance.info.bin");
 const POSE_WITH_COVARIANCE_MAP: &[u8] = include_bytes!("metadata/ros2/PoseWithCovariance.map.bin");
 
-/// `geometry_msgs::msg::dds_::PoseWithCovariance_` from `include/unitree/idl/ros2/PoseWithCovariance_.hpp`.
+/// `geometry_msgs::msg::dds_::PoseWithCovariance_`，来源：`include/unitree/idl/ros2/PoseWithCovariance_.hpp`。
 #[derive(Clone, Debug, PartialEq)]
 pub struct PoseWithCovariance {
     pub pose: crate::idl::ros2::Pose,
@@ -300,7 +300,7 @@ crate::impl_dds_type!(
 const POSE_INFO: &[u8] = include_bytes!("metadata/ros2/Pose.info.bin");
 const POSE_MAP: &[u8] = include_bytes!("metadata/ros2/Pose.map.bin");
 
-/// `geometry_msgs::msg::dds_::Pose_` from `include/unitree/idl/ros2/Pose_.hpp`.
+/// `geometry_msgs::msg::dds_::Pose_`，来源：`include/unitree/idl/ros2/Pose_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Pose {
     pub position: crate::idl::ros2::Point,
@@ -317,7 +317,7 @@ crate::impl_dds_type!(
 const QUATERNION_STAMPED_INFO: &[u8] = include_bytes!("metadata/ros2/QuaternionStamped.info.bin");
 const QUATERNION_STAMPED_MAP: &[u8] = include_bytes!("metadata/ros2/QuaternionStamped.map.bin");
 
-/// `geometry_msgs::msg::dds_::QuaternionStamped_` from `include/unitree/idl/ros2/QuaternionStamped_.hpp`.
+/// `geometry_msgs::msg::dds_::QuaternionStamped_`，来源：`include/unitree/idl/ros2/QuaternionStamped_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct QuaternionStamped {
     pub header: crate::idl::ros2::Header,
@@ -334,7 +334,7 @@ crate::impl_dds_type!(
 const QUATERNION_INFO: &[u8] = include_bytes!("metadata/ros2/Quaternion.info.bin");
 const QUATERNION_MAP: &[u8] = include_bytes!("metadata/ros2/Quaternion.map.bin");
 
-/// `geometry_msgs::msg::dds_::Quaternion_` from `include/unitree/idl/ros2/Quaternion_.hpp`.
+/// `geometry_msgs::msg::dds_::Quaternion_`，来源：`include/unitree/idl/ros2/Quaternion_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Quaternion {
     pub x: f64,
@@ -355,7 +355,7 @@ crate::impl_dds_type!(
 const STRING_MSG_INFO: &[u8] = include_bytes!("metadata/ros2/StringMsg.info.bin");
 const STRING_MSG_MAP: &[u8] = include_bytes!("metadata/ros2/StringMsg.map.bin");
 
-/// `std_msgs::msg::dds_::String_` from `include/unitree/idl/ros2/String_.hpp`.
+/// `std_msgs::msg::dds_::String_`，来源：`include/unitree/idl/ros2/String_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct StringMsg {
     pub data: String,
@@ -370,7 +370,7 @@ crate::impl_dds_type!(
 const TIME_INFO: &[u8] = include_bytes!("metadata/ros2/Time.info.bin");
 const TIME_MAP: &[u8] = include_bytes!("metadata/ros2/Time.map.bin");
 
-/// `builtin_interfaces::msg::dds_::Time_` from `include/unitree/idl/ros2/Time_.hpp`.
+/// `builtin_interfaces::msg::dds_::Time_`，来源：`include/unitree/idl/ros2/Time_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Time {
     pub sec: i32,
@@ -387,7 +387,7 @@ crate::impl_dds_type!(
 const TWIST_STAMPED_INFO: &[u8] = include_bytes!("metadata/ros2/TwistStamped.info.bin");
 const TWIST_STAMPED_MAP: &[u8] = include_bytes!("metadata/ros2/TwistStamped.map.bin");
 
-/// `geometry_msgs::msg::dds_::TwistStamped_` from `include/unitree/idl/ros2/TwistStamped_.hpp`.
+/// `geometry_msgs::msg::dds_::TwistStamped_`，来源：`include/unitree/idl/ros2/TwistStamped_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct TwistStamped {
     pub header: crate::idl::ros2::Header,
@@ -406,7 +406,7 @@ const TWIST_WITH_COVARIANCE_STAMPED_INFO: &[u8] =
 const TWIST_WITH_COVARIANCE_STAMPED_MAP: &[u8] =
     include_bytes!("metadata/ros2/TwistWithCovarianceStamped.map.bin");
 
-/// `geometry_msgs::msg::dds_::TwistWithCovarianceStamped_` from `include/unitree/idl/ros2/TwistWithCovarianceStamped_.hpp`.
+/// `geometry_msgs::msg::dds_::TwistWithCovarianceStamped_`，来源：`include/unitree/idl/ros2/TwistWithCovarianceStamped_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct TwistWithCovarianceStamped {
     pub header: crate::idl::ros2::Header,
@@ -425,7 +425,7 @@ const TWIST_WITH_COVARIANCE_INFO: &[u8] =
 const TWIST_WITH_COVARIANCE_MAP: &[u8] =
     include_bytes!("metadata/ros2/TwistWithCovariance.map.bin");
 
-/// `geometry_msgs::msg::dds_::TwistWithCovariance_` from `include/unitree/idl/ros2/TwistWithCovariance_.hpp`.
+/// `geometry_msgs::msg::dds_::TwistWithCovariance_`，来源：`include/unitree/idl/ros2/TwistWithCovariance_.hpp`。
 #[derive(Clone, Debug, PartialEq)]
 pub struct TwistWithCovariance {
     pub twist: crate::idl::ros2::Twist,
@@ -451,7 +451,7 @@ crate::impl_dds_type!(
 const TWIST_INFO: &[u8] = include_bytes!("metadata/ros2/Twist.info.bin");
 const TWIST_MAP: &[u8] = include_bytes!("metadata/ros2/Twist.map.bin");
 
-/// `geometry_msgs::msg::dds_::Twist_` from `include/unitree/idl/ros2/Twist_.hpp`.
+/// `geometry_msgs::msg::dds_::Twist_`，来源：`include/unitree/idl/ros2/Twist_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Twist {
     pub linear: crate::idl::ros2::Vector3,
@@ -468,7 +468,7 @@ crate::impl_dds_type!(
 const VECTOR3_INFO: &[u8] = include_bytes!("metadata/ros2/Vector3.info.bin");
 const VECTOR3_MAP: &[u8] = include_bytes!("metadata/ros2/Vector3.map.bin");
 
-/// `geometry_msgs::msg::dds_::Vector3_` from `include/unitree/idl/ros2/Vector3_.hpp`.
+/// `geometry_msgs::msg::dds_::Vector3_`，来源：`include/unitree/idl/ros2/Vector3_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Vector3 {
     pub x: f64,

@@ -1,4 +1,4 @@
-//! AS2 audio client. Protocol follows the C++ SDK.
+//! AS2 音频客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -23,7 +23,7 @@ pub const API_IDS: &[(i32, i32)] = &[
     (ROBOT_API_ID_AUDIO_SET_RGB_LED, 0),
 ];
 
-/// Typed asynchronous interface to the `voice` service.
+/// `voice` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct AudioClient<T = RpcClient> {
     rpc: T,
@@ -31,7 +31,7 @@ pub struct AudioClient<T = RpcClient> {
 }
 
 impl AudioClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,
@@ -51,7 +51,7 @@ impl<T: ClientTransport> AudioClient<T> {
     pub async fn tts_maker(&mut self, text: &str, speaker_id: i32) -> Result<()> {
         let index = self.tts_index as i32;
         self.tts_index = self.tts_index.wrapping_add(1);
-        // The C++ parameter stores a uint16_t speaker ID and an int32_t index.
+        // C++ 参数存储 uint16_t 类型的扬声器 ID 和 int32_t 类型的索引。
         let parameter =
             serde_json::json!({"index": index, "speaker_id": speaker_id as u16, "text": text})
                 .to_string();
@@ -103,7 +103,7 @@ impl<T: ClientTransport> AudioClient<T> {
             .await
     }
 
-    /// Matches C++: waits for the RPC attempt, then reports success even when it failed.
+    /// 与 C++ 一致：等待 RPC 尝试结束，即使失败也报告成功。
     pub async fn play_stop(&self, app_name: &str) -> Result<()> {
         let parameter = serde_json::json!({"app_name": app_name}).to_string();
         let _ = self.rpc.call(ROBOT_API_ID_AUDIO_STOP_PLAY, parameter).await;

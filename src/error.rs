@@ -1,9 +1,9 @@
-//! Errors retain the SDK's numeric status codes for interoperability.
+//! 错误保留 SDK 的数字状态码，以保证互操作性。
 
-/// A fallible SDK operation.
+/// 可能失败的 SDK 操作。
 pub type Result<T> = std::result::Result<T, Error>;
 
-/// A transport, protocol, or remote API error.
+/// 传输、协议或远程 API 错误。
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("invalid JSON payload: {0}")]
@@ -33,7 +33,7 @@ pub enum Error {
 }
 
 impl Error {
-    /// Numeric error returned by the upstream SDK, when it has an equivalent.
+    /// 若存在对应项，返回上游 SDK 的数字错误码。
     pub fn code(&self) -> i32 {
         match self {
             Self::Send(_) => 3102,

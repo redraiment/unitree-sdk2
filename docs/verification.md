@@ -1,64 +1,64 @@
-# Verification status
+# 验证状态
 
-Verified on 2026-10-21 after replacing `cyclonedds 3.0.2` with direct `cyclonedds-rust-sys 1.2.2` bindings. Both platforms use Rust/Cargo 1.99.1:
+2026-10-21 完成从 `cyclonedds 3.0.2` 到直接使用 `cyclonedds-rust-sys 1.2.2` 的迁移验证。两个平台均使用 Rust/Cargo 1.99.1：
 
-- macOS ARM64 (`aarch64-apple-darwin`).
-- Debian 13.7 ARM64 (`aarch64-unknown-linux-gnu`) in the local Podman container `Rust`, with this repository mounted at `/home/redraiment/public/unitree-sdk2`.
+- macOS ARM64（`aarch64-apple-darwin`）。
+- 本地 Podman 容器 `Rust` 内的 Debian 13.7 ARM64（`aarch64-unknown-linux-gnu`），工程路径为 `/home/redraiment/public/unitree-sdk2`。
 
-Before modification, a clean snapshot passed all 253 existing unit tests and 3 documentation examples on macOS. Existing tests remain in the migrated suite; 13 additional tests cover native ownership, QoS, error recovery, process boundaries, and asynchronous scheduling. One of these is the child-process test entry point. Assertions were strengthened inside the existing generated message tests as well.
+修改前，独立的干净快照在 macOS 上通过原有 253 项单元测试和 3 个文档示例。迁移后保留这些测试，增加 13 项测试，覆盖原生资源、QoS、错误恢复、进程间通信和异步调度，其中一项是子进程测试入口。原有生成消息测试内部也增加了断言。
 
-## Results
+## 检查结果
 
-`sh scripts/check.sh` passed on both platforms:
+两个平台均完整通过 `sh bin/check.sh`：
 
-| Check | Result on each platform |
+| 检查 | 每个平台的结果 |
 | --- | --- |
-| `cargo fmt --check` | Passed |
-| `cargo clippy --locked --all-features --all-targets -- -D warnings` | Passed |
-| `cargo test --locked --all-features` | 266 unit tests and 3 documentation examples passed |
-| `cargo test --locked --no-default-features` | 112 unit tests and 3 documentation examples passed |
-| `cargo check --locked --no-default-features --features <device> --all-targets` | All 11 device/alias features passed independently |
+| `cargo fmt --check` | 通过 |
+| `cargo clippy --locked --all-features --all-targets -- -D warnings` | 通过 |
+| `cargo test --locked --all-features` | 266 项单元测试和 3 个文档示例通过 |
+| `cargo test --locked --no-default-features` | 112 项单元测试和 3 个文档示例通过 |
+| `cargo check --locked --no-default-features --features <device> --all-targets` | 全部 11 个设备／别名 feature 独立通过 |
 
-The feature matrix is `go2`, `go2w`, `b2`, `b2w`, `g1`, `g1d`, `h1`, `h2`, `r1`, `a2`, and `as2`. Feature test counts overlap and are not distinct coverage totals. The subprocess prints its own one-test summary, which is not an additional unit test. Documentation examples compile with `no_run,standalone_crate` and do not command a robot.
+Feature 矩阵为 `go2`、`go2w`、`b2`、`b2w`、`g1`、`g1d`、`h1`、`h2`、`r1`、`a2`、`as2`。不同 feature 的测试存在重叠，不能相加作为独立覆盖数量。子进程会单独打印一次测试结果，也不额外计入单元测试数量。文档示例以 `no_run,standalone_crate` 编译，不向机器人发送命令。
 
-Linux checks use a separate target directory to avoid sharing host build products:
+Linux 使用独立构建目录，避免与宿主机共享构建产物：
 
 ```sh
-podman exec Rust sh -lc 'cd /home/redraiment/public/unitree-sdk2 && CARGO_TARGET_DIR=/tmp/unitree-sdk2-linux-target sh scripts/check.sh'
+podman exec Rust sh -lc 'cd /home/redraiment/public/unitree-sdk2 && CARGO_TARGET_DIR=/tmp/unitree-sdk2-linux-target sh bin/check.sh'
 ```
 
-## Message and behavior compatibility
+## 消息与行为兼容性
 
-- All 72 message types retain their original field declarations, DDS names, TypeInformation and TypeMapping bytes. Native C serialization is compared byte-for-byte with independent XCDR1 fixtures, then decoded and compared with the original values. Empty/default values are also checked.
-- Every type now sends and receives both populated and default values through the production channels. This extends the earlier all-type test, which only created topics.
-- Independent processes exchange all enabled types in both directions, using populated/default samples. This runs as part of normal tests on both platforms. A separate macOS run used the unchanged pre-migration `cyclonedds 3.0.2` implementation as the peer: all 72 types passed in both directions. The same test source was added to the temporary baseline snapshot; the baseline transport was not patched. `UNITREE_DDS_PEER_TEST_BINARY` selects the alternate test executable.
-- New native regressions cover listener/parent/topic ownership, read-versus-take sample state, loan return, nested string/sequence deep copies, noncanonical boolean bytes, malformed CDR, NUL rejection, lossy UTF-8 decoding, and exact 1 MiB binary payloads after a rejected write. The 1 MiB case checks local buffer ownership, not network fragmentation.
-- QoS regressions check the original one-second `reliable()` timeout, unset-policy defaults, property clone independence and propagation, presentation/resource settings, and transient-local late joining. The old implementation was separately measured to confirm that default durability service retains one sample and explicit `KeepLast(2)` retains two.
-- Existing CRC fixtures, 317 typed device methods, RPC/lease contracts, arrival timestamps, cancellation, queues, callbacks, low-level helpers, and remote-control utilities remain covered by the original suite.
-- Re-running the message generator from the audited C++ headers reproduced all 221 generated Rust, metadata, and CDR files byte-for-byte. Metadata and fixture files were not changed by this migration.
+- 全部 72 种消息保留原字段声明、DDS 名称、TypeInformation 和 TypeMapping。原生 C 序列化结果与独立 XCDR1 测试样本逐字节比较，再解码并与原值核对；空值与默认值也参与验证。
+- 每种类型都通过正式通道收发填充值和默认值；原有全类型测试仅创建 topic，现在已补上实际往返。
+- 两个平台的常规测试都会启动独立进程，双向交换所有启用类型的填充值与默认值。另在 macOS 上使用迁移前未修改的 `cyclonedds 3.0.2` 传输实现作为对端，全部 72 种类型双向互通通过。临时基线只增加相同的测试代码，没有修补旧传输层；通过 `UNITREE_DDS_PEER_TEST_BINARY` 指定另一版本的测试可执行文件。
+- 新增原生测试覆盖监听器／父实体／topic 生命周期、read 与 take 的样本状态、loan 归还、嵌套字符串与序列深拷贝、非标准布尔字节、畸形 CDR、NUL 拒绝、无效 UTF-8 有损解码，以及拒绝写入后恢复并精确传输 1 MiB 二进制数据。1 MiB 测试验证本地缓冲区所有权，不作为网络分片验证。
+- QoS 测试覆盖原有 `reliable()` 的一秒默认阻塞上限、未设置策略的默认值、属性克隆隔离和传播标志、presentation／resource 策略及晚加入订阅者。已用旧实现实测确认：默认 durability service 保留一条，显式 `KeepLast(2)` 保留两条。
+- 原有 CRC 样本、317 个类型明确的设备方法、RPC／租约约定、到达时间、取消、队列、回调、低层辅助接口及遥控器工具继续由原测试覆盖。
+- 从已审计的 C++ 头文件重复生成后，221 个 Rust／元数据／CDR 文件的哈希完全一致。本次迁移未修改元数据和二进制测试样本。
 
-## Asynchronous blocking checks
+## 异步阻塞专项
 
-Two tests use Tokio's **single-thread runtime**, so other worker threads cannot conceal blocking:
+两项测试使用 Tokio **单线程运行时**，避免其他工作线程掩盖阻塞：
 
-1. A reliable `KeepAll` reader/writer with a one-sample resource limit fills its history. The second write really waits in CycloneDDS for approximately 300 ms and returns the native timeout error. A concurrent 10 ms ticker must continue making progress throughout that interval.
-2. Message conversion deliberately takes 300 ms on both write and read. The test cancels the first receive while it owns a native loan, then verifies that the next receive gets the original sample and decoding happened exactly once. The ticker must continue during both conversions.
+1. 为可靠模式的 `KeepAll` 读写端设置一条样本的资源上限，填满缓存后第二次写入确实在 CycloneDDS 中等待约 300 毫秒并返回原生超时错误。在此期间，10 毫秒定时任务必须持续执行。
+2. 发送和接收的消息转换各有意耗时 300 毫秒。测试在第一次接收仍持有原生 loan 时取消接收，随后确认第二次接收得到完整原消息且只解码一次；两个转换阶段都要求定时任务继续运行。
 
-The tests require at least 250 ms of measured work, at least 10 timer ticks, and a maximum scheduling gap below 150 ms, including the final gap. This verifies scheduler progress during known blocking work, not just a fast successful operation. The native writer warning about a full local reader is expected in the timeout test. Test domains 200/201 avoid the UDP port boundary reached by high DDS domain IDs.
+断言要求实际工作耗时至少 250 毫秒，定时任务至少执行 10 次，最大调度间隔（含最后一次间隔）小于 150 毫秒。因此验证的是已知阻塞操作期间的调度进展，而非一次快速成功调用。可靠写入超时测试打印的 reader 缓存已满警告是预期结果。测试使用 domain 200／201，避免高 domain ID 对应的 UDP 端口越界。
 
-Measured focused runs after selecting domains 200/201:
+切换到 domain 200／201 后的专项实测：
 
-| Platform | Native write timeout | Timer ticks during write | Maximum gap during write | Maximum gap during conversions |
+| 平台 | 原生写入超时耗时 | 写入期间定时次数 | 写入期间最大调度间隔 | 转换期间最大调度间隔 |
 | --- | --- | --- | --- | --- |
-| macOS ARM64 | 307 ms | 21 | 16.8 ms | 17.3 ms |
-| Debian ARM64 | 314 ms | 23 | 16.6 ms | 25.9 ms |
+| macOS ARM64 | 307 毫秒 | 21 | 16.8 毫秒 | 17.3 毫秒 |
+| Debian ARM64 | 314 毫秒 | 23 | 16.6 毫秒 | 25.9 毫秒 |
 
-Source review also confirms that participant/topic/endpoint/listener creation, cache drains, conversions, writes, loan return, and explicit/implicit entity destruction run on Tokio's blocking pool. Arrival listeners execute on DDS-owned threads and wake Tokio tasks. The tests establish these exercised paths; they are not a real-time latency guarantee under arbitrary operating-system load or blocking-pool saturation.
+源码审查同时确认：participant／topic／端点／监听器创建、缓存读取、转换、写入、loan 归还以及显式／隐式实体销毁均在 Tokio 阻塞线程池中执行。到达监听器在 DDS 自有线程运行并唤醒 Tokio 任务。这些验证覆盖实际测试路径，不代表在任意操作系统负载或阻塞线程池饱和时都有实时延迟保证。
 
-## Dependencies and limits
+## 依赖与边界
 
-`cargo tree -i cyclonedds-rust-sys` shows a direct dependency from this SDK. `cyclonedds` and `cyclonedds-derive` are absent from the lock file and dependency graph. Native CycloneDDS still requires a C toolchain and CMake. Import QoS, error, and custom-message contracts from `unitree_sdk2::dds`; see [migration.md](migration.md) for source-level changes.
+`cargo tree -i cyclonedds-rust-sys` 确认 SDK 直接依赖该绑定；锁文件和依赖图中不再包含 `cyclonedds` 与 `cyclonedds-derive`。原生 CycloneDDS 仍需要 C 工具链和 CMake。QoS、错误及自定义消息约定请从 `unitree_sdk2::dds` 导入，源代码层面的调整见[迁移说明](migration.md)。
 
-All network tests require the exact XML in `config/cyclonedds-loopback.xml`, select only `127.0.0.1`, and disable multicast. Tests do not change process environment variables after starting threads. The startup-only restrictions on `ChannelFactory::with_interface` remain unchanged. Already-started native work cannot be cancelled by dropping its async future; close resources before shutting down Tokio.
+所有网络测试要求使用 `config/cyclonedds-loopback.xml` 的完整 XML，仅选择 `127.0.0.1` 并禁用组播。测试不在线程启动后修改进程环境变量。`ChannelFactory::with_interface` 的单线程启动限制保持不变。已开始的原生操作不能通过释放异步 future 中止；请在关闭 Tokio 前关闭资源。
 
-No hardware or actuator test was run. These results verify the existing protocol contracts and local DDS behavior, not every firmware's acceptance of every API. String NUL/UTF-8 limitations and C++/Python differences remain documented in [migration.md](migration.md) and [client-coverage.md](client-coverage.md).
+未进行硬件或执行器测试。以上结果验证既有协议约定和本机 DDS 行为，不保证所有固件接受全部 API。字符串 NUL／UTF-8 限制及 C++／Python 差异仍见[迁移说明](migration.md)和[客户端覆盖情况](client-coverage.md)。

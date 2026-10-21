@@ -1,4 +1,4 @@
-//! B2 config client. Protocol follows the C++ SDK.
+//! B2 配置客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -51,7 +51,7 @@ impl Default for ConfigMeta {
         }
     }
 }
-/// Owned asynchronous subscription; dropping it releases the DDS reader.
+/// 持有所有权的异步订阅；析构时释放 DDS 读取器。
 pub struct ConfigSubscription {
     name: String,
     subscriber: crate::channel::ChannelSubscriber<crate::idl::go2::ConfigChangeStatus>,
@@ -67,14 +67,14 @@ impl ConfigSubscription {
     }
 }
 
-/// Typed asynchronous interface to the `config` service.
+/// `config` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct ConfigClient<T = RpcClient> {
     rpc: T,
 }
 
 impl ConfigClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,
@@ -133,12 +133,12 @@ impl<T: ClientTransport> ConfigClient<T> {
         crate::robots::response_object_field(&response, "meta")
     }
 
-    /// Returns the nested metadata object as JSON, matching the C++ string overload.
+    /// 以 JSON 形式返回嵌套元数据对象，与 C++ 字符串重载一致。
     pub async fn meta_json(&self, name: &str) -> Result<String> {
         Ok(serde_json::to_string(&self.meta(name).await?)?)
     }
 
-    /// Subscribes to changes for one configuration name. `recv` asynchronously skips other names.
+    /// 订阅指定配置名称的变更。`recv` 会异步跳过其他名称。
     pub async fn subscribe_change_status(
         &self,
         factory: &crate::channel::ChannelFactory,

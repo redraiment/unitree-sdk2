@@ -1,4 +1,4 @@
-//! B2 front video client. Protocol follows the C++ SDK.
+//! B2 前置视频客户端。协议遵循 C++ SDK。
 
 use crate::robots::ClientTransport;
 use crate::{Result, rpc::RpcClient};
@@ -9,14 +9,14 @@ pub const ROBOT_FRONT_VIDEO_API_ID_GETIMAGESAMPLE: i32 = 1001;
 pub const UT_ROBOT_FRONT_VIDEO_ERR_COMM: i32 = 100;
 pub const API_IDS: &[(i32, i32)] = &[(ROBOT_FRONT_VIDEO_API_ID_GETIMAGESAMPLE, 0)];
 
-/// Typed asynchronous interface to the `front_videohub` service.
+/// `front_videohub` 服务的类型化异步接口。
 #[derive(Clone)]
 pub struct FrontVideoClient<T = RpcClient> {
     rpc: T,
 }
 
 impl FrontVideoClient<RpcClient> {
-    /// Connects and registers the service API IDs at the C++ default priority.
+    /// 以 C++ 默认优先级连接并注册服务 API ID。
     pub async fn connect(factory: &crate::channel::ChannelFactory) -> Result<Self> {
         Ok(Self::new(
             RpcClient::connect(factory, SERVICE_NAME, API_VERSION, API_IDS.iter().copied()).await?,

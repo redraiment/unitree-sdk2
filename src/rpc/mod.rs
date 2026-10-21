@@ -1,6 +1,6 @@
-//! Request/reply clients over Unitree `rt/api/<service>` topics.
+//! 基于宇树 `rt/api/<service>` 主题的请求/响应客户端。
 //!
-//! Response delivery, failure, timeout, and cancellation all remove pending calls.
+//! 响应投递、失败、超时和取消均会移除待处理调用。
 
 mod lease;
 pub use lease::{LeaseClient, LeaseContext};
@@ -32,7 +32,7 @@ pub const API_LEASE_APPLY: i32 = 101;
 pub const API_LEASE_RENEWAL: i32 = 102;
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(1);
 
-/// A send-only transport for integrating an existing DDS participant.
+/// 用于接入已有 DDS 参与者的仅发送传输。
 pub trait RequestSender: Send + Sync + 'static {
     fn send(
         &self,
@@ -51,8 +51,8 @@ impl RequestSender for ChannelPublisher<Request> {
     }
 }
 
-// These locks protect short in-memory operations, never I/O or await points.
-// Synchronous removal makes cancellation guards effective during Drop.
+// 这些锁仅保护短时内存操作，不涉及 I/O 或 await 点。
+// 同步移除使取消守卫在 Drop 期间仍可生效。
 #[derive(Default)]
 struct Pending {
     entries: Mutex<HashMap<i64, oneshot::Sender<Response>>>,
@@ -74,11 +74,11 @@ impl Pending {
     }
 }
 
-/// Routes replies received by a custom transport to waiting calls.
+/// 将自定义传输收到的回复路由到等待中的调用。
 #[derive(Clone)]
 pub struct ResponseDispatcher(Arc<Pending>);
 impl ResponseDispatcher {
-    /// Unknown, cancelled, duplicate, and late responses are ignored.
+    /// 忽略未知、已取消、重复及迟到的响应。
     pub fn dispatch(&self, response: Response) {
         let sender = self.0.entries().remove(&response.header.identity.id);
         if let Some(sender) = sender {
@@ -117,14 +117,14 @@ impl Drop for ClientInner {
     }
 }
 
-/// Concurrent client. Clones share timeout and transport state.
+/// 并发客户端。克隆共享超时及传输状态。
 #[derive(Clone)]
 pub struct RpcClient {
     inner: Arc<ClientInner>,
     lease: Option<LeaseClient>,
 }
 impl RpcClient {
-    /// Subscribe before publishing so an immediate response cannot be missed.
+    /// 先订阅再发布，避免遗漏即时响应。
     pub async fn connect(
         factory: &ChannelFactory,
         service: impl Into<String>,
@@ -132,7 +132,7 @@ impl RpcClient {
         api_ids: impl IntoIterator<Item = (i32, i32)>,
     ) -> Result<Self> {
         let client = Self::connect_base(factory, service, version, api_ids).await?;
-        // C++ Client probes readiness in its constructor and ignores the result.
+        // C++ Client 在构造函数中探测就绪状态，并忽略结果。
         let _ = client.noop().await;
         Ok(client)
     }
@@ -164,7 +164,7 @@ impl RpcClient {
         Ok(client)
     }
 
-    /// Construct around a transport, returning its reply dispatcher.
+    /// 基于传输构建客户端，并返回其回复分发器。
     pub fn with_transport(
         sender: Arc<dyn RequestSender>,
         service: impl Into<String>,
@@ -190,7 +190,7 @@ impl RpcClient {
         )
     }
 
-    /// Attach a running lease. Internal calls always use lease ID zero.
+    /// 关联正在运行的租约。内部调用始终使用租约 ID 零。
     pub fn with_lease(mut self, lease: LeaseClient) -> Self {
         self.lease = Some(lease);
         self
@@ -204,8 +204,8 @@ impl RpcClient {
     pub fn timeout(&self) -> Duration {
         Duration::from_micros(self.inner.timeout_us.load(Ordering::Relaxed))
     }
-    /// Set the reply timeout, truncated to whole microseconds as in C++.
-    /// Zero waits indefinitely for a reply, cancellation, or client closure.
+    /// 设置回复超时，与 C++ 一样截断到整数微秒。
+    /// 零表示无限期等待回复、取消或客户端关闭。
     pub fn set_timeout(&self, timeout: Duration) {
         self.inner.timeout_us.store(
             timeout.as_micros().min(u64::MAX as u128) as u64,
@@ -222,9 +222,9 @@ impl RpcClient {
         Ok(())
     }
 
-    /// Stop receiving and fail pending requests. Closing any clone closes all.
-    /// An attached lease is independently owned; close it separately to stop
-    /// renewal when other clients may still share that lease.
+    /// 停止接收，并使待处理请求失败。关闭任意克隆会关闭全部克隆。
+    /// 关联的租约独立持有所有权；其他客户端可能仍共享该租约，
+    /// 需要停止续期时应单独关闭租约。
     pub fn close(&self) {
         self.inner.pending.close();
         if let Some(task) = &self.inner.receiver_task {
@@ -263,7 +263,7 @@ impl RpcClient {
     ) -> Result<String> {
         Ok(self.request(api_id, parameter, binary).await?.data)
     }
-    /// Return the complete successful response, including text and binary data.
+    /// 返回完整的成功响应，包括文本和二进制数据。
     pub async fn request(
         &self,
         api_id: i32,
@@ -273,11 +273,11 @@ impl RpcClient {
         check_response_status(self.request_raw(api_id, parameter, binary).await?)
     }
 
-    /// Return a correlated response even when its remote status is nonzero.
+    /// 即使远程状态非零，也返回匹配请求的响应。
     ///
-    /// Some C++ device methods parse the response before checking that status.
-    /// This preserves their payload and error precedence without weakening the
-    /// status checks in [`Self::request`] and the normal call methods.
+    /// 部分 C++ 设备方法先解析响应，再检查状态。
+    /// 此方式保留其载荷及错误优先级，同时不削弱 [`Self::request`]
+    /// 和普通调用方法中的状态检查。
     pub async fn request_raw(
         &self,
         api_id: i32,
@@ -359,8 +359,8 @@ impl RpcClient {
             id,
         };
         self.send(request, timeout).await?;
-        // C++ grants the response its own timeout after publication completes.
-        // RequestFuture/MutexCond treat zero microseconds as an untimed wait.
+        // C++ 在发布完成后为响应单独计算超时时间。
+        // RequestFuture/MutexCond 将零微秒视为不限时等待。
         let response = if timeout.is_zero() {
             receiver.await
         } else {
@@ -377,7 +377,7 @@ impl RpcClient {
         }
         Ok(response)
     }
-    /// C++ retries send/timeout failure once with a fixed one-second timeout.
+    /// C++ 在发送失败或超时时重试一次，使用固定的一秒超时。
     pub async fn server_api_version(&self) -> Result<String> {
         let mut result = Err(Error::Closed);
         for _ in 0..2 {
@@ -397,7 +397,7 @@ impl RpcClient {
         }
         Ok(result?.data)
     }
-    /// Probe readiness, accepting API-not-implemented from older firmware.
+    /// 探测就绪状态，接受旧版固件返回的 API 未实现错误。
     pub async fn noop(&self) -> Result<()> {
         let mut result = Err(Error::Closed);
         for _ in 0..10 {
@@ -430,8 +430,8 @@ fn check_response_status(response: Response) -> Result<Response> {
 }
 
 fn next_request_id() -> i64 {
-    // IDs are opaque correlation values. Use monotonic elapsed time like C++,
-    // an epoch seed to separate processes, and a CAS to avoid same-tick collisions.
+    // ID 是不透明的关联值。与 C++ 一样使用单调经过时间，
+    // 以时间纪元种子区分进程，并通过 CAS 避免同一时刻的冲突。
     static LAST: AtomicI64 = AtomicI64::new(0);
     static ORIGIN: OnceLock<(Instant, u128)> = OnceLock::new();
     let (origin, seed) = ORIGIN.get_or_init(|| {
@@ -620,8 +620,8 @@ mod tests {
         let clone = client.clone();
         let mut call = tokio::spawn(async move { clone.call(1001, String::new()).await });
         let request = requests.recv().await.unwrap();
-        // Poll through multiple timer ticks: zero must not become an immediate
-        // timeout, and timing out this borrowed handle must not cancel the call.
+        // 跨多个定时器周期轮询：零不得变成立即超时，
+        // 对此借用句柄的超时也不得取消调用。
         assert!(
             tokio::time::timeout(Duration::from_millis(20), &mut call)
                 .await
@@ -846,8 +846,8 @@ mod tests {
             .publisher::<Response>(&format!("rt/api/{service}/response"))
             .await
             .unwrap();
-        // A local test peer validates the complete native DDS/RPC path. This is
-        // not a server implementation and never connects to a robot interface.
+        // 本地测试对端验证完整的原生 DDS/RPC 路径。
+        // 它不是服务器实现，且不会连接机器人接口。
         let peer = tokio::spawn(async move {
             let mut probes = 0;
             loop {

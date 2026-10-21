@@ -1,10 +1,10 @@
-//! DDS message declarations matching the upstream C++ IDL.
-//! Regenerate with `python3 scripts/generate_idl.py --cpp ../unitree_sdk2`.
+//! 与上游 C++ IDL 一致的 DDS 消息声明。
+//! 使用 `python3 bin/generate_idl.py --cpp ../unitree_sdk2` 重新生成。
 
 const AUDIO_DATA_INFO: &[u8] = include_bytes!("metadata/go2/AudioData.info.bin");
 const AUDIO_DATA_MAP: &[u8] = include_bytes!("metadata/go2/AudioData.map.bin");
 
-/// `unitree_go::msg::dds_::AudioData_` from `include/unitree/idl/go2/AudioData_.hpp`.
+/// `unitree_go::msg::dds_::AudioData_`，来源：`include/unitree/idl/go2/AudioData_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct AudioData {
     pub time_frame: u64,
@@ -21,7 +21,7 @@ crate::impl_dds_type!(
 const BMS_CMD_INFO: &[u8] = include_bytes!("metadata/go2/BmsCmd.info.bin");
 const BMS_CMD_MAP: &[u8] = include_bytes!("metadata/go2/BmsCmd.map.bin");
 
-/// `unitree_go::msg::dds_::BmsCmd_` from `include/unitree/idl/go2/BmsCmd_.hpp`.
+/// `unitree_go::msg::dds_::BmsCmd_`，来源：`include/unitree/idl/go2/BmsCmd_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct BmsCmd {
     pub off: u8,
@@ -38,7 +38,7 @@ crate::impl_dds_type!(
 const BMS_STATE_INFO: &[u8] = include_bytes!("metadata/go2/BmsState.info.bin");
 const BMS_STATE_MAP: &[u8] = include_bytes!("metadata/go2/BmsState.map.bin");
 
-/// `unitree_go::msg::dds_::BmsState_` from `include/unitree/idl/go2/BmsState_.hpp`.
+/// `unitree_go::msg::dds_::BmsState_`，来源：`include/unitree/idl/go2/BmsState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct BmsState {
     pub version_high: u8,
@@ -69,7 +69,7 @@ crate::impl_dds_type!(
 const CONFIG_CHANGE_STATUS_INFO: &[u8] = include_bytes!("metadata/go2/ConfigChangeStatus.info.bin");
 const CONFIG_CHANGE_STATUS_MAP: &[u8] = include_bytes!("metadata/go2/ConfigChangeStatus.map.bin");
 
-/// `unitree_go::msg::dds_::ConfigChangeStatus_` from `include/unitree/idl/go2/ConfigChangeStatus_.hpp`.
+/// `unitree_go::msg::dds_::ConfigChangeStatus_`，来源：`include/unitree/idl/go2/ConfigChangeStatus_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct ConfigChangeStatus {
     pub name: String,
@@ -86,7 +86,7 @@ crate::impl_dds_type!(
 const ERROR_INFO: &[u8] = include_bytes!("metadata/go2/Error.info.bin");
 const ERROR_MAP: &[u8] = include_bytes!("metadata/go2/Error.map.bin");
 
-/// `unitree_go::msg::dds_::Error_` from `include/unitree/idl/go2/Error_.hpp`.
+/// `unitree_go::msg::dds_::Error_`，来源：`include/unitree/idl/go2/Error_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Error {
     pub source: u32,
@@ -103,7 +103,7 @@ crate::impl_dds_type!(
 const GO2_FRONT_VIDEO_DATA_INFO: &[u8] = include_bytes!("metadata/go2/Go2FrontVideoData.info.bin");
 const GO2_FRONT_VIDEO_DATA_MAP: &[u8] = include_bytes!("metadata/go2/Go2FrontVideoData.map.bin");
 
-/// `unitree_go::msg::dds_::Go2FrontVideoData_` from `include/unitree/idl/go2/Go2FrontVideoData_.hpp`.
+/// `unitree_go::msg::dds_::Go2FrontVideoData_`，来源：`include/unitree/idl/go2/Go2FrontVideoData_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Go2FrontVideoData {
     pub time_frame: u64,
@@ -124,7 +124,7 @@ crate::impl_dds_type!(
 const HEIGHT_MAP_INFO: &[u8] = include_bytes!("metadata/go2/HeightMap.info.bin");
 const HEIGHT_MAP_MAP: &[u8] = include_bytes!("metadata/go2/HeightMap.map.bin");
 
-/// `unitree_go::msg::dds_::HeightMap_` from `include/unitree/idl/go2/HeightMap_.hpp`.
+/// `unitree_go::msg::dds_::HeightMap_`，来源：`include/unitree/idl/go2/HeightMap_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct HeightMap {
     pub stamp: f64,
@@ -151,7 +151,7 @@ crate::impl_dds_type!(
 const IMU_STATE_INFO: &[u8] = include_bytes!("metadata/go2/ImuState.info.bin");
 const IMU_STATE_MAP: &[u8] = include_bytes!("metadata/go2/ImuState.map.bin");
 
-/// `unitree_go::msg::dds_::IMUState_` from `include/unitree/idl/go2/IMUState_.hpp`.
+/// `unitree_go::msg::dds_::IMUState_`，来源：`include/unitree/idl/go2/IMUState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct ImuState {
     pub quaternion: [f32; 4],
@@ -174,7 +174,7 @@ crate::impl_dds_type!(
 const INTERFACE_CONFIG_INFO: &[u8] = include_bytes!("metadata/go2/InterfaceConfig.info.bin");
 const INTERFACE_CONFIG_MAP: &[u8] = include_bytes!("metadata/go2/InterfaceConfig.map.bin");
 
-/// `unitree_go::msg::dds_::InterfaceConfig_` from `include/unitree/idl/go2/InterfaceConfig_.hpp`.
+/// `unitree_go::msg::dds_::InterfaceConfig_`，来源：`include/unitree/idl/go2/InterfaceConfig_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct InterfaceConfig {
     pub mode: u8,
@@ -193,7 +193,7 @@ crate::impl_dds_type!(
 const LIDAR_STATE_INFO: &[u8] = include_bytes!("metadata/go2/LidarState.info.bin");
 const LIDAR_STATE_MAP: &[u8] = include_bytes!("metadata/go2/LidarState.map.bin");
 
-/// `unitree_go::msg::dds_::LidarState_` from `include/unitree/idl/go2/LidarState_.hpp`.
+/// `unitree_go::msg::dds_::LidarState_`，来源：`include/unitree/idl/go2/LidarState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct LidarState {
     pub stamp: f64,
@@ -242,7 +242,7 @@ crate::impl_dds_type!(
 const LOW_CMD_INFO: &[u8] = include_bytes!("metadata/go2/LowCmd.info.bin");
 const LOW_CMD_MAP: &[u8] = include_bytes!("metadata/go2/LowCmd.map.bin");
 
-/// `unitree_go::msg::dds_::LowCmd_` from `include/unitree/idl/go2/LowCmd_.hpp`.
+/// `unitree_go::msg::dds_::LowCmd_`，来源：`include/unitree/idl/go2/LowCmd_.hpp`。
 #[derive(Clone, Debug, PartialEq)]
 pub struct LowCmd {
     pub head: [u8; 2],
@@ -304,7 +304,7 @@ crate::impl_dds_type!(
 const LOW_STATE_INFO: &[u8] = include_bytes!("metadata/go2/LowState.info.bin");
 const LOW_STATE_MAP: &[u8] = include_bytes!("metadata/go2/LowState.map.bin");
 
-/// `unitree_go::msg::dds_::LowState_` from `include/unitree/idl/go2/LowState_.hpp`.
+/// `unitree_go::msg::dds_::LowState_`，来源：`include/unitree/idl/go2/LowState_.hpp`。
 #[derive(Clone, Debug, PartialEq)]
 pub struct LowState {
     pub head: [u8; 2],
@@ -390,7 +390,7 @@ crate::impl_dds_type!(
 const MOTOR_CMD_INFO: &[u8] = include_bytes!("metadata/go2/MotorCmd.info.bin");
 const MOTOR_CMD_MAP: &[u8] = include_bytes!("metadata/go2/MotorCmd.map.bin");
 
-/// `unitree_go::msg::dds_::MotorCmd_` from `include/unitree/idl/go2/MotorCmd_.hpp`.
+/// `unitree_go::msg::dds_::MotorCmd_`，来源：`include/unitree/idl/go2/MotorCmd_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorCmd {
     pub mode: u8,
@@ -417,7 +417,7 @@ crate::impl_dds_type!(
 const MOTOR_CMDS_INFO: &[u8] = include_bytes!("metadata/go2/MotorCmds.info.bin");
 const MOTOR_CMDS_MAP: &[u8] = include_bytes!("metadata/go2/MotorCmds.map.bin");
 
-/// `unitree_go::msg::dds_::MotorCmds_` from `include/unitree/idl/go2/MotorCmds_.hpp`.
+/// `unitree_go::msg::dds_::MotorCmds_`，来源：`include/unitree/idl/go2/MotorCmds_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorCmds {
     pub cmds: Vec<crate::idl::go2::MotorCmd>,
@@ -432,7 +432,7 @@ crate::impl_dds_type!(
 const MOTOR_STATE_INFO: &[u8] = include_bytes!("metadata/go2/MotorState.info.bin");
 const MOTOR_STATE_MAP: &[u8] = include_bytes!("metadata/go2/MotorState.map.bin");
 
-/// `unitree_go::msg::dds_::MotorState_` from `include/unitree/idl/go2/MotorState_.hpp`.
+/// `unitree_go::msg::dds_::MotorState_`，来源：`include/unitree/idl/go2/MotorState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorState {
     pub mode: u8,
@@ -467,7 +467,7 @@ crate::impl_dds_type!(
 const MOTOR_STATES_INFO: &[u8] = include_bytes!("metadata/go2/MotorStates.info.bin");
 const MOTOR_STATES_MAP: &[u8] = include_bytes!("metadata/go2/MotorStates.map.bin");
 
-/// `unitree_go::msg::dds_::MotorStates_` from `include/unitree/idl/go2/MotorStates_.hpp`.
+/// `unitree_go::msg::dds_::MotorStates_`，来源：`include/unitree/idl/go2/MotorStates_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorStates {
     pub states: Vec<crate::idl::go2::MotorState>,
@@ -482,7 +482,7 @@ crate::impl_dds_type!(
 const PATH_POINT_INFO: &[u8] = include_bytes!("metadata/go2/PathPoint.info.bin");
 const PATH_POINT_MAP: &[u8] = include_bytes!("metadata/go2/PathPoint.map.bin");
 
-/// `unitree_go::msg::dds_::PathPoint_` from `include/unitree/idl/go2/PathPoint_.hpp`.
+/// `unitree_go::msg::dds_::PathPoint_`，来源：`include/unitree/idl/go2/PathPoint_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct PathPoint {
     pub t_from_start: f32,
@@ -509,7 +509,7 @@ crate::impl_dds_type!(
 const REQ_INFO: &[u8] = include_bytes!("metadata/go2/Req.info.bin");
 const REQ_MAP: &[u8] = include_bytes!("metadata/go2/Req.map.bin");
 
-/// `unitree_go::msg::dds_::Req_` from `include/unitree/idl/go2/Req_.hpp`.
+/// `unitree_go::msg::dds_::Req_`，来源：`include/unitree/idl/go2/Req_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Req {
     pub uuid: String,
@@ -526,7 +526,7 @@ crate::impl_dds_type!(
 const RES_INFO: &[u8] = include_bytes!("metadata/go2/Res.info.bin");
 const RES_MAP: &[u8] = include_bytes!("metadata/go2/Res.map.bin");
 
-/// `unitree_go::msg::dds_::Res_` from `include/unitree/idl/go2/Res_.hpp`.
+/// `unitree_go::msg::dds_::Res_`，来源：`include/unitree/idl/go2/Res_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Res {
     pub uuid: String,
@@ -545,7 +545,7 @@ crate::impl_dds_type!(
 const SPORT_MODE_CMD_INFO: &[u8] = include_bytes!("metadata/go2/SportModeCmd.info.bin");
 const SPORT_MODE_CMD_MAP: &[u8] = include_bytes!("metadata/go2/SportModeCmd.map.bin");
 
-/// `unitree_go::msg::dds_::SportModeCmd_` from `include/unitree/idl/go2/SportModeCmd_.hpp`.
+/// `unitree_go::msg::dds_::SportModeCmd_`，来源：`include/unitree/idl/go2/SportModeCmd_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct SportModeCmd {
     pub mode: u8,
@@ -580,7 +580,7 @@ crate::impl_dds_type!(
 const SPORT_MODE_STATE_INFO: &[u8] = include_bytes!("metadata/go2/SportModeState.info.bin");
 const SPORT_MODE_STATE_MAP: &[u8] = include_bytes!("metadata/go2/SportModeState.map.bin");
 
-/// `unitree_go::msg::dds_::SportModeState_` from `include/unitree/idl/go2/SportModeState_.hpp`.
+/// `unitree_go::msg::dds_::SportModeState_`，来源：`include/unitree/idl/go2/SportModeState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct SportModeState {
     pub stamp: crate::idl::go2::TimeSpec,
@@ -625,7 +625,7 @@ crate::impl_dds_type!(
 const TIME_SPEC_INFO: &[u8] = include_bytes!("metadata/go2/TimeSpec.info.bin");
 const TIME_SPEC_MAP: &[u8] = include_bytes!("metadata/go2/TimeSpec.map.bin");
 
-/// `unitree_go::msg::dds_::TimeSpec_` from `include/unitree/idl/go2/TimeSpec_.hpp`.
+/// `unitree_go::msg::dds_::TimeSpec_`，来源：`include/unitree/idl/go2/TimeSpec_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct TimeSpec {
     pub sec: i32,
@@ -642,7 +642,7 @@ crate::impl_dds_type!(
 const UWB_STATE_INFO: &[u8] = include_bytes!("metadata/go2/UwbState.info.bin");
 const UWB_STATE_MAP: &[u8] = include_bytes!("metadata/go2/UwbState.map.bin");
 
-/// `unitree_go::msg::dds_::UwbState_` from `include/unitree/idl/go2/UwbState_.hpp`.
+/// `unitree_go::msg::dds_::UwbState_`，来源：`include/unitree/idl/go2/UwbState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct UwbState {
     pub version: [u8; 2],
@@ -689,7 +689,7 @@ crate::impl_dds_type!(
 const UWB_SWITCH_INFO: &[u8] = include_bytes!("metadata/go2/UwbSwitch.info.bin");
 const UWB_SWITCH_MAP: &[u8] = include_bytes!("metadata/go2/UwbSwitch.map.bin");
 
-/// `unitree_go::msg::dds_::UwbSwitch_` from `include/unitree/idl/go2/UwbSwitch_.hpp`.
+/// `unitree_go::msg::dds_::UwbSwitch_`，来源：`include/unitree/idl/go2/UwbSwitch_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct UwbSwitch {
     pub enabled: u8,
@@ -704,7 +704,7 @@ crate::impl_dds_type!(
 const VOXEL_MAP_COMPRESSED_INFO: &[u8] = include_bytes!("metadata/go2/VoxelMapCompressed.info.bin");
 const VOXEL_MAP_COMPRESSED_MAP: &[u8] = include_bytes!("metadata/go2/VoxelMapCompressed.map.bin");
 
-/// `unitree_go::msg::dds_::VoxelMapCompressed_` from `include/unitree/idl/go2/VoxelMapCompressed_.hpp`.
+/// `unitree_go::msg::dds_::VoxelMapCompressed_`，来源：`include/unitree/idl/go2/VoxelMapCompressed_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct VoxelMapCompressed {
     pub stamp: f64,
@@ -731,7 +731,7 @@ crate::impl_dds_type!(
 const WIRELESS_CONTROLLER_INFO: &[u8] = include_bytes!("metadata/go2/WirelessController.info.bin");
 const WIRELESS_CONTROLLER_MAP: &[u8] = include_bytes!("metadata/go2/WirelessController.map.bin");
 
-/// `unitree_go::msg::dds_::WirelessController_` from `include/unitree/idl/go2/WirelessController_.hpp`.
+/// `unitree_go::msg::dds_::WirelessController_`，来源：`include/unitree/idl/go2/WirelessController_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct WirelessController {
     pub lx: f32,

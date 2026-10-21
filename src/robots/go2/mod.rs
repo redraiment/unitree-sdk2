@@ -1,4 +1,4 @@
-//! GO2 device clients.
+//! GO2 设备客户端。
 
 pub mod config;
 pub mod obstacles_avoid;

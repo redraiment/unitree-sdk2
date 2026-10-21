@@ -1,4 +1,4 @@
-//! Exercise native blocking and conversion work on a single Tokio worker.
+//! 在单个 Tokio 工作线程上测试原生阻塞操作与转换任务。
 
 use super::*;
 use crate::dds::{DdsError, DdsResult, Reliability, WriteArena};
@@ -15,9 +15,9 @@ struct Scheduling {
     max_gap: Duration,
 }
 
-/// The ticker uses the same current-thread runtime as the tested future.
-/// Measure the final gap as well, so a worker blocked until the operation
-/// returns cannot pass merely because the ticker is stopped before its next tick.
+/// 计时任务与被测 future 使用同一个单线程运行时。
+/// 同时测量最后一段间隔，避免工作线程阻塞至操作结束后，
+/// 因计时任务在下一次触发前被停止而导致测试误通过。
 async fn while_ticking<F: Future>(operation: F) -> (F::Output, Duration, Scheduling) {
     let (ready, started) = tokio::sync::oneshot::channel();
     let (stop, mut stopped) = watch::channel(false);
@@ -83,17 +83,17 @@ async fn wait_for_match<T: DdsType + Sync>(publisher: &ChannelPublisher<T>) {
 
 #[tokio::test(flavor = "current_thread")]
 async fn reliable_native_write_timeout_does_not_stall_the_tokio_worker() {
-    // A reliable local reader with KeepAll cannot evict the first sample.
-    // CycloneDDS's local delivery path retries the second write until the
-    // writer max_blocking_time expires (dds_write.c's local failure handler).
+    // 使用 KeepAll 的可靠本地读取器无法淘汰第一个样本。
+    // CycloneDDS 的本地投递路径会重试第二次写入，直到写入器的 max_blocking_time 到期
+    // （见 dds_write.c 中的本地失败处理函数）。
     let bounded = Qos::builder()
         .reliability(Reliability::Reliable, BLOCKING_TIME.as_nanos() as i64)
         .keep_all()
         .resource_limits(1, 1, 1)
         .build()
         .unwrap();
-    // This helper asserts the exact checked-in loopback XML before creating
-    // any native entity; the test never changes process-wide configuration.
+    // 此辅助函数在创建任何原生实体前断言配置与仓库中的回环 XML 完全一致；
+    // 测试不会修改进程级配置。
     let factory = test_support::factory(
         200,
         ChannelQos {
@@ -130,8 +130,7 @@ async fn reliable_native_write_timeout_does_not_stall_the_tokio_worker() {
         "expected native reliable-write timeout, got {result:?}"
     );
     assert_worker_progress("native reliable-write timeout", elapsed, scheduling);
-    // The listener observes samples with read(), so it must not have consumed
-    // the sample that caused backpressure.
+    // 监听器通过 read() 观测样本，因此不得消耗导致背压的样本。
     assert_eq!(subscriber.recv().await.unwrap().data, "first");
     publisher.close().await.unwrap();
     subscriber.close().await.unwrap();
@@ -144,9 +143,9 @@ static READ_CONVERSIONS: AtomicUsize = AtomicUsize::new(0);
 #[derive(Debug, Clone, PartialEq)]
 struct SlowString(StringMsg);
 
-// The native representation, descriptor and metadata are exactly StringMsg's.
-// The intentional delays model expensive conversion without changing its ABI
-// or allowing DDS-owned pointers to escape into the returned Rust value.
+// 原生表示、描述符和元数据与 StringMsg 完全一致。
+// 刻意加入的延迟用于模拟昂贵的转换，不改变 ABI，
+// 也不允许 DDS 拥有的指针逸出到返回的 Rust 值中。
 unsafe impl DdsType for SlowString {
     type Native = <StringMsg as DdsType>::Native;
 
@@ -166,7 +165,7 @@ unsafe impl DdsType for SlowString {
     unsafe fn from_native(native: &Self::Native) -> DdsResult<Self> {
         READ_CONVERSIONS.fetch_add(1, Ordering::SeqCst);
         READ_STARTED.notify_one();
-        // Keep the native loan live across cancellation of the first recv().
+        // 取消第一次 recv() 时，保持原生借用有效。
         std::thread::sleep(BLOCKING_TIME);
         unsafe { StringMsg::from_native(native) }.map(Self)
     }
@@ -193,8 +192,8 @@ async fn expensive_native_conversions_allow_progress_and_cancelled_receive_keeps
         tokio::time::timeout(Duration::from_secs(5), READ_STARTED.notified())
             .await
             .unwrap();
-        // Cancellation happens after the actual native take, while conversion
-        // still owns its loan and pending-buffer guard on the blocking pool.
+        // 取消发生在真正的原生取样之后，此时阻塞线程池中的转换操作
+        // 仍持有其借用和待处理缓冲区守卫。
         receive.abort();
         assert!(receive.await.unwrap_err().is_cancelled());
         tokio::time::timeout(Duration::from_secs(5), subscriber.recv())

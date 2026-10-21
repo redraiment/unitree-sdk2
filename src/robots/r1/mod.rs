@@ -1,4 +1,4 @@
-//! R1 device clients.
+//! R1 设备客户端。
 
 pub mod audio;
 pub mod loco;
