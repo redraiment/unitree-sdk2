@@ -7,4 +7,4 @@ The message schemas, metadata, protocol constants, and translated SDK behavior i
 
 The convenience DDS wrappers also carry the upstream notice: Copyright (c) 2025, Unitree Robotics Co., Ltd. All rights reserved.
 
-Rust dependencies retain their respective package licenses. Native DDS transport is supplied through the `cyclonedds` dependency; the Unitree precompiled C++ libraries and Python shared libraries are not linked or shipped by this crate.
+Rust dependencies retain their respective package licenses. Native DDS transport is supplied through the `cyclonedds-rust-sys` dependency; the Unitree precompiled C++ libraries and Python shared libraries are not linked or shipped by this crate.

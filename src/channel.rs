@@ -7,12 +7,15 @@
 
 mod arrival;
 
+#[cfg(test)]
+mod async_tests;
+
+use crate::dds::{
+    DataReader, DataWriter, DdsType, DomainParticipant, Listener, Publisher, Qos, Subscriber,
+};
 use crate::utils::queue::BoundedQueue;
 use crate::{Error, Result};
 use arrival::ArrivalTracker;
-use cyclonedds::{
-    DataReader, DataWriter, DdsType, DomainParticipant, Listener, Publisher, Qos, Subscriber,
-};
 use std::{
     collections::VecDeque,
     future::Future,
@@ -42,7 +45,7 @@ pub fn response_topic(service: &str) -> String {
 }
 
 /// Native QoS policies. Missing policies retain the CycloneDDS defaults used by
-/// the upstream factory. Builders are supplied by the `cyclonedds` crate.
+/// the upstream factory. Builders are supplied by [`crate::dds::Qos`].
 #[derive(Clone, Default)]
 pub struct ChannelQos {
     pub participant: Option<Qos>,
@@ -843,11 +846,13 @@ mod tests {
         drop(last_received);
     }
 
-    #[derive(Clone, Debug, PartialEq, cyclonedds::DdsTypeDerive)]
+    #[derive(Clone, Debug, PartialEq)]
     #[repr(C)]
     struct TestSample {
         value: i32,
     }
+
+    crate::impl_dds_type!(TestSample, NativeTestSample, "TestSample", &[] as &[u8], &[] as &[u8], { value: i32 });
 
     // A reader without a native listener allows tests to choose which of the
     // two history-cache consumers observes a sample first, deterministically.

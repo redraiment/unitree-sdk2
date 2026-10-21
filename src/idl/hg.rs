@@ -5,9 +5,7 @@ const AGV_BMS_STATE_INFO: &[u8] = include_bytes!("metadata/hg/AgvBmsState.info.b
 const AGV_BMS_STATE_MAP: &[u8] = include_bytes!("metadata/hg/AgvBmsState.map.bin");
 
 /// `unitree_hg::msg::dds_::AgvBmsState_` from `include/unitree/idl/hg/AgvBmsState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::AgvBmsState_")]
-#[dds_type_metadata(info = "AGV_BMS_STATE_INFO", map = "AGV_BMS_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct AgvBmsState {
     pub software_version: String,
     pub battery_percentage: u8,
@@ -18,13 +16,23 @@ pub struct AgvBmsState {
     pub is_dc_connected: bool,
 }
 
+crate::impl_dds_type!(
+    AgvBmsState, NativeAgvBmsState, "unitree_hg::msg::dds_::AgvBmsState_", AGV_BMS_STATE_INFO, AGV_BMS_STATE_MAP, {
+        software_version: String,
+        battery_percentage: u8,
+        current: i32,
+        temperature: [i16; 3],
+        docking_status: String,
+        is_charging: bool,
+        is_dc_connected: bool,
+    }
+);
+
 const BMS_CMD_INFO: &[u8] = include_bytes!("metadata/hg/BmsCmd.info.bin");
 const BMS_CMD_MAP: &[u8] = include_bytes!("metadata/hg/BmsCmd.map.bin");
 
 /// `unitree_hg::msg::dds_::BmsCmd_` from `include/unitree/idl/hg/BmsCmd_.hpp`.
-#[derive(Clone, Debug, PartialEq, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::BmsCmd_")]
-#[dds_type_metadata(info = "BMS_CMD_INFO", map = "BMS_CMD_MAP")]
+#[derive(Clone, Debug, PartialEq)]
 pub struct BmsCmd {
     pub cmd: u8,
     pub reserve: [u8; 40],
@@ -39,13 +47,18 @@ impl Default for BmsCmd {
     }
 }
 
+crate::impl_dds_type!(
+    BmsCmd, NativeBmsCmd, "unitree_hg::msg::dds_::BmsCmd_", BMS_CMD_INFO, BMS_CMD_MAP, {
+        cmd: u8,
+        reserve: [u8; 40],
+    }
+);
+
 const BMS_STATE_INFO: &[u8] = include_bytes!("metadata/hg/BmsState.info.bin");
 const BMS_STATE_MAP: &[u8] = include_bytes!("metadata/hg/BmsState.map.bin");
 
 /// `unitree_hg::msg::dds_::BmsState_` from `include/unitree/idl/hg/BmsState_.hpp`.
-#[derive(Clone, Debug, PartialEq, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::BmsState_")]
-#[dds_type_metadata(info = "BMS_STATE_INFO", map = "BMS_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq)]
 pub struct BmsState {
     pub version_high: u8,
     pub version_low: u8,
@@ -82,25 +95,46 @@ impl Default for BmsState {
     }
 }
 
+crate::impl_dds_type!(
+    BmsState, NativeBmsState, "unitree_hg::msg::dds_::BmsState_", BMS_STATE_INFO, BMS_STATE_MAP, {
+        version_high: u8,
+        version_low: u8,
+        r#fn: u8,
+        cell_vol: [u16; 40],
+        bmsvoltage: [u32; 3],
+        current: i32,
+        soc: u8,
+        soh: u8,
+        temperature: [i16; 12],
+        cycle: u16,
+        manufacturer_date: u16,
+        bmsstate: [u32; 5],
+        reserve: [u32; 3],
+    }
+);
+
 const HAND_CMD_INFO: &[u8] = include_bytes!("metadata/hg/HandCmd.info.bin");
 const HAND_CMD_MAP: &[u8] = include_bytes!("metadata/hg/HandCmd.map.bin");
 
 /// `unitree_hg::msg::dds_::HandCmd_` from `include/unitree/idl/hg/HandCmd_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::HandCmd_")]
-#[dds_type_metadata(info = "HAND_CMD_INFO", map = "HAND_CMD_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct HandCmd {
     pub motor_cmd: Vec<crate::idl::hg::MotorCmd>,
     pub reserve: [u32; 4],
 }
 
+crate::impl_dds_type!(
+    HandCmd, NativeHandCmd, "unitree_hg::msg::dds_::HandCmd_", HAND_CMD_INFO, HAND_CMD_MAP, {
+        motor_cmd: Vec<crate::idl::hg::MotorCmd>,
+        reserve: [u32; 4],
+    }
+);
+
 const HAND_STATE_INFO: &[u8] = include_bytes!("metadata/hg/HandState.info.bin");
 const HAND_STATE_MAP: &[u8] = include_bytes!("metadata/hg/HandState.map.bin");
 
 /// `unitree_hg::msg::dds_::HandState_` from `include/unitree/idl/hg/HandState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::HandState_")]
-#[dds_type_metadata(info = "HAND_STATE_INFO", map = "HAND_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct HandState {
     pub motor_state: Vec<crate::idl::hg::MotorState>,
     pub press_sensor_state: Vec<crate::idl::hg::PressSensorState>,
@@ -113,13 +147,25 @@ pub struct HandState {
     pub reserve: [u32; 2],
 }
 
+crate::impl_dds_type!(
+    HandState, NativeHandState, "unitree_hg::msg::dds_::HandState_", HAND_STATE_INFO, HAND_STATE_MAP, {
+        motor_state: Vec<crate::idl::hg::MotorState>,
+        press_sensor_state: Vec<crate::idl::hg::PressSensorState>,
+        imu_state: crate::idl::hg::ImuState,
+        power_v: f32,
+        power_a: f32,
+        system_v: f32,
+        device_v: f32,
+        error: [u32; 2],
+        reserve: [u32; 2],
+    }
+);
+
 const IMU_STATE_INFO: &[u8] = include_bytes!("metadata/hg/ImuState.info.bin");
 const IMU_STATE_MAP: &[u8] = include_bytes!("metadata/hg/ImuState.map.bin");
 
 /// `unitree_hg::msg::dds_::IMUState_` from `include/unitree/idl/hg/IMUState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::IMUState_")]
-#[dds_type_metadata(info = "IMU_STATE_INFO", map = "IMU_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct ImuState {
     pub quaternion: [f32; 4],
     pub gyroscope: [f32; 3],
@@ -128,13 +174,21 @@ pub struct ImuState {
     pub temperature: i16,
 }
 
+crate::impl_dds_type!(
+    ImuState, NativeImuState, "unitree_hg::msg::dds_::IMUState_", IMU_STATE_INFO, IMU_STATE_MAP, {
+        quaternion: [f32; 4],
+        gyroscope: [f32; 3],
+        accelerometer: [f32; 3],
+        rpy: [f32; 3],
+        temperature: i16,
+    }
+);
+
 const LOW_CMD_INFO: &[u8] = include_bytes!("metadata/hg/LowCmd.info.bin");
 const LOW_CMD_MAP: &[u8] = include_bytes!("metadata/hg/LowCmd.map.bin");
 
 /// `unitree_hg::msg::dds_::LowCmd_` from `include/unitree/idl/hg/LowCmd_.hpp`.
-#[derive(Clone, Debug, PartialEq, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::LowCmd_")]
-#[dds_type_metadata(info = "LOW_CMD_INFO", map = "LOW_CMD_MAP")]
+#[derive(Clone, Debug, PartialEq)]
 pub struct LowCmd {
     pub mode_pr: u8,
     pub mode_machine: u8,
@@ -155,13 +209,21 @@ impl Default for LowCmd {
     }
 }
 
+crate::impl_dds_type!(
+    LowCmd, NativeLowCmd, "unitree_hg::msg::dds_::LowCmd_", LOW_CMD_INFO, LOW_CMD_MAP, {
+        mode_pr: u8,
+        mode_machine: u8,
+        motor_cmd: [crate::idl::hg::MotorCmd; 35],
+        reserve: [u32; 4],
+        crc: u32,
+    }
+);
+
 const LOW_STATE_INFO: &[u8] = include_bytes!("metadata/hg/LowState.info.bin");
 const LOW_STATE_MAP: &[u8] = include_bytes!("metadata/hg/LowState.map.bin");
 
 /// `unitree_hg::msg::dds_::LowState_` from `include/unitree/idl/hg/LowState_.hpp`.
-#[derive(Clone, Debug, PartialEq, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::LowState_")]
-#[dds_type_metadata(info = "LOW_STATE_INFO", map = "LOW_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq)]
 pub struct LowState {
     pub version: [u32; 2],
     pub mode_pr: u8,
@@ -190,13 +252,25 @@ impl Default for LowState {
     }
 }
 
+crate::impl_dds_type!(
+    LowState, NativeLowState, "unitree_hg::msg::dds_::LowState_", LOW_STATE_INFO, LOW_STATE_MAP, {
+        version: [u32; 2],
+        mode_pr: u8,
+        mode_machine: u8,
+        tick: u32,
+        imu_state: crate::idl::hg::ImuState,
+        motor_state: [crate::idl::hg::MotorState; 35],
+        wireless_remote: [u8; 40],
+        reserve: [u32; 4],
+        crc: u32,
+    }
+);
+
 const MAIN_BOARD_STATE_INFO: &[u8] = include_bytes!("metadata/hg/MainBoardState.info.bin");
 const MAIN_BOARD_STATE_MAP: &[u8] = include_bytes!("metadata/hg/MainBoardState.map.bin");
 
 /// `unitree_hg::msg::dds_::MainBoardState_` from `include/unitree/idl/hg/MainBoardState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::MainBoardState_")]
-#[dds_type_metadata(info = "MAIN_BOARD_STATE_INFO", map = "MAIN_BOARD_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct MainBoardState {
     pub fan_state: [u16; 6],
     pub temperature: [i16; 6],
@@ -204,13 +278,20 @@ pub struct MainBoardState {
     pub state: [u32; 6],
 }
 
+crate::impl_dds_type!(
+    MainBoardState, NativeMainBoardState, "unitree_hg::msg::dds_::MainBoardState_", MAIN_BOARD_STATE_INFO, MAIN_BOARD_STATE_MAP, {
+        fan_state: [u16; 6],
+        temperature: [i16; 6],
+        value: [f32; 6],
+        state: [u32; 6],
+    }
+);
+
 const MOTOR_CMD_INFO: &[u8] = include_bytes!("metadata/hg/MotorCmd.info.bin");
 const MOTOR_CMD_MAP: &[u8] = include_bytes!("metadata/hg/MotorCmd.map.bin");
 
 /// `unitree_hg::msg::dds_::MotorCmd_` from `include/unitree/idl/hg/MotorCmd_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::MotorCmd_")]
-#[dds_type_metadata(info = "MOTOR_CMD_INFO", map = "MOTOR_CMD_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorCmd {
     pub mode: u8,
     pub q: f32,
@@ -221,13 +302,23 @@ pub struct MotorCmd {
     pub reserve: u32,
 }
 
+crate::impl_dds_type!(
+    MotorCmd, NativeMotorCmd, "unitree_hg::msg::dds_::MotorCmd_", MOTOR_CMD_INFO, MOTOR_CMD_MAP, {
+        mode: u8,
+        q: f32,
+        dq: f32,
+        tau: f32,
+        kp: f32,
+        kd: f32,
+        reserve: u32,
+    }
+);
+
 const MOTOR_STATE_INFO: &[u8] = include_bytes!("metadata/hg/MotorState.info.bin");
 const MOTOR_STATE_MAP: &[u8] = include_bytes!("metadata/hg/MotorState.map.bin");
 
 /// `unitree_hg::msg::dds_::MotorState_` from `include/unitree/idl/hg/MotorState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::MotorState_")]
-#[dds_type_metadata(info = "MOTOR_STATE_INFO", map = "MOTOR_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorState {
     pub mode: u8,
     pub q: f32,
@@ -241,13 +332,26 @@ pub struct MotorState {
     pub reserve: [u32; 4],
 }
 
+crate::impl_dds_type!(
+    MotorState, NativeMotorState, "unitree_hg::msg::dds_::MotorState_", MOTOR_STATE_INFO, MOTOR_STATE_MAP, {
+        mode: u8,
+        q: f32,
+        dq: f32,
+        ddq: f32,
+        tau_est: f32,
+        temperature: [i16; 2],
+        vol: f32,
+        sensor: [u32; 2],
+        motorstate: u32,
+        reserve: [u32; 4],
+    }
+);
+
 const PRESS_SENSOR_STATE_INFO: &[u8] = include_bytes!("metadata/hg/PressSensorState.info.bin");
 const PRESS_SENSOR_STATE_MAP: &[u8] = include_bytes!("metadata/hg/PressSensorState.map.bin");
 
 /// `unitree_hg::msg::dds_::PressSensorState_` from `include/unitree/idl/hg/PressSensorState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::PressSensorState_")]
-#[dds_type_metadata(info = "PRESS_SENSOR_STATE_INFO", map = "PRESS_SENSOR_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct PressSensorState {
     pub pressure: [f32; 12],
     pub temperature: [f32; 12],
@@ -255,19 +359,35 @@ pub struct PressSensorState {
     pub reserve: u32,
 }
 
+crate::impl_dds_type!(
+    PressSensorState, NativePressSensorState, "unitree_hg::msg::dds_::PressSensorState_", PRESS_SENSOR_STATE_INFO, PRESS_SENSOR_STATE_MAP, {
+        pressure: [f32; 12],
+        temperature: [f32; 12],
+        lost: u32,
+        reserve: u32,
+    }
+);
+
 const SPORT_MODE_STATE_INFO: &[u8] = include_bytes!("metadata/hg/SportModeState.info.bin");
 const SPORT_MODE_STATE_MAP: &[u8] = include_bytes!("metadata/hg/SportModeState.map.bin");
 
 /// `unitree_hg::msg::dds_::SportModeState_` from `include/unitree/idl/hg/SportModeState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg::msg::dds_::SportModeState_")]
-#[dds_type_metadata(info = "SPORT_MODE_STATE_INFO", map = "SPORT_MODE_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct SportModeState {
     pub fsm_id: u32,
     pub fsm_mode: u32,
     pub task_id: u32,
     pub task_time: f32,
 }
+
+crate::impl_dds_type!(
+    SportModeState, NativeSportModeState, "unitree_hg::msg::dds_::SportModeState_", SPORT_MODE_STATE_INFO, SPORT_MODE_STATE_MAP, {
+        fsm_id: u32,
+        fsm_mode: u32,
+        task_id: u32,
+        task_time: f32,
+    }
+);
 
 #[cfg(test)]
 mod tests {
@@ -554,97 +674,50 @@ mod tests {
     async fn cpp_metadata_creates_native_topics() {
         let factory =
             crate::channel::test_support::factory(223, crate::channel::ChannelQos::default()).await;
-        factory
-            .publisher::<AgvBmsState>("sdk2_schema_hg_AgvBmsState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<BmsCmd>("sdk2_schema_hg_BmsCmd")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<BmsState>("sdk2_schema_hg_BmsState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<HandCmd>("sdk2_schema_hg_HandCmd")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<HandState>("sdk2_schema_hg_HandState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<ImuState>("sdk2_schema_hg_ImuState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<LowCmd>("sdk2_schema_hg_LowCmd")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<LowState>("sdk2_schema_hg_LowState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<MainBoardState>("sdk2_schema_hg_MainBoardState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<MotorCmd>("sdk2_schema_hg_MotorCmd")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<MotorState>("sdk2_schema_hg_MotorState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<PressSensorState>("sdk2_schema_hg_PressSensorState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<SportModeState>("sdk2_schema_hg_SportModeState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
+        crate::idl::test_support::native_roundtrip::<AgvBmsState>(
+            &factory,
+            "sdk2_schema_hg_AgvBmsState",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<BmsCmd>(&factory, "sdk2_schema_hg_BmsCmd")
+            .await;
+        crate::idl::test_support::native_roundtrip::<BmsState>(&factory, "sdk2_schema_hg_BmsState")
+            .await;
+        crate::idl::test_support::native_roundtrip::<HandCmd>(&factory, "sdk2_schema_hg_HandCmd")
+            .await;
+        crate::idl::test_support::native_roundtrip::<HandState>(
+            &factory,
+            "sdk2_schema_hg_HandState",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<ImuState>(&factory, "sdk2_schema_hg_ImuState")
+            .await;
+        crate::idl::test_support::native_roundtrip::<LowCmd>(&factory, "sdk2_schema_hg_LowCmd")
+            .await;
+        crate::idl::test_support::native_roundtrip::<LowState>(&factory, "sdk2_schema_hg_LowState")
+            .await;
+        crate::idl::test_support::native_roundtrip::<MainBoardState>(
+            &factory,
+            "sdk2_schema_hg_MainBoardState",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<MotorCmd>(&factory, "sdk2_schema_hg_MotorCmd")
+            .await;
+        crate::idl::test_support::native_roundtrip::<MotorState>(
+            &factory,
+            "sdk2_schema_hg_MotorState",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<PressSensorState>(
+            &factory,
+            "sdk2_schema_hg_PressSensorState",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<SportModeState>(
+            &factory,
+            "sdk2_schema_hg_SportModeState",
+        )
+        .await;
         factory.close().await.unwrap();
     }
 }

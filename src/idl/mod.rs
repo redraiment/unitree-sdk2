@@ -12,7 +12,7 @@
 //! The Go-family `LidarState` includes C++'s `dirty_percentage` field, which is
 //! absent from the older Python declaration.
 //!
-//! Text fields use Rust `String` and the current CycloneDDS Rust crate's native
+//! Text fields use Rust `String` and the SDK's native DDS
 //! string conversion: embedded NUL bytes are rejected on write and non-UTF-8
 //! input is decoded lossily on read. Arbitrary binary data belongs in `Vec<u8>`
 //! fields. This is a transport limitation compared with C++ `std::string`.
@@ -49,7 +49,7 @@ pub mod point_field {
 
 #[cfg(test)]
 pub(crate) mod test_support {
-    use cyclonedds::{CdrDeserializer, CdrEncoding, CdrSerializer, DdsType};
+    use crate::dds::{CdrDeserializer, CdrEncoding, CdrSerializer, DdsType};
     use std::fmt::Debug;
 
     pub(crate) trait Sample {
@@ -137,5 +137,29 @@ pub(crate) mod test_support {
             CdrDeserializer::<T>::deserialize(&zero_bytes, CdrEncoding::Xcdr1).unwrap(),
             zero
         );
+    }
+
+    /// Exercise discovery, native write conversion, reader loans, and owned
+    /// receive conversion for every generated type, including its empty case.
+    pub(super) async fn native_roundtrip<T>(factory: &crate::channel::ChannelFactory, topic: &str)
+    where
+        T: DdsType + Sample + Default + Debug + PartialEq + Sync + Clone,
+    {
+        let subscriber = factory.subscriber::<T>(topic).await.unwrap();
+        let publisher = factory.publisher::<T>(topic).await.unwrap();
+        for value in [T::sample(&mut 0), T::default()] {
+            publisher
+                .write_with_wait(value.clone(), std::time::Duration::from_secs(2))
+                .await
+                .unwrap();
+            let received =
+                tokio::time::timeout(std::time::Duration::from_secs(3), subscriber.recv())
+                    .await
+                    .expect("DDS native sample timeout")
+                    .unwrap();
+            assert_eq!(received, value, "native round trip for {}", T::type_name());
+        }
+        publisher.close().await.unwrap();
+        subscriber.close().await.unwrap();
     }
 }

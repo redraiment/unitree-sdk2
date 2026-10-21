@@ -2,7 +2,7 @@
 
 Unitree SDK2 的异步 Rust 客户端与 DDS 消息类型。协议行为以 C++ SDK 为准，并在适用时补充 Python 独有的功能。不包含 RPC 服务端实现和电脑实体游戏手柄输入。
 
-SDK 的协议逻辑与机器人业务逻辑使用 Rust 实现。现有的 `cyclonedds` 依赖通过原生 Eclipse CycloneDDS C 库提供 DDS 传输。
+SDK 的协议逻辑与机器人业务逻辑使用 Rust 实现。SDK 通过 `cyclonedds-rust-sys` 直接调用原生 Eclipse CycloneDDS C 库，消息转换及传输资源管理由本 crate 实现。构建需要 CMake 和 C 编译器。
 
 ## 设备 feature
 
@@ -36,7 +36,7 @@ export CYCLONEDDS_URI='<CycloneDDS><Domain Id="any"><General><Interfaces><Networ
 
 请将 `eth0` 替换为连接机器人的网卡名称。CycloneDDS 首次创建 domain 时读取配置；加入已有 domain 的 participant 会复用该 domain 的配置。也可以在启动 XML 中为不同 domain 指定配置。未设置此变量时，CycloneDDS 使用默认的自动网卡选择。
 
-`ChannelFactory::new(domain_id)` 使用上述启动配置。`ChannelFactory::with_qos(domain_id, qos)` 还接受 participant 和端点的 QoS 策略，但不负责配置网卡。SDK 仅使用公开的 `cyclonedds` API；其原生绑定仍作为 `cyclonedds` 的间接依赖存在。
+`ChannelFactory::new(domain_id)` 使用上述启动配置。`ChannelFactory::with_qos(domain_id, qos)` 还接受 participant 和端点的 QoS 策略，但不负责配置网卡。请通过 `unitree_sdk2::dds::Qos` 构建策略。SDK 直接使用 `cyclonedds-rust-sys`，不再依赖 `cyclonedds` 或 `cyclonedds-derive`。
 
 也可以调用 `ChannelFactory::with_interface(domain_id, network_interface)`，生成所选 domain 的 XML 并立即覆盖 `CYCLONEDDS_URI`。它是返回 future 的普通函数：必须在单线程启动阶段、**创建 Tokio、DDS 或其他线程之前**调用，再在 Tokio 内等待该 future。不要在 `#[tokio::main]` 内调用。公开函数不要求调用者编写 `unsafe` 块，但内部的 `std::env::set_var` 仍要求其他线程不能访问环境变量。在 Unix 上违反这一要求可能导致未定义行为；SDK 无法强制保证这一前提。
 

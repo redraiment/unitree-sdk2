@@ -161,9 +161,7 @@ def generate(messages):
                 (target / path).write_bytes(blob)
                 lines.append(f'const {prefix}_{kind.upper()}: &[u8] = include_bytes!("{path}");')
             lines += ['', f'/// `{m["typename"]}` from `{m["source"]}`.',
-                      f'#[derive(Clone, Debug, PartialEq, {"Default, " if not any(t[0] == "array" and t[2] > 32 for _, t in m["fields"]) else ""}cyclonedds::DdsTypeDerive)]',
-                      f'#[dds_typename("{m["typename"]}")]',
-                      f'#[dds_type_metadata(info = "{prefix}_INFO", map = "{prefix}_MAP")]',
+                      f'#[derive(Clone, Debug, PartialEq{", Default" if not any(t[0] == "array" and t[2] > 32 for _, t in m["fields"]) else ""})]',
                       f'pub struct {name} {{']
             lines += [f'    pub {field_name(f)}: {rust_type(t)},' for f, t in m['fields']]
             lines += ['}', '']
@@ -171,6 +169,10 @@ def generate(messages):
                 lines += [f'impl Default for {name} {{', '    fn default() -> Self {', '        Self {']
                 lines += [f'            {field_name(f)}: {default_expr(t)},' for f, t in m['fields']]
                 lines += ['        }', '    }', '}', '']
+            lines += ['crate::impl_dds_type!(',
+                      f'    {name}, Native{name}, "{m["typename"]}", {prefix}_INFO, {prefix}_MAP, {{']
+            lines += [f'        {field_name(f)}: {rust_type(t)},' for f, t in m['fields']]
+            lines += ['    }', ');', '']
         lines += ['#[cfg(test)]', 'mod tests {', '    use super::*;', '    use crate::idl::test_support::{Sample, check};', '']
         for m in items:
             name = m['name']
@@ -186,7 +188,7 @@ def generate(messages):
         lines += ['    #[tokio::test]', '    async fn cpp_metadata_creates_native_topics() {',
                   f'        let factory = crate::channel::test_support::factory({TEST_DOMAINS[module]}, crate::channel::ChannelQos::default()).await;']
         for m in items:
-            lines.append(f'        factory.publisher::<{m["name"]}>("sdk2_schema_{module}_{m["name"]}").await.unwrap().close().await.unwrap();')
+            lines.append(f'        crate::idl::test_support::native_roundtrip::<{m["name"]}>(&factory, "sdk2_schema_{module}_{m["name"]}").await;')
         lines += ['        factory.close().await.unwrap();', '    }', '}', '']
         (target / f'{module}.rs').write_text('\n'.join(lines))
     if shutil.which('rustfmt'):

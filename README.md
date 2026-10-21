@@ -2,7 +2,7 @@
 
 Async Rust clients and DDS messages for Unitree SDK2. The C++ SDK is the protocol authority; Python-only functionality is included where applicable. RPC server implementations and desktop gamepad input are excluded.
 
-The SDK's protocol and robot logic is Rust. The existing `cyclonedds` dependency uses the native Eclipse CycloneDDS C library for DDS transport.
+The SDK's protocol and robot logic is Rust. The SDK calls the native Eclipse CycloneDDS C library through `cyclonedds-rust-sys`; message conversion and transport ownership are implemented in this crate. Building requires CMake and a C compiler.
 
 ## Device features
 
@@ -36,7 +36,7 @@ export CYCLONEDDS_URI='<CycloneDDS><Domain Id="any"><General><Interfaces><Networ
 
 Replace `eth0` with the interface connected to your robot. CycloneDDS reads this configuration when it first creates a domain; participants in an existing domain reuse that domain's configuration. Domain-specific settings can be supplied in the startup XML. If the variable is unset, CycloneDDS uses its default automatic network selection.
 
-`ChannelFactory::new(domain_id)` uses this startup configuration. `ChannelFactory::with_qos(domain_id, qos)` additionally accepts participant and endpoint QoS policies; it does not configure network interfaces. The SDK depends on the public `cyclonedds` API only. Its native bindings remain an indirect dependency of `cyclonedds`.
+`ChannelFactory::new(domain_id)` uses this startup configuration. `ChannelFactory::with_qos(domain_id, qos)` additionally accepts participant and endpoint QoS policies; it does not configure network interfaces. Use `unitree_sdk2::dds::Qos` to build policies. The SDK calls CycloneDDS directly through `cyclonedds-rust-sys`, without the `cyclonedds` or `cyclonedds-derive` crates.
 
 Alternatively, `ChannelFactory::with_interface(domain_id, network_interface)` generates XML and immediately replaces `CYCLONEDDS_URI` for the selected domain. It is a regular function returning a future: call it during single-threaded startup, **before creating Tokio, DDS, or other threads**, then await the future inside Tokio. Do not call it inside `#[tokio::main]`. The public function needs no `unsafe` block; the internal `std::env::set_var` still requires that other threads cannot access the environment. Violating this requirement on Unix can cause undefined behavior; the SDK cannot enforce it.
 

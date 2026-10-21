@@ -7,4 +7,4 @@
 
 DDS 便捷封装还保留以下上游声明：Copyright (c) 2025, Unitree Robotics Co., Ltd. All rights reserved.
 
-Rust 依赖保留各自软件包的许可证。原生 DDS 传输由 `cyclonedds` 依赖提供；本 crate 不链接或附带宇树预编译的 C++ 库和 Python 共享库。
+Rust 依赖保留各自软件包的许可证。原生 DDS 传输由 `cyclonedds-rust-sys` 依赖提供；本 crate 不链接或附带宇树预编译的 C++ 库和 Python 共享库。

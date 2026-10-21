@@ -1,6 +1,6 @@
 //! Coordinate valid sample observations with native history-cache drains.
 
-use cyclonedds::{DataReader, DdsResult, DdsType};
+use crate::dds::{DataReader, DdsResult, DdsType};
 use std::{sync::Mutex, time::Instant};
 use tokio::sync::watch;
 

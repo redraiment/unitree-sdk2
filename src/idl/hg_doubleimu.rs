@@ -6,9 +6,7 @@ const DOUBLE_IMU_STATE_INFO: &[u8] =
 const DOUBLE_IMU_STATE_MAP: &[u8] = include_bytes!("metadata/hg_doubleimu/DoubleImuState.map.bin");
 
 /// `unitree_hg_doubleimu::msg::dds_::doubleIMUState_` from `include/unitree/idl/hg_doubleimu/doubleIMUState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_hg_doubleimu::msg::dds_::doubleIMUState_")]
-#[dds_type_metadata(info = "DOUBLE_IMU_STATE_INFO", map = "DOUBLE_IMU_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct DoubleImuState {
     pub quaternion: [f32; 4],
     pub gyroscope: [f32; 3],
@@ -17,6 +15,17 @@ pub struct DoubleImuState {
     pub temperature: i16,
     pub tick: u32,
 }
+
+crate::impl_dds_type!(
+    DoubleImuState, NativeDoubleImuState, "unitree_hg_doubleimu::msg::dds_::doubleIMUState_", DOUBLE_IMU_STATE_INFO, DOUBLE_IMU_STATE_MAP, {
+        quaternion: [f32; 4],
+        gyroscope: [f32; 3],
+        accelerometer: [f32; 3],
+        rpy: [f32; 3],
+        temperature: i16,
+        tick: u32,
+    }
+);
 
 #[cfg(test)]
 mod tests {
@@ -48,13 +57,11 @@ mod tests {
     async fn cpp_metadata_creates_native_topics() {
         let factory =
             crate::channel::test_support::factory(224, crate::channel::ChannelQos::default()).await;
-        factory
-            .publisher::<DoubleImuState>("sdk2_schema_hg_doubleimu_DoubleImuState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
+        crate::idl::test_support::native_roundtrip::<DoubleImuState>(
+            &factory,
+            "sdk2_schema_hg_doubleimu_DoubleImuState",
+        )
+        .await;
         factory.close().await.unwrap();
     }
 }

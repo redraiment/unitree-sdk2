@@ -18,7 +18,7 @@ CDR is the DDS serialization format. Low-level CRCs instead cover the C++ ABI-la
 
 `Default` mirrors C++ zero constructors. Device convenience constructors apply command defaults separately. CRC verification is explicit, preserving the upstream subscriber's behavior of delivering all samples.
 
-The `cyclonedds` 3.0.2 `String` API has narrower transport semantics than C++ `std::string`: its outgoing conversion rejects embedded NUL bytes, and its incoming conversion replaces invalid UTF-8 with the Unicode replacement character. C++ preserves those bytes. Ordinary valid UTF-8 JSON text and binary payloads carried in `Vec<u8>` are unaffected.
+The SDK preserves the previous `cyclonedds` 3.0.2 string conversion behavior, with narrower transport semantics than C++ `std::string`: outgoing conversion rejects embedded NUL bytes, and incoming conversion replaces invalid UTF-8 with the Unicode replacement character. C++ preserves those bytes. Ordinary valid UTF-8 JSON text and binary payloads carried in `Vec<u8>` are unaffected.
 
 ## RPC behavior
 
@@ -41,3 +41,9 @@ Explicit close before runtime shutdown permits native resources to finish teardo
 ## Verification limits
 
 Unit tests verify protocol requests, returned errors, data parsing, asynchronous resource behavior, DDS layout, checksums, and local DDS loopback. They do not establish that every firmware accepts every advertised API or verify real actuator behavior. No robot motion is initiated during development verification.
+
+## Direct DDS bindings
+
+The transport now depends directly on `cyclonedds-rust-sys`. The SDK owns entity and listener lifetimes, returns reader loans with RAII, and converts between public Rust messages and separate C-compatible layouts. Native string pointers use `std::ffi::c_char` for both macOS and Linux ARM64. Serialization remains in CycloneDDS; existing XTypes blobs, DDS names, field order, and independent CDR fixtures are retained.
+
+Public message fields, channel methods, RPC, robot clients, and asynchronous behavior are retained. Code that previously imported dependency types must import `unitree_sdk2::dds::{Qos, DdsError, DdsType}` instead. The SDK provides its own QoS policies and error categories. Its unsafe `DdsType` contract describes unkeyed native layouts; custom message implementations must migrate to this contract. It does not re-export the former wrapper's general-purpose discovery, dynamic-type, or serialization APIs.

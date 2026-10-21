@@ -9,7 +9,7 @@ pub enum Error {
     #[error("invalid JSON payload: {0}")]
     Json(#[from] serde_json::Error),
     #[error("DDS operation failed: {0}")]
-    Dds(#[from] cyclonedds::DdsError),
+    Dds(#[from] crate::dds::DdsError),
     #[error("background task failed: {0}")]
     Task(#[from] tokio::task::JoinError),
     #[error("invalid parameter: {0}")]

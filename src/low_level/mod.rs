@@ -6,9 +6,9 @@
 //! mismatch; call the message's `verify_crc` when validation is required.
 
 use crate::channel::{ChannelFactory, ChannelPublisher, Subscription};
+use crate::dds::DdsType;
 use crate::utils::joystick::Joystick;
 use crate::{Error, Result};
-use cyclonedds::DdsType;
 use std::time::{Duration, Instant, SystemTime};
 use tokio::sync::watch;
 

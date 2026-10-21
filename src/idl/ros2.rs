@@ -5,21 +5,24 @@ const HEADER_INFO: &[u8] = include_bytes!("metadata/ros2/Header.info.bin");
 const HEADER_MAP: &[u8] = include_bytes!("metadata/ros2/Header.map.bin");
 
 /// `std_msgs::msg::dds_::Header_` from `include/unitree/idl/ros2/Header_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("std_msgs::msg::dds_::Header_")]
-#[dds_type_metadata(info = "HEADER_INFO", map = "HEADER_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Header {
     pub stamp: crate::idl::ros2::Time,
     pub frame_id: String,
 }
 
+crate::impl_dds_type!(
+    Header, NativeHeader, "std_msgs::msg::dds_::Header_", HEADER_INFO, HEADER_MAP, {
+        stamp: crate::idl::ros2::Time,
+        frame_id: String,
+    }
+);
+
 const IMU_INFO: &[u8] = include_bytes!("metadata/ros2/Imu.info.bin");
 const IMU_MAP: &[u8] = include_bytes!("metadata/ros2/Imu.map.bin");
 
 /// `sensor_msgs::msg::dds_::Imu_` from `include/unitree/idl/ros2/Imu_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("sensor_msgs::msg::dds_::Imu_")]
-#[dds_type_metadata(info = "IMU_INFO", map = "IMU_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Imu {
     pub header: crate::idl::ros2::Header,
     pub orientation: crate::idl::ros2::Quaternion,
@@ -30,13 +33,23 @@ pub struct Imu {
     pub linear_acceleration_covariance: [f64; 9],
 }
 
+crate::impl_dds_type!(
+    Imu, NativeImu, "sensor_msgs::msg::dds_::Imu_", IMU_INFO, IMU_MAP, {
+        header: crate::idl::ros2::Header,
+        orientation: crate::idl::ros2::Quaternion,
+        orientation_covariance: [f64; 9],
+        angular_velocity: crate::idl::ros2::Vector3,
+        angular_velocity_covariance: [f64; 9],
+        linear_acceleration: crate::idl::ros2::Vector3,
+        linear_acceleration_covariance: [f64; 9],
+    }
+);
+
 const MAP_META_DATA_INFO: &[u8] = include_bytes!("metadata/ros2/MapMetaData.info.bin");
 const MAP_META_DATA_MAP: &[u8] = include_bytes!("metadata/ros2/MapMetaData.map.bin");
 
 /// `nav_msgs::msg::dds_::MapMetaData_` from `include/unitree/idl/ros2/MapMetaData_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("nav_msgs::msg::dds_::MapMetaData_")]
-#[dds_type_metadata(info = "MAP_META_DATA_INFO", map = "MAP_META_DATA_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct MapMetaData {
     pub map_load_time: crate::idl::ros2::Time,
     pub resolution: f32,
@@ -45,26 +58,40 @@ pub struct MapMetaData {
     pub origin: crate::idl::ros2::Pose,
 }
 
+crate::impl_dds_type!(
+    MapMetaData, NativeMapMetaData, "nav_msgs::msg::dds_::MapMetaData_", MAP_META_DATA_INFO, MAP_META_DATA_MAP, {
+        map_load_time: crate::idl::ros2::Time,
+        resolution: f32,
+        width: u32,
+        height: u32,
+        origin: crate::idl::ros2::Pose,
+    }
+);
+
 const OCCUPANCY_GRID_INFO: &[u8] = include_bytes!("metadata/ros2/OccupancyGrid.info.bin");
 const OCCUPANCY_GRID_MAP: &[u8] = include_bytes!("metadata/ros2/OccupancyGrid.map.bin");
 
 /// `nav_msgs::msg::dds_::OccupancyGrid_` from `include/unitree/idl/ros2/OccupancyGrid_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("nav_msgs::msg::dds_::OccupancyGrid_")]
-#[dds_type_metadata(info = "OCCUPANCY_GRID_INFO", map = "OCCUPANCY_GRID_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct OccupancyGrid {
     pub header: crate::idl::ros2::Header,
     pub info: crate::idl::ros2::MapMetaData,
     pub data: Vec<u8>,
 }
 
+crate::impl_dds_type!(
+    OccupancyGrid, NativeOccupancyGrid, "nav_msgs::msg::dds_::OccupancyGrid_", OCCUPANCY_GRID_INFO, OCCUPANCY_GRID_MAP, {
+        header: crate::idl::ros2::Header,
+        info: crate::idl::ros2::MapMetaData,
+        data: Vec<u8>,
+    }
+);
+
 const ODOMETRY_INFO: &[u8] = include_bytes!("metadata/ros2/Odometry.info.bin");
 const ODOMETRY_MAP: &[u8] = include_bytes!("metadata/ros2/Odometry.map.bin");
 
 /// `nav_msgs::msg::dds_::Odometry_` from `include/unitree/idl/ros2/Odometry_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("nav_msgs::msg::dds_::Odometry_")]
-#[dds_type_metadata(info = "ODOMETRY_INFO", map = "ODOMETRY_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Odometry {
     pub header: crate::idl::ros2::Header,
     pub child_frame_id: String,
@@ -72,26 +99,39 @@ pub struct Odometry {
     pub twist: crate::idl::ros2::TwistWithCovariance,
 }
 
+crate::impl_dds_type!(
+    Odometry, NativeOdometry, "nav_msgs::msg::dds_::Odometry_", ODOMETRY_INFO, ODOMETRY_MAP, {
+        header: crate::idl::ros2::Header,
+        child_frame_id: String,
+        pose: crate::idl::ros2::PoseWithCovariance,
+        twist: crate::idl::ros2::TwistWithCovariance,
+    }
+);
+
 const POINT32_INFO: &[u8] = include_bytes!("metadata/ros2/Point32.info.bin");
 const POINT32_MAP: &[u8] = include_bytes!("metadata/ros2/Point32.map.bin");
 
 /// `geometry_msgs::msg::dds_::Point32_` from `include/unitree/idl/ros2/Point32_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::Point32_")]
-#[dds_type_metadata(info = "POINT32_INFO", map = "POINT32_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Point32 {
     pub x: f32,
     pub y: f32,
     pub z: f32,
 }
 
+crate::impl_dds_type!(
+    Point32, NativePoint32, "geometry_msgs::msg::dds_::Point32_", POINT32_INFO, POINT32_MAP, {
+        x: f32,
+        y: f32,
+        z: f32,
+    }
+);
+
 const POINT_CLOUD2_INFO: &[u8] = include_bytes!("metadata/ros2/PointCloud2.info.bin");
 const POINT_CLOUD2_MAP: &[u8] = include_bytes!("metadata/ros2/PointCloud2.map.bin");
 
 /// `sensor_msgs::msg::dds_::PointCloud2_` from `include/unitree/idl/ros2/PointCloud2_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("sensor_msgs::msg::dds_::PointCloud2_")]
-#[dds_type_metadata(info = "POINT_CLOUD2_INFO", map = "POINT_CLOUD2_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct PointCloud2 {
     pub header: crate::idl::ros2::Header,
     pub height: u32,
@@ -104,13 +144,25 @@ pub struct PointCloud2 {
     pub is_dense: bool,
 }
 
+crate::impl_dds_type!(
+    PointCloud2, NativePointCloud2, "sensor_msgs::msg::dds_::PointCloud2_", POINT_CLOUD2_INFO, POINT_CLOUD2_MAP, {
+        header: crate::idl::ros2::Header,
+        height: u32,
+        width: u32,
+        fields: Vec<crate::idl::ros2::PointField>,
+        is_bigendian: bool,
+        point_step: u32,
+        row_step: u32,
+        data: Vec<u8>,
+        is_dense: bool,
+    }
+);
+
 const POINT_FIELD_INFO: &[u8] = include_bytes!("metadata/ros2/PointField.info.bin");
 const POINT_FIELD_MAP: &[u8] = include_bytes!("metadata/ros2/PointField.map.bin");
 
 /// `sensor_msgs::msg::dds_::PointField_` from `include/unitree/idl/ros2/PointField_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("sensor_msgs::msg::dds_::PointField_")]
-#[dds_type_metadata(info = "POINT_FIELD_INFO", map = "POINT_FIELD_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct PointField {
     pub name: String,
     pub offset: u32,
@@ -118,55 +170,86 @@ pub struct PointField {
     pub count: u32,
 }
 
+crate::impl_dds_type!(
+    PointField, NativePointField, "sensor_msgs::msg::dds_::PointField_", POINT_FIELD_INFO, POINT_FIELD_MAP, {
+        name: String,
+        offset: u32,
+        datatype: u8,
+        count: u32,
+    }
+);
+
 const POINT_STAMPED_INFO: &[u8] = include_bytes!("metadata/ros2/PointStamped.info.bin");
 const POINT_STAMPED_MAP: &[u8] = include_bytes!("metadata/ros2/PointStamped.map.bin");
 
 /// `geometry_msgs::msg::dds_::PointStamped_` from `include/unitree/idl/ros2/PointStamped_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::PointStamped_")]
-#[dds_type_metadata(info = "POINT_STAMPED_INFO", map = "POINT_STAMPED_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct PointStamped {
     pub header: crate::idl::ros2::Header,
     pub point: crate::idl::ros2::Point,
 }
 
+crate::impl_dds_type!(
+    PointStamped, NativePointStamped, "geometry_msgs::msg::dds_::PointStamped_", POINT_STAMPED_INFO, POINT_STAMPED_MAP, {
+        header: crate::idl::ros2::Header,
+        point: crate::idl::ros2::Point,
+    }
+);
+
 const POINT_INFO: &[u8] = include_bytes!("metadata/ros2/Point.info.bin");
 const POINT_MAP: &[u8] = include_bytes!("metadata/ros2/Point.map.bin");
 
 /// `geometry_msgs::msg::dds_::Point_` from `include/unitree/idl/ros2/Point_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::Point_")]
-#[dds_type_metadata(info = "POINT_INFO", map = "POINT_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Point {
     pub x: f64,
     pub y: f64,
     pub z: f64,
 }
 
+crate::impl_dds_type!(
+    Point, NativePoint, "geometry_msgs::msg::dds_::Point_", POINT_INFO, POINT_MAP, {
+        x: f64,
+        y: f64,
+        z: f64,
+    }
+);
+
 const POSE2D_INFO: &[u8] = include_bytes!("metadata/ros2/Pose2d.info.bin");
 const POSE2D_MAP: &[u8] = include_bytes!("metadata/ros2/Pose2d.map.bin");
 
 /// `geometry_msgs::msg::dds_::Pose2D_` from `include/unitree/idl/ros2/Pose2D_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::Pose2D_")]
-#[dds_type_metadata(info = "POSE2D_INFO", map = "POSE2D_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Pose2d {
     pub x: f64,
     pub y: f64,
     pub theta: f64,
 }
 
+crate::impl_dds_type!(
+    Pose2d, NativePose2d, "geometry_msgs::msg::dds_::Pose2D_", POSE2D_INFO, POSE2D_MAP, {
+        x: f64,
+        y: f64,
+        theta: f64,
+    }
+);
+
 const POSE_STAMPED_INFO: &[u8] = include_bytes!("metadata/ros2/PoseStamped.info.bin");
 const POSE_STAMPED_MAP: &[u8] = include_bytes!("metadata/ros2/PoseStamped.map.bin");
 
 /// `geometry_msgs::msg::dds_::PoseStamped_` from `include/unitree/idl/ros2/PoseStamped_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::PoseStamped_")]
-#[dds_type_metadata(info = "POSE_STAMPED_INFO", map = "POSE_STAMPED_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct PoseStamped {
     pub header: crate::idl::ros2::Header,
     pub pose: crate::idl::ros2::Pose,
 }
+
+crate::impl_dds_type!(
+    PoseStamped, NativePoseStamped, "geometry_msgs::msg::dds_::PoseStamped_", POSE_STAMPED_INFO, POSE_STAMPED_MAP, {
+        header: crate::idl::ros2::Header,
+        pose: crate::idl::ros2::Pose,
+    }
+);
 
 const POSE_WITH_COVARIANCE_STAMPED_INFO: &[u8] =
     include_bytes!("metadata/ros2/PoseWithCovarianceStamped.info.bin");
@@ -174,25 +257,25 @@ const POSE_WITH_COVARIANCE_STAMPED_MAP: &[u8] =
     include_bytes!("metadata/ros2/PoseWithCovarianceStamped.map.bin");
 
 /// `geometry_msgs::msg::dds_::PoseWithCovarianceStamped_` from `include/unitree/idl/ros2/PoseWithCovarianceStamped_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::PoseWithCovarianceStamped_")]
-#[dds_type_metadata(
-    info = "POSE_WITH_COVARIANCE_STAMPED_INFO",
-    map = "POSE_WITH_COVARIANCE_STAMPED_MAP"
-)]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct PoseWithCovarianceStamped {
     pub header: crate::idl::ros2::Header,
     pub pose: crate::idl::ros2::PoseWithCovariance,
 }
+
+crate::impl_dds_type!(
+    PoseWithCovarianceStamped, NativePoseWithCovarianceStamped, "geometry_msgs::msg::dds_::PoseWithCovarianceStamped_", POSE_WITH_COVARIANCE_STAMPED_INFO, POSE_WITH_COVARIANCE_STAMPED_MAP, {
+        header: crate::idl::ros2::Header,
+        pose: crate::idl::ros2::PoseWithCovariance,
+    }
+);
 
 const POSE_WITH_COVARIANCE_INFO: &[u8] =
     include_bytes!("metadata/ros2/PoseWithCovariance.info.bin");
 const POSE_WITH_COVARIANCE_MAP: &[u8] = include_bytes!("metadata/ros2/PoseWithCovariance.map.bin");
 
 /// `geometry_msgs::msg::dds_::PoseWithCovariance_` from `include/unitree/idl/ros2/PoseWithCovariance_.hpp`.
-#[derive(Clone, Debug, PartialEq, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::PoseWithCovariance_")]
-#[dds_type_metadata(info = "POSE_WITH_COVARIANCE_INFO", map = "POSE_WITH_COVARIANCE_MAP")]
+#[derive(Clone, Debug, PartialEq)]
 pub struct PoseWithCovariance {
     pub pose: crate::idl::ros2::Pose,
     pub covariance: [f64; 36],
@@ -207,37 +290,52 @@ impl Default for PoseWithCovariance {
     }
 }
 
+crate::impl_dds_type!(
+    PoseWithCovariance, NativePoseWithCovariance, "geometry_msgs::msg::dds_::PoseWithCovariance_", POSE_WITH_COVARIANCE_INFO, POSE_WITH_COVARIANCE_MAP, {
+        pose: crate::idl::ros2::Pose,
+        covariance: [f64; 36],
+    }
+);
+
 const POSE_INFO: &[u8] = include_bytes!("metadata/ros2/Pose.info.bin");
 const POSE_MAP: &[u8] = include_bytes!("metadata/ros2/Pose.map.bin");
 
 /// `geometry_msgs::msg::dds_::Pose_` from `include/unitree/idl/ros2/Pose_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::Pose_")]
-#[dds_type_metadata(info = "POSE_INFO", map = "POSE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Pose {
     pub position: crate::idl::ros2::Point,
     pub orientation: crate::idl::ros2::Quaternion,
 }
 
+crate::impl_dds_type!(
+    Pose, NativePose, "geometry_msgs::msg::dds_::Pose_", POSE_INFO, POSE_MAP, {
+        position: crate::idl::ros2::Point,
+        orientation: crate::idl::ros2::Quaternion,
+    }
+);
+
 const QUATERNION_STAMPED_INFO: &[u8] = include_bytes!("metadata/ros2/QuaternionStamped.info.bin");
 const QUATERNION_STAMPED_MAP: &[u8] = include_bytes!("metadata/ros2/QuaternionStamped.map.bin");
 
 /// `geometry_msgs::msg::dds_::QuaternionStamped_` from `include/unitree/idl/ros2/QuaternionStamped_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::QuaternionStamped_")]
-#[dds_type_metadata(info = "QUATERNION_STAMPED_INFO", map = "QUATERNION_STAMPED_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct QuaternionStamped {
     pub header: crate::idl::ros2::Header,
     pub quaternion: crate::idl::ros2::Quaternion,
 }
 
+crate::impl_dds_type!(
+    QuaternionStamped, NativeQuaternionStamped, "geometry_msgs::msg::dds_::QuaternionStamped_", QUATERNION_STAMPED_INFO, QUATERNION_STAMPED_MAP, {
+        header: crate::idl::ros2::Header,
+        quaternion: crate::idl::ros2::Quaternion,
+    }
+);
+
 const QUATERNION_INFO: &[u8] = include_bytes!("metadata/ros2/Quaternion.info.bin");
 const QUATERNION_MAP: &[u8] = include_bytes!("metadata/ros2/Quaternion.map.bin");
 
 /// `geometry_msgs::msg::dds_::Quaternion_` from `include/unitree/idl/ros2/Quaternion_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::Quaternion_")]
-#[dds_type_metadata(info = "QUATERNION_INFO", map = "QUATERNION_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Quaternion {
     pub x: f64,
     pub y: f64,
@@ -245,40 +343,63 @@ pub struct Quaternion {
     pub w: f64,
 }
 
+crate::impl_dds_type!(
+    Quaternion, NativeQuaternion, "geometry_msgs::msg::dds_::Quaternion_", QUATERNION_INFO, QUATERNION_MAP, {
+        x: f64,
+        y: f64,
+        z: f64,
+        w: f64,
+    }
+);
+
 const STRING_MSG_INFO: &[u8] = include_bytes!("metadata/ros2/StringMsg.info.bin");
 const STRING_MSG_MAP: &[u8] = include_bytes!("metadata/ros2/StringMsg.map.bin");
 
 /// `std_msgs::msg::dds_::String_` from `include/unitree/idl/ros2/String_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("std_msgs::msg::dds_::String_")]
-#[dds_type_metadata(info = "STRING_MSG_INFO", map = "STRING_MSG_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct StringMsg {
     pub data: String,
 }
+
+crate::impl_dds_type!(
+    StringMsg, NativeStringMsg, "std_msgs::msg::dds_::String_", STRING_MSG_INFO, STRING_MSG_MAP, {
+        data: String,
+    }
+);
 
 const TIME_INFO: &[u8] = include_bytes!("metadata/ros2/Time.info.bin");
 const TIME_MAP: &[u8] = include_bytes!("metadata/ros2/Time.map.bin");
 
 /// `builtin_interfaces::msg::dds_::Time_` from `include/unitree/idl/ros2/Time_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("builtin_interfaces::msg::dds_::Time_")]
-#[dds_type_metadata(info = "TIME_INFO", map = "TIME_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Time {
     pub sec: i32,
     pub nanosec: u32,
 }
 
+crate::impl_dds_type!(
+    Time, NativeTime, "builtin_interfaces::msg::dds_::Time_", TIME_INFO, TIME_MAP, {
+        sec: i32,
+        nanosec: u32,
+    }
+);
+
 const TWIST_STAMPED_INFO: &[u8] = include_bytes!("metadata/ros2/TwistStamped.info.bin");
 const TWIST_STAMPED_MAP: &[u8] = include_bytes!("metadata/ros2/TwistStamped.map.bin");
 
 /// `geometry_msgs::msg::dds_::TwistStamped_` from `include/unitree/idl/ros2/TwistStamped_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::TwistStamped_")]
-#[dds_type_metadata(info = "TWIST_STAMPED_INFO", map = "TWIST_STAMPED_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct TwistStamped {
     pub header: crate::idl::ros2::Header,
     pub twist: crate::idl::ros2::Twist,
 }
+
+crate::impl_dds_type!(
+    TwistStamped, NativeTwistStamped, "geometry_msgs::msg::dds_::TwistStamped_", TWIST_STAMPED_INFO, TWIST_STAMPED_MAP, {
+        header: crate::idl::ros2::Header,
+        twist: crate::idl::ros2::Twist,
+    }
+);
 
 const TWIST_WITH_COVARIANCE_STAMPED_INFO: &[u8] =
     include_bytes!("metadata/ros2/TwistWithCovarianceStamped.info.bin");
@@ -286,16 +407,18 @@ const TWIST_WITH_COVARIANCE_STAMPED_MAP: &[u8] =
     include_bytes!("metadata/ros2/TwistWithCovarianceStamped.map.bin");
 
 /// `geometry_msgs::msg::dds_::TwistWithCovarianceStamped_` from `include/unitree/idl/ros2/TwistWithCovarianceStamped_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::TwistWithCovarianceStamped_")]
-#[dds_type_metadata(
-    info = "TWIST_WITH_COVARIANCE_STAMPED_INFO",
-    map = "TWIST_WITH_COVARIANCE_STAMPED_MAP"
-)]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct TwistWithCovarianceStamped {
     pub header: crate::idl::ros2::Header,
     pub twist: crate::idl::ros2::TwistWithCovariance,
 }
+
+crate::impl_dds_type!(
+    TwistWithCovarianceStamped, NativeTwistWithCovarianceStamped, "geometry_msgs::msg::dds_::TwistWithCovarianceStamped_", TWIST_WITH_COVARIANCE_STAMPED_INFO, TWIST_WITH_COVARIANCE_STAMPED_MAP, {
+        header: crate::idl::ros2::Header,
+        twist: crate::idl::ros2::TwistWithCovariance,
+    }
+);
 
 const TWIST_WITH_COVARIANCE_INFO: &[u8] =
     include_bytes!("metadata/ros2/TwistWithCovariance.info.bin");
@@ -303,9 +426,7 @@ const TWIST_WITH_COVARIANCE_MAP: &[u8] =
     include_bytes!("metadata/ros2/TwistWithCovariance.map.bin");
 
 /// `geometry_msgs::msg::dds_::TwistWithCovariance_` from `include/unitree/idl/ros2/TwistWithCovariance_.hpp`.
-#[derive(Clone, Debug, PartialEq, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::TwistWithCovariance_")]
-#[dds_type_metadata(info = "TWIST_WITH_COVARIANCE_INFO", map = "TWIST_WITH_COVARIANCE_MAP")]
+#[derive(Clone, Debug, PartialEq)]
 pub struct TwistWithCovariance {
     pub twist: crate::idl::ros2::Twist,
     pub covariance: [f64; 36],
@@ -320,30 +441,48 @@ impl Default for TwistWithCovariance {
     }
 }
 
+crate::impl_dds_type!(
+    TwistWithCovariance, NativeTwistWithCovariance, "geometry_msgs::msg::dds_::TwistWithCovariance_", TWIST_WITH_COVARIANCE_INFO, TWIST_WITH_COVARIANCE_MAP, {
+        twist: crate::idl::ros2::Twist,
+        covariance: [f64; 36],
+    }
+);
+
 const TWIST_INFO: &[u8] = include_bytes!("metadata/ros2/Twist.info.bin");
 const TWIST_MAP: &[u8] = include_bytes!("metadata/ros2/Twist.map.bin");
 
 /// `geometry_msgs::msg::dds_::Twist_` from `include/unitree/idl/ros2/Twist_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::Twist_")]
-#[dds_type_metadata(info = "TWIST_INFO", map = "TWIST_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Twist {
     pub linear: crate::idl::ros2::Vector3,
     pub angular: crate::idl::ros2::Vector3,
 }
 
+crate::impl_dds_type!(
+    Twist, NativeTwist, "geometry_msgs::msg::dds_::Twist_", TWIST_INFO, TWIST_MAP, {
+        linear: crate::idl::ros2::Vector3,
+        angular: crate::idl::ros2::Vector3,
+    }
+);
+
 const VECTOR3_INFO: &[u8] = include_bytes!("metadata/ros2/Vector3.info.bin");
 const VECTOR3_MAP: &[u8] = include_bytes!("metadata/ros2/Vector3.map.bin");
 
 /// `geometry_msgs::msg::dds_::Vector3_` from `include/unitree/idl/ros2/Vector3_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("geometry_msgs::msg::dds_::Vector3_")]
-#[dds_type_metadata(info = "VECTOR3_INFO", map = "VECTOR3_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Vector3 {
     pub x: f64,
     pub y: f64,
     pub z: f64,
 }
+
+crate::impl_dds_type!(
+    Vector3, NativeVector3, "geometry_msgs::msg::dds_::Vector3_", VECTOR3_INFO, VECTOR3_MAP, {
+        x: f64,
+        y: f64,
+        z: f64,
+    }
+);
 
 #[cfg(test)]
 mod tests {
@@ -787,174 +926,96 @@ mod tests {
     async fn cpp_metadata_creates_native_topics() {
         let factory =
             crate::channel::test_support::factory(225, crate::channel::ChannelQos::default()).await;
-        factory
-            .publisher::<Header>("sdk2_schema_ros2_Header")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Imu>("sdk2_schema_ros2_Imu")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<MapMetaData>("sdk2_schema_ros2_MapMetaData")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<OccupancyGrid>("sdk2_schema_ros2_OccupancyGrid")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Odometry>("sdk2_schema_ros2_Odometry")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Point32>("sdk2_schema_ros2_Point32")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<PointCloud2>("sdk2_schema_ros2_PointCloud2")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<PointField>("sdk2_schema_ros2_PointField")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<PointStamped>("sdk2_schema_ros2_PointStamped")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Point>("sdk2_schema_ros2_Point")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Pose2d>("sdk2_schema_ros2_Pose2d")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<PoseStamped>("sdk2_schema_ros2_PoseStamped")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<PoseWithCovarianceStamped>("sdk2_schema_ros2_PoseWithCovarianceStamped")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<PoseWithCovariance>("sdk2_schema_ros2_PoseWithCovariance")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Pose>("sdk2_schema_ros2_Pose")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<QuaternionStamped>("sdk2_schema_ros2_QuaternionStamped")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Quaternion>("sdk2_schema_ros2_Quaternion")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<StringMsg>("sdk2_schema_ros2_StringMsg")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Time>("sdk2_schema_ros2_Time")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<TwistStamped>("sdk2_schema_ros2_TwistStamped")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<TwistWithCovarianceStamped>("sdk2_schema_ros2_TwistWithCovarianceStamped")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<TwistWithCovariance>("sdk2_schema_ros2_TwistWithCovariance")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Twist>("sdk2_schema_ros2_Twist")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Vector3>("sdk2_schema_ros2_Vector3")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
+        crate::idl::test_support::native_roundtrip::<Header>(&factory, "sdk2_schema_ros2_Header")
+            .await;
+        crate::idl::test_support::native_roundtrip::<Imu>(&factory, "sdk2_schema_ros2_Imu").await;
+        crate::idl::test_support::native_roundtrip::<MapMetaData>(
+            &factory,
+            "sdk2_schema_ros2_MapMetaData",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<OccupancyGrid>(
+            &factory,
+            "sdk2_schema_ros2_OccupancyGrid",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<Odometry>(
+            &factory,
+            "sdk2_schema_ros2_Odometry",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<Point32>(&factory, "sdk2_schema_ros2_Point32")
+            .await;
+        crate::idl::test_support::native_roundtrip::<PointCloud2>(
+            &factory,
+            "sdk2_schema_ros2_PointCloud2",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<PointField>(
+            &factory,
+            "sdk2_schema_ros2_PointField",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<PointStamped>(
+            &factory,
+            "sdk2_schema_ros2_PointStamped",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<Point>(&factory, "sdk2_schema_ros2_Point")
+            .await;
+        crate::idl::test_support::native_roundtrip::<Pose2d>(&factory, "sdk2_schema_ros2_Pose2d")
+            .await;
+        crate::idl::test_support::native_roundtrip::<PoseStamped>(
+            &factory,
+            "sdk2_schema_ros2_PoseStamped",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<PoseWithCovarianceStamped>(
+            &factory,
+            "sdk2_schema_ros2_PoseWithCovarianceStamped",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<PoseWithCovariance>(
+            &factory,
+            "sdk2_schema_ros2_PoseWithCovariance",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<Pose>(&factory, "sdk2_schema_ros2_Pose").await;
+        crate::idl::test_support::native_roundtrip::<QuaternionStamped>(
+            &factory,
+            "sdk2_schema_ros2_QuaternionStamped",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<Quaternion>(
+            &factory,
+            "sdk2_schema_ros2_Quaternion",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<StringMsg>(
+            &factory,
+            "sdk2_schema_ros2_StringMsg",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<Time>(&factory, "sdk2_schema_ros2_Time").await;
+        crate::idl::test_support::native_roundtrip::<TwistStamped>(
+            &factory,
+            "sdk2_schema_ros2_TwistStamped",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<TwistWithCovarianceStamped>(
+            &factory,
+            "sdk2_schema_ros2_TwistWithCovarianceStamped",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<TwistWithCovariance>(
+            &factory,
+            "sdk2_schema_ros2_TwistWithCovariance",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<Twist>(&factory, "sdk2_schema_ros2_Twist")
+            .await;
+        crate::idl::test_support::native_roundtrip::<Vector3>(&factory, "sdk2_schema_ros2_Vector3")
+            .await;
         factory.close().await.unwrap();
     }
 }

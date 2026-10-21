@@ -1,38 +1,64 @@
 # Verification status
 
-Verified against the assembled Rust crate on 2026-10-20, including the startup interface constructor. All checks below passed. Earlier isolated harness results have been superseded by these full-project checks. `sh scripts/check.sh` sets `CYCLONEDDS_URI` to the supplied loopback XML before launching Cargo and runs the test and feature checks.
+Verified on 2026-10-21 after replacing `cyclonedds 3.0.2` with direct `cyclonedds-rust-sys 1.2.2` bindings. Both platforms use Rust/Cargo 1.99.1:
 
-## Build and test results
+- macOS ARM64 (`aarch64-apple-darwin`).
+- Debian 13.7 ARM64 (`aarch64-unknown-linux-gnu`) in the local Podman container `Rust`, with this repository mounted at `/home/redraiment/public/unitree-sdk2`.
 
-| Check | Result |
+Before modification, a clean snapshot passed all 253 existing unit tests and 3 documentation examples on macOS. Existing tests remain in the migrated suite; 13 additional tests cover native ownership, QoS, error recovery, process boundaries, and asynchronous scheduling. One of these is the child-process test entry point. Assertions were strengthened inside the existing generated message tests as well.
+
+## Results
+
+`sh scripts/check.sh` passed on both platforms:
+
+| Check | Result on each platform |
 | --- | --- |
-| `cargo check --offline --all-features --all-targets` | Passed |
-| `cargo clippy --offline --all-features --all-targets -- -D warnings` | Passed |
-| `cargo test --offline --all-features` | 253 unit tests and 3 documentation examples passed |
-| `cargo test --offline --no-default-features` | 99 unit tests and 3 documentation examples passed |
 | `cargo fmt --check` | Passed |
-| `cargo check --no-default-features --features <device> --all-targets` | All 11 device/alias features passed independently |
+| `cargo clippy --locked --all-features --all-targets -- -D warnings` | Passed |
+| `cargo test --locked --all-features` | 266 unit tests and 3 documentation examples passed |
+| `cargo test --locked --no-default-features` | 112 unit tests and 3 documentation examples passed |
+| `cargo check --locked --no-default-features --features <device> --all-targets` | All 11 device/alias features passed independently |
 
-The feature matrix covers `go2`, `go2w`, `b2`, `b2w`, `g1`, `g1d`, `h1`, `h2`, `r1`, `a2`, and `as2`. The no-device run and device runs overlap; their test counts should not be added as distinct tests.
+The feature matrix is `go2`, `go2w`, `b2`, `b2w`, `g1`, `g1d`, `h1`, `h2`, `r1`, `a2`, and `as2`. Feature test counts overlap and are not distinct coverage totals. The subprocess prints its own one-test summary, which is not an additional unit test. Documentation examples compile with `no_run,standalone_crate` and do not command a robot.
 
-Documentation examples are compiled separately using `no_run,standalone_crate`. This preserves compilation checks without running robot-facing examples or loading the native DDS library through Rustdoc's merged executable on macOS.
+Linux checks use a separate target directory to avoid sharing host build products:
 
-## Coverage
+```sh
+podman exec Rust sh -lc 'cd /home/redraiment/public/unitree-sdk2 && CARGO_TARGET_DIR=/tmp/unitree-sdk2-linux-target sh scripts/check.sh'
+```
 
-- All 72 DDS message types: field layout, integer widths, fixed arrays, CDR fixtures, original type names, and actual native metadata acceptance through the production factory. Every type creates and closes a real DDS publisher.
-- CRC16 and CRC32: independent vectors and four populated-message checksums generated from the actual C++ classes. Low-level command defaults, orientation predicates, joint indices, and remote timeout behavior are tested.
-- All 317 typed device behavior methods: 99 client contract tests, plus four shared JSON tests, verify API IDs, payload fields, no-reply behavior, binary payloads, return statuses, numeric conversions, object shapes, null collections, and C++ error precedence.
-- RPC and leases: 20 deterministic tests plus a real DDS readiness-probe/request/reply test cover cancellation, zero-as-infinite timeout, concurrent and out-of-order responses, raw error payloads, retry limits, lease application, renewal, reset, and closure.
-- Channels: 18 tests cover domain/interface XML generation, attribute escaping and invalid-name rejection, startup configuration checks, shared domain ownership across factories, Request/Response Unicode and full-byte-range payloads, nested Go2/HG commands and CRC, arrival-before/after-listener ordering, batches over 256 messages, dispose notifications, cancellation without sample loss, queue eviction, callback failure, and cleanup.
-- Go2 convenience publisher/subscriber: real command publication, CRC preparation, and latest-state delivery.
-- Runtime utilities: bounded queues, task shutdown, frequency sampling, and the Unitree wireless remote packet codec and controls.
+## Message and behavior compatibility
 
-Native tests require `CYCLONEDDS_URI` to contain the exact XML from `config/cyclonedds-loopback.xml` before the test process starts. They check this requirement before creating a participant, preventing automatic selection of a robot interface when configuration is missing. The XML selects only `127.0.0.1` and disables multicast. The parallel unit tests never mutate process environment variables. They require permission to bind local UDP sockets in a sandbox. The callback-panic test intentionally panics inside its callback and verifies shutdown; that expected panic is not a test failure.
+- All 72 message types retain their original field declarations, DDS names, TypeInformation and TypeMapping bytes. Native C serialization is compared byte-for-byte with independent XCDR1 fixtures, then decoded and compared with the original values. Empty/default values are also checked.
+- Every type now sends and receives both populated and default values through the production channels. This extends the earlier all-type test, which only created topics.
+- Independent processes exchange all enabled types in both directions, using populated/default samples. This runs as part of normal tests on both platforms. A separate macOS run used the unchanged pre-migration `cyclonedds 3.0.2` implementation as the peer: all 72 types passed in both directions. The same test source was added to the temporary baseline snapshot; the baseline transport was not patched. `UNITREE_DDS_PEER_TEST_BINARY` selects the alternate test executable.
+- New native regressions cover listener/parent/topic ownership, read-versus-take sample state, loan return, nested string/sequence deep copies, noncanonical boolean bytes, malformed CDR, NUL rejection, lossy UTF-8 decoding, and exact 1 MiB binary payloads after a rejected write. The 1 MiB case checks local buffer ownership, not network fragmentation.
+- QoS regressions check the original one-second `reliable()` timeout, unset-policy defaults, property clone independence and propagation, presentation/resource settings, and transient-local late joining. The old implementation was separately measured to confirm that default durability service retains one sample and explicit `KeepLast(2)` retains two.
+- Existing CRC fixtures, 317 typed device methods, RPC/lease contracts, arrival timestamps, cancellation, queues, callbacks, low-level helpers, and remote-control utilities remain covered by the original suite.
+- Re-running the message generator from the audited C++ headers reproduced all 221 generated Rust, metadata, and CDR files byte-for-byte. Metadata and fixture files were not changed by this migration.
 
-A separate temporary executable depending on the production crate verified `ChannelFactory::with_interface` in single-threaded startup before creating Tokio. It checked immediate environment replacement, invalid-input preservation of the existing value, an owned `Send` future independent of the borrowed interface name, and retention of the value when the future is dropped. Actual Request messages round-tripped through `lo0` on domain 142, and factory closure retained the environment value. A second process verified that a nonexistent interface containing XML metacharacters was parsed correctly and returned a DDS error without restoring the environment. These smoke checks were run separately from the parallel test runner; no environment mutation occurred after starting Tokio or DDS threads.
+## Asynchronous blocking checks
+
+Two tests use Tokio's **single-thread runtime**, so other worker threads cannot conceal blocking:
+
+1. A reliable `KeepAll` reader/writer with a one-sample resource limit fills its history. The second write really waits in CycloneDDS for approximately 300 ms and returns the native timeout error. A concurrent 10 ms ticker must continue making progress throughout that interval.
+2. Message conversion deliberately takes 300 ms on both write and read. The test cancels the first receive while it owns a native loan, then verifies that the next receive gets the original sample and decoding happened exactly once. The ticker must continue during both conversions.
+
+The tests require at least 250 ms of measured work, at least 10 timer ticks, and a maximum scheduling gap below 150 ms, including the final gap. This verifies scheduler progress during known blocking work, not just a fast successful operation. The native writer warning about a full local reader is expected in the timeout test. Test domains 200/201 avoid the UDP port boundary reached by high DDS domain IDs.
+
+Measured focused runs after selecting domains 200/201:
+
+| Platform | Native write timeout | Timer ticks during write | Maximum gap during write | Maximum gap during conversions |
+| --- | --- | --- | --- | --- |
+| macOS ARM64 | 307 ms | 21 | 16.8 ms | 17.3 ms |
+| Debian ARM64 | 314 ms | 23 | 16.6 ms | 25.9 ms |
+
+Source review also confirms that participant/topic/endpoint/listener creation, cache drains, conversions, writes, loan return, and explicit/implicit entity destruction run on Tokio's blocking pool. Arrival listeners execute on DDS-owned threads and wake Tokio tasks. The tests establish these exercised paths; they are not a real-time latency guarantee under arbitrary operating-system load or blocking-pool saturation.
 
 ## Dependencies and limits
 
-The user approved `serde` with `derive` and `serde_json`. The SDK now uses only the public `cyclonedds` transport API. Its direct `cyclonedds-rust-sys` dependency and native domain calls have been removed; that crate remains solely as a transitive dependency of `cyclonedds`, as confirmed by `cargo tree -i cyclonedds-rust-sys`. Interface configuration is supplied through `CYCLONEDDS_URI`, either in the launch environment or by `ChannelFactory::with_interface` during single-threaded startup. The ordinary public signature wraps an internal `unsafe` environment mutation; callers must honor the documented startup restriction. Tests do not establish safety for concurrent environment access. Desktop gamepad input was explicitly excluded.
+`cargo tree -i cyclonedds-rust-sys` shows a direct dependency from this SDK. `cyclonedds` and `cyclonedds-derive` are absent from the lock file and dependency graph. Native CycloneDDS still requires a C toolchain and CMake. Import QoS, error, and custom-message contracts from `unitree_sdk2::dds`; see [migration.md](migration.md) for source-level changes.
 
-SDK logic is implemented in Rust; the chosen CycloneDDS transport uses the native C library. No hardware or actuator test has been run. Firmware behavior and deployment on the target robot still require hardware validation. The `cyclonedds` string API's embedded-NUL/invalid-UTF-8 limitations are documented in [migration.md](migration.md). C++/Python differences and preserved suspected upstream defects are documented in [client-coverage.md](client-coverage.md).
+All network tests require the exact XML in `config/cyclonedds-loopback.xml`, select only `127.0.0.1`, and disable multicast. Tests do not change process environment variables after starting threads. The startup-only restrictions on `ChannelFactory::with_interface` remain unchanged. Already-started native work cannot be cancelled by dropping its async future; close resources before shutting down Tokio.
+
+No hardware or actuator test was run. These results verify the existing protocol contracts and local DDS behavior, not every firmware's acceptance of every API. String NUL/UTF-8 limitations and C++/Python differences remain documented in [migration.md](migration.md) and [client-coverage.md](client-coverage.md).

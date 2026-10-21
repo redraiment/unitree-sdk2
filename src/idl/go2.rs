@@ -5,33 +5,41 @@ const AUDIO_DATA_INFO: &[u8] = include_bytes!("metadata/go2/AudioData.info.bin")
 const AUDIO_DATA_MAP: &[u8] = include_bytes!("metadata/go2/AudioData.map.bin");
 
 /// `unitree_go::msg::dds_::AudioData_` from `include/unitree/idl/go2/AudioData_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::AudioData_")]
-#[dds_type_metadata(info = "AUDIO_DATA_INFO", map = "AUDIO_DATA_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct AudioData {
     pub time_frame: u64,
     pub data: Vec<u8>,
 }
 
+crate::impl_dds_type!(
+    AudioData, NativeAudioData, "unitree_go::msg::dds_::AudioData_", AUDIO_DATA_INFO, AUDIO_DATA_MAP, {
+        time_frame: u64,
+        data: Vec<u8>,
+    }
+);
+
 const BMS_CMD_INFO: &[u8] = include_bytes!("metadata/go2/BmsCmd.info.bin");
 const BMS_CMD_MAP: &[u8] = include_bytes!("metadata/go2/BmsCmd.map.bin");
 
 /// `unitree_go::msg::dds_::BmsCmd_` from `include/unitree/idl/go2/BmsCmd_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::BmsCmd_")]
-#[dds_type_metadata(info = "BMS_CMD_INFO", map = "BMS_CMD_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct BmsCmd {
     pub off: u8,
     pub reserve: [u8; 3],
 }
 
+crate::impl_dds_type!(
+    BmsCmd, NativeBmsCmd, "unitree_go::msg::dds_::BmsCmd_", BMS_CMD_INFO, BMS_CMD_MAP, {
+        off: u8,
+        reserve: [u8; 3],
+    }
+);
+
 const BMS_STATE_INFO: &[u8] = include_bytes!("metadata/go2/BmsState.info.bin");
 const BMS_STATE_MAP: &[u8] = include_bytes!("metadata/go2/BmsState.map.bin");
 
 /// `unitree_go::msg::dds_::BmsState_` from `include/unitree/idl/go2/BmsState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::BmsState_")]
-#[dds_type_metadata(info = "BMS_STATE_INFO", map = "BMS_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct BmsState {
     pub version_high: u8,
     pub version_low: u8,
@@ -44,37 +52,59 @@ pub struct BmsState {
     pub cell_vol: [u16; 15],
 }
 
+crate::impl_dds_type!(
+    BmsState, NativeBmsState, "unitree_go::msg::dds_::BmsState_", BMS_STATE_INFO, BMS_STATE_MAP, {
+        version_high: u8,
+        version_low: u8,
+        status: u8,
+        soc: u8,
+        current: i32,
+        cycle: u16,
+        bq_ntc: [u8; 2],
+        mcu_ntc: [u8; 2],
+        cell_vol: [u16; 15],
+    }
+);
+
 const CONFIG_CHANGE_STATUS_INFO: &[u8] = include_bytes!("metadata/go2/ConfigChangeStatus.info.bin");
 const CONFIG_CHANGE_STATUS_MAP: &[u8] = include_bytes!("metadata/go2/ConfigChangeStatus.map.bin");
 
 /// `unitree_go::msg::dds_::ConfigChangeStatus_` from `include/unitree/idl/go2/ConfigChangeStatus_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::ConfigChangeStatus_")]
-#[dds_type_metadata(info = "CONFIG_CHANGE_STATUS_INFO", map = "CONFIG_CHANGE_STATUS_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct ConfigChangeStatus {
     pub name: String,
     pub content: String,
 }
 
+crate::impl_dds_type!(
+    ConfigChangeStatus, NativeConfigChangeStatus, "unitree_go::msg::dds_::ConfigChangeStatus_", CONFIG_CHANGE_STATUS_INFO, CONFIG_CHANGE_STATUS_MAP, {
+        name: String,
+        content: String,
+    }
+);
+
 const ERROR_INFO: &[u8] = include_bytes!("metadata/go2/Error.info.bin");
 const ERROR_MAP: &[u8] = include_bytes!("metadata/go2/Error.map.bin");
 
 /// `unitree_go::msg::dds_::Error_` from `include/unitree/idl/go2/Error_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::Error_")]
-#[dds_type_metadata(info = "ERROR_INFO", map = "ERROR_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Error {
     pub source: u32,
     pub state: u32,
 }
 
+crate::impl_dds_type!(
+    Error, NativeError, "unitree_go::msg::dds_::Error_", ERROR_INFO, ERROR_MAP, {
+        source: u32,
+        state: u32,
+    }
+);
+
 const GO2_FRONT_VIDEO_DATA_INFO: &[u8] = include_bytes!("metadata/go2/Go2FrontVideoData.info.bin");
 const GO2_FRONT_VIDEO_DATA_MAP: &[u8] = include_bytes!("metadata/go2/Go2FrontVideoData.map.bin");
 
 /// `unitree_go::msg::dds_::Go2FrontVideoData_` from `include/unitree/idl/go2/Go2FrontVideoData_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::Go2FrontVideoData_")]
-#[dds_type_metadata(info = "GO2_FRONT_VIDEO_DATA_INFO", map = "GO2_FRONT_VIDEO_DATA_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Go2FrontVideoData {
     pub time_frame: u64,
     pub video720p: Vec<u8>,
@@ -82,13 +112,20 @@ pub struct Go2FrontVideoData {
     pub video180p: Vec<u8>,
 }
 
+crate::impl_dds_type!(
+    Go2FrontVideoData, NativeGo2FrontVideoData, "unitree_go::msg::dds_::Go2FrontVideoData_", GO2_FRONT_VIDEO_DATA_INFO, GO2_FRONT_VIDEO_DATA_MAP, {
+        time_frame: u64,
+        video720p: Vec<u8>,
+        video360p: Vec<u8>,
+        video180p: Vec<u8>,
+    }
+);
+
 const HEIGHT_MAP_INFO: &[u8] = include_bytes!("metadata/go2/HeightMap.info.bin");
 const HEIGHT_MAP_MAP: &[u8] = include_bytes!("metadata/go2/HeightMap.map.bin");
 
 /// `unitree_go::msg::dds_::HeightMap_` from `include/unitree/idl/go2/HeightMap_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::HeightMap_")]
-#[dds_type_metadata(info = "HEIGHT_MAP_INFO", map = "HEIGHT_MAP_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct HeightMap {
     pub stamp: f64,
     pub frame_id: String,
@@ -99,13 +136,23 @@ pub struct HeightMap {
     pub data: Vec<f32>,
 }
 
+crate::impl_dds_type!(
+    HeightMap, NativeHeightMap, "unitree_go::msg::dds_::HeightMap_", HEIGHT_MAP_INFO, HEIGHT_MAP_MAP, {
+        stamp: f64,
+        frame_id: String,
+        resolution: f32,
+        width: u32,
+        height: u32,
+        origin: [f32; 2],
+        data: Vec<f32>,
+    }
+);
+
 const IMU_STATE_INFO: &[u8] = include_bytes!("metadata/go2/ImuState.info.bin");
 const IMU_STATE_MAP: &[u8] = include_bytes!("metadata/go2/ImuState.map.bin");
 
 /// `unitree_go::msg::dds_::IMUState_` from `include/unitree/idl/go2/IMUState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::IMUState_")]
-#[dds_type_metadata(info = "IMU_STATE_INFO", map = "IMU_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct ImuState {
     pub quaternion: [f32; 4],
     pub gyroscope: [f32; 3],
@@ -114,26 +161,40 @@ pub struct ImuState {
     pub temperature: u8,
 }
 
+crate::impl_dds_type!(
+    ImuState, NativeImuState, "unitree_go::msg::dds_::IMUState_", IMU_STATE_INFO, IMU_STATE_MAP, {
+        quaternion: [f32; 4],
+        gyroscope: [f32; 3],
+        accelerometer: [f32; 3],
+        rpy: [f32; 3],
+        temperature: u8,
+    }
+);
+
 const INTERFACE_CONFIG_INFO: &[u8] = include_bytes!("metadata/go2/InterfaceConfig.info.bin");
 const INTERFACE_CONFIG_MAP: &[u8] = include_bytes!("metadata/go2/InterfaceConfig.map.bin");
 
 /// `unitree_go::msg::dds_::InterfaceConfig_` from `include/unitree/idl/go2/InterfaceConfig_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::InterfaceConfig_")]
-#[dds_type_metadata(info = "INTERFACE_CONFIG_INFO", map = "INTERFACE_CONFIG_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct InterfaceConfig {
     pub mode: u8,
     pub value: u8,
     pub reserve: [u8; 2],
 }
 
+crate::impl_dds_type!(
+    InterfaceConfig, NativeInterfaceConfig, "unitree_go::msg::dds_::InterfaceConfig_", INTERFACE_CONFIG_INFO, INTERFACE_CONFIG_MAP, {
+        mode: u8,
+        value: u8,
+        reserve: [u8; 2],
+    }
+);
+
 const LIDAR_STATE_INFO: &[u8] = include_bytes!("metadata/go2/LidarState.info.bin");
 const LIDAR_STATE_MAP: &[u8] = include_bytes!("metadata/go2/LidarState.map.bin");
 
 /// `unitree_go::msg::dds_::LidarState_` from `include/unitree/idl/go2/LidarState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::LidarState_")]
-#[dds_type_metadata(info = "LIDAR_STATE_INFO", map = "LIDAR_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct LidarState {
     pub stamp: f64,
     pub firmware_version: String,
@@ -155,13 +216,34 @@ pub struct LidarState {
     pub serial_buffer_read: u32,
 }
 
+crate::impl_dds_type!(
+    LidarState, NativeLidarState, "unitree_go::msg::dds_::LidarState_", LIDAR_STATE_INFO, LIDAR_STATE_MAP, {
+        stamp: f64,
+        firmware_version: String,
+        software_version: String,
+        sdk_version: String,
+        sys_rotation_speed: f32,
+        com_rotation_speed: f32,
+        error_state: u8,
+        dirty_percentage: u8,
+        cloud_frequency: f32,
+        cloud_packet_loss_rate: f32,
+        cloud_size: u32,
+        cloud_scan_num: u32,
+        imu_frequency: f32,
+        imu_packet_loss_rate: f32,
+        imu_rpy: [f32; 3],
+        serial_recv_stamp: f64,
+        serial_buffer_size: u32,
+        serial_buffer_read: u32,
+    }
+);
+
 const LOW_CMD_INFO: &[u8] = include_bytes!("metadata/go2/LowCmd.info.bin");
 const LOW_CMD_MAP: &[u8] = include_bytes!("metadata/go2/LowCmd.map.bin");
 
 /// `unitree_go::msg::dds_::LowCmd_` from `include/unitree/idl/go2/LowCmd_.hpp`.
-#[derive(Clone, Debug, PartialEq, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::LowCmd_")]
-#[dds_type_metadata(info = "LOW_CMD_INFO", map = "LOW_CMD_MAP")]
+#[derive(Clone, Debug, PartialEq)]
 pub struct LowCmd {
     pub head: [u8; 2],
     pub level_flag: u8,
@@ -200,13 +282,30 @@ impl Default for LowCmd {
     }
 }
 
+crate::impl_dds_type!(
+    LowCmd, NativeLowCmd, "unitree_go::msg::dds_::LowCmd_", LOW_CMD_INFO, LOW_CMD_MAP, {
+        head: [u8; 2],
+        level_flag: u8,
+        frame_reserve: u8,
+        sn: [u32; 2],
+        version: [u32; 2],
+        bandwidth: u16,
+        motor_cmd: [crate::idl::go2::MotorCmd; 20],
+        bms_cmd: crate::idl::go2::BmsCmd,
+        wireless_remote: [u8; 40],
+        led: [u8; 12],
+        fan: [u8; 2],
+        gpio: u8,
+        reserve: u32,
+        crc: u32,
+    }
+);
+
 const LOW_STATE_INFO: &[u8] = include_bytes!("metadata/go2/LowState.info.bin");
 const LOW_STATE_MAP: &[u8] = include_bytes!("metadata/go2/LowState.map.bin");
 
 /// `unitree_go::msg::dds_::LowState_` from `include/unitree/idl/go2/LowState_.hpp`.
-#[derive(Clone, Debug, PartialEq, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::LowState_")]
-#[dds_type_metadata(info = "LOW_STATE_INFO", map = "LOW_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq)]
 pub struct LowState {
     pub head: [u8; 2],
     pub level_flag: u8,
@@ -261,13 +360,38 @@ impl Default for LowState {
     }
 }
 
+crate::impl_dds_type!(
+    LowState, NativeLowState, "unitree_go::msg::dds_::LowState_", LOW_STATE_INFO, LOW_STATE_MAP, {
+        head: [u8; 2],
+        level_flag: u8,
+        frame_reserve: u8,
+        sn: [u32; 2],
+        version: [u32; 2],
+        bandwidth: u16,
+        imu_state: crate::idl::go2::ImuState,
+        motor_state: [crate::idl::go2::MotorState; 20],
+        bms_state: crate::idl::go2::BmsState,
+        foot_force: [i16; 4],
+        foot_force_est: [i16; 4],
+        tick: u32,
+        wireless_remote: [u8; 40],
+        bit_flag: u8,
+        adc_reel: f32,
+        temperature_ntc1: u8,
+        temperature_ntc2: u8,
+        power_v: f32,
+        power_a: f32,
+        fan_frequency: [u16; 4],
+        reserve: u32,
+        crc: u32,
+    }
+);
+
 const MOTOR_CMD_INFO: &[u8] = include_bytes!("metadata/go2/MotorCmd.info.bin");
 const MOTOR_CMD_MAP: &[u8] = include_bytes!("metadata/go2/MotorCmd.map.bin");
 
 /// `unitree_go::msg::dds_::MotorCmd_` from `include/unitree/idl/go2/MotorCmd_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::MotorCmd_")]
-#[dds_type_metadata(info = "MOTOR_CMD_INFO", map = "MOTOR_CMD_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorCmd {
     pub mode: u8,
     pub q: f32,
@@ -278,24 +402,38 @@ pub struct MotorCmd {
     pub reserve: [u32; 3],
 }
 
+crate::impl_dds_type!(
+    MotorCmd, NativeMotorCmd, "unitree_go::msg::dds_::MotorCmd_", MOTOR_CMD_INFO, MOTOR_CMD_MAP, {
+        mode: u8,
+        q: f32,
+        dq: f32,
+        tau: f32,
+        kp: f32,
+        kd: f32,
+        reserve: [u32; 3],
+    }
+);
+
 const MOTOR_CMDS_INFO: &[u8] = include_bytes!("metadata/go2/MotorCmds.info.bin");
 const MOTOR_CMDS_MAP: &[u8] = include_bytes!("metadata/go2/MotorCmds.map.bin");
 
 /// `unitree_go::msg::dds_::MotorCmds_` from `include/unitree/idl/go2/MotorCmds_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::MotorCmds_")]
-#[dds_type_metadata(info = "MOTOR_CMDS_INFO", map = "MOTOR_CMDS_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorCmds {
     pub cmds: Vec<crate::idl::go2::MotorCmd>,
 }
+
+crate::impl_dds_type!(
+    MotorCmds, NativeMotorCmds, "unitree_go::msg::dds_::MotorCmds_", MOTOR_CMDS_INFO, MOTOR_CMDS_MAP, {
+        cmds: Vec<crate::idl::go2::MotorCmd>,
+    }
+);
 
 const MOTOR_STATE_INFO: &[u8] = include_bytes!("metadata/go2/MotorState.info.bin");
 const MOTOR_STATE_MAP: &[u8] = include_bytes!("metadata/go2/MotorState.map.bin");
 
 /// `unitree_go::msg::dds_::MotorState_` from `include/unitree/idl/go2/MotorState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::MotorState_")]
-#[dds_type_metadata(info = "MOTOR_STATE_INFO", map = "MOTOR_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorState {
     pub mode: u8,
     pub q: f32,
@@ -310,24 +448,42 @@ pub struct MotorState {
     pub reserve: [u32; 2],
 }
 
+crate::impl_dds_type!(
+    MotorState, NativeMotorState, "unitree_go::msg::dds_::MotorState_", MOTOR_STATE_INFO, MOTOR_STATE_MAP, {
+        mode: u8,
+        q: f32,
+        dq: f32,
+        ddq: f32,
+        tau_est: f32,
+        q_raw: f32,
+        dq_raw: f32,
+        ddq_raw: f32,
+        temperature: u8,
+        lost: u32,
+        reserve: [u32; 2],
+    }
+);
+
 const MOTOR_STATES_INFO: &[u8] = include_bytes!("metadata/go2/MotorStates.info.bin");
 const MOTOR_STATES_MAP: &[u8] = include_bytes!("metadata/go2/MotorStates.map.bin");
 
 /// `unitree_go::msg::dds_::MotorStates_` from `include/unitree/idl/go2/MotorStates_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::MotorStates_")]
-#[dds_type_metadata(info = "MOTOR_STATES_INFO", map = "MOTOR_STATES_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorStates {
     pub states: Vec<crate::idl::go2::MotorState>,
 }
+
+crate::impl_dds_type!(
+    MotorStates, NativeMotorStates, "unitree_go::msg::dds_::MotorStates_", MOTOR_STATES_INFO, MOTOR_STATES_MAP, {
+        states: Vec<crate::idl::go2::MotorState>,
+    }
+);
 
 const PATH_POINT_INFO: &[u8] = include_bytes!("metadata/go2/PathPoint.info.bin");
 const PATH_POINT_MAP: &[u8] = include_bytes!("metadata/go2/PathPoint.map.bin");
 
 /// `unitree_go::msg::dds_::PathPoint_` from `include/unitree/idl/go2/PathPoint_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::PathPoint_")]
-#[dds_type_metadata(info = "PATH_POINT_INFO", map = "PATH_POINT_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct PathPoint {
     pub t_from_start: f32,
     pub x: f32,
@@ -338,38 +494,59 @@ pub struct PathPoint {
     pub vyaw: f32,
 }
 
+crate::impl_dds_type!(
+    PathPoint, NativePathPoint, "unitree_go::msg::dds_::PathPoint_", PATH_POINT_INFO, PATH_POINT_MAP, {
+        t_from_start: f32,
+        x: f32,
+        y: f32,
+        yaw: f32,
+        vx: f32,
+        vy: f32,
+        vyaw: f32,
+    }
+);
+
 const REQ_INFO: &[u8] = include_bytes!("metadata/go2/Req.info.bin");
 const REQ_MAP: &[u8] = include_bytes!("metadata/go2/Req.map.bin");
 
 /// `unitree_go::msg::dds_::Req_` from `include/unitree/idl/go2/Req_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::Req_")]
-#[dds_type_metadata(info = "REQ_INFO", map = "REQ_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Req {
     pub uuid: String,
     pub body: String,
 }
 
+crate::impl_dds_type!(
+    Req, NativeReq, "unitree_go::msg::dds_::Req_", REQ_INFO, REQ_MAP, {
+        uuid: String,
+        body: String,
+    }
+);
+
 const RES_INFO: &[u8] = include_bytes!("metadata/go2/Res.info.bin");
 const RES_MAP: &[u8] = include_bytes!("metadata/go2/Res.map.bin");
 
 /// `unitree_go::msg::dds_::Res_` from `include/unitree/idl/go2/Res_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::Res_")]
-#[dds_type_metadata(info = "RES_INFO", map = "RES_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Res {
     pub uuid: String,
     pub data: Vec<u8>,
     pub body: String,
 }
 
+crate::impl_dds_type!(
+    Res, NativeRes, "unitree_go::msg::dds_::Res_", RES_INFO, RES_MAP, {
+        uuid: String,
+        data: Vec<u8>,
+        body: String,
+    }
+);
+
 const SPORT_MODE_CMD_INFO: &[u8] = include_bytes!("metadata/go2/SportModeCmd.info.bin");
 const SPORT_MODE_CMD_MAP: &[u8] = include_bytes!("metadata/go2/SportModeCmd.map.bin");
 
 /// `unitree_go::msg::dds_::SportModeCmd_` from `include/unitree/idl/go2/SportModeCmd_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::SportModeCmd_")]
-#[dds_type_metadata(info = "SPORT_MODE_CMD_INFO", map = "SPORT_MODE_CMD_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct SportModeCmd {
     pub mode: u8,
     pub gait_type: u8,
@@ -384,13 +561,27 @@ pub struct SportModeCmd {
     pub path_point: [crate::idl::go2::PathPoint; 30],
 }
 
+crate::impl_dds_type!(
+    SportModeCmd, NativeSportModeCmd, "unitree_go::msg::dds_::SportModeCmd_", SPORT_MODE_CMD_INFO, SPORT_MODE_CMD_MAP, {
+        mode: u8,
+        gait_type: u8,
+        speed_level: u8,
+        foot_raise_height: f32,
+        body_height: f32,
+        position: [f32; 2],
+        euler: [f32; 3],
+        velocity: [f32; 2],
+        yaw_speed: f32,
+        bms_cmd: crate::idl::go2::BmsCmd,
+        path_point: [crate::idl::go2::PathPoint; 30],
+    }
+);
+
 const SPORT_MODE_STATE_INFO: &[u8] = include_bytes!("metadata/go2/SportModeState.info.bin");
 const SPORT_MODE_STATE_MAP: &[u8] = include_bytes!("metadata/go2/SportModeState.map.bin");
 
 /// `unitree_go::msg::dds_::SportModeState_` from `include/unitree/idl/go2/SportModeState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::SportModeState_")]
-#[dds_type_metadata(info = "SPORT_MODE_STATE_INFO", map = "SPORT_MODE_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct SportModeState {
     pub stamp: crate::idl::go2::TimeSpec,
     pub error_code: u32,
@@ -410,25 +601,49 @@ pub struct SportModeState {
     pub path_point: [crate::idl::go2::PathPoint; 10],
 }
 
+crate::impl_dds_type!(
+    SportModeState, NativeSportModeState, "unitree_go::msg::dds_::SportModeState_", SPORT_MODE_STATE_INFO, SPORT_MODE_STATE_MAP, {
+        stamp: crate::idl::go2::TimeSpec,
+        error_code: u32,
+        imu_state: crate::idl::go2::ImuState,
+        mode: u8,
+        progress: f32,
+        gait_type: u8,
+        foot_raise_height: f32,
+        position: [f32; 3],
+        body_height: f32,
+        velocity: [f32; 3],
+        yaw_speed: f32,
+        range_obstacle: [f32; 4],
+        foot_force: [i16; 4],
+        foot_position_body: [f32; 12],
+        foot_speed_body: [f32; 12],
+        path_point: [crate::idl::go2::PathPoint; 10],
+    }
+);
+
 const TIME_SPEC_INFO: &[u8] = include_bytes!("metadata/go2/TimeSpec.info.bin");
 const TIME_SPEC_MAP: &[u8] = include_bytes!("metadata/go2/TimeSpec.map.bin");
 
 /// `unitree_go::msg::dds_::TimeSpec_` from `include/unitree/idl/go2/TimeSpec_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::TimeSpec_")]
-#[dds_type_metadata(info = "TIME_SPEC_INFO", map = "TIME_SPEC_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct TimeSpec {
     pub sec: i32,
     pub nanosec: u32,
 }
 
+crate::impl_dds_type!(
+    TimeSpec, NativeTimeSpec, "unitree_go::msg::dds_::TimeSpec_", TIME_SPEC_INFO, TIME_SPEC_MAP, {
+        sec: i32,
+        nanosec: u32,
+    }
+);
+
 const UWB_STATE_INFO: &[u8] = include_bytes!("metadata/go2/UwbState.info.bin");
 const UWB_STATE_MAP: &[u8] = include_bytes!("metadata/go2/UwbState.map.bin");
 
 /// `unitree_go::msg::dds_::UwbState_` from `include/unitree/idl/go2/UwbState_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::UwbState_")]
-#[dds_type_metadata(info = "UWB_STATE_INFO", map = "UWB_STATE_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct UwbState {
     pub version: [u8; 2],
     pub channel: u8,
@@ -449,24 +664,48 @@ pub struct UwbState {
     pub enabled_from_app: u8,
 }
 
+crate::impl_dds_type!(
+    UwbState, NativeUwbState, "unitree_go::msg::dds_::UwbState_", UWB_STATE_INFO, UWB_STATE_MAP, {
+        version: [u8; 2],
+        channel: u8,
+        joy_mode: u8,
+        orientation_est: f32,
+        pitch_est: f32,
+        distance_est: f32,
+        yaw_est: f32,
+        tag_roll: f32,
+        tag_pitch: f32,
+        tag_yaw: f32,
+        base_roll: f32,
+        base_pitch: f32,
+        base_yaw: f32,
+        joystick: [f32; 2],
+        error_state: u8,
+        buttons: u8,
+        enabled_from_app: u8,
+    }
+);
+
 const UWB_SWITCH_INFO: &[u8] = include_bytes!("metadata/go2/UwbSwitch.info.bin");
 const UWB_SWITCH_MAP: &[u8] = include_bytes!("metadata/go2/UwbSwitch.map.bin");
 
 /// `unitree_go::msg::dds_::UwbSwitch_` from `include/unitree/idl/go2/UwbSwitch_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::UwbSwitch_")]
-#[dds_type_metadata(info = "UWB_SWITCH_INFO", map = "UWB_SWITCH_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct UwbSwitch {
     pub enabled: u8,
 }
+
+crate::impl_dds_type!(
+    UwbSwitch, NativeUwbSwitch, "unitree_go::msg::dds_::UwbSwitch_", UWB_SWITCH_INFO, UWB_SWITCH_MAP, {
+        enabled: u8,
+    }
+);
 
 const VOXEL_MAP_COMPRESSED_INFO: &[u8] = include_bytes!("metadata/go2/VoxelMapCompressed.info.bin");
 const VOXEL_MAP_COMPRESSED_MAP: &[u8] = include_bytes!("metadata/go2/VoxelMapCompressed.map.bin");
 
 /// `unitree_go::msg::dds_::VoxelMapCompressed_` from `include/unitree/idl/go2/VoxelMapCompressed_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::VoxelMapCompressed_")]
-#[dds_type_metadata(info = "VOXEL_MAP_COMPRESSED_INFO", map = "VOXEL_MAP_COMPRESSED_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct VoxelMapCompressed {
     pub stamp: f64,
     pub frame_id: String,
@@ -477,13 +716,23 @@ pub struct VoxelMapCompressed {
     pub data: Vec<u8>,
 }
 
+crate::impl_dds_type!(
+    VoxelMapCompressed, NativeVoxelMapCompressed, "unitree_go::msg::dds_::VoxelMapCompressed_", VOXEL_MAP_COMPRESSED_INFO, VOXEL_MAP_COMPRESSED_MAP, {
+        stamp: f64,
+        frame_id: String,
+        resolution: f64,
+        origin: [f64; 3],
+        width: [u16; 3],
+        src_size: u64,
+        data: Vec<u8>,
+    }
+);
+
 const WIRELESS_CONTROLLER_INFO: &[u8] = include_bytes!("metadata/go2/WirelessController.info.bin");
 const WIRELESS_CONTROLLER_MAP: &[u8] = include_bytes!("metadata/go2/WirelessController.map.bin");
 
 /// `unitree_go::msg::dds_::WirelessController_` from `include/unitree/idl/go2/WirelessController_.hpp`.
-#[derive(Clone, Debug, PartialEq, Default, cyclonedds::DdsTypeDerive)]
-#[dds_typename("unitree_go::msg::dds_::WirelessController_")]
-#[dds_type_metadata(info = "WIRELESS_CONTROLLER_INFO", map = "WIRELESS_CONTROLLER_MAP")]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct WirelessController {
     pub lx: f32,
     pub ly: f32,
@@ -491,6 +740,16 @@ pub struct WirelessController {
     pub ry: f32,
     pub keys: u16,
 }
+
+crate::impl_dds_type!(
+    WirelessController, NativeWirelessController, "unitree_go::msg::dds_::WirelessController_", WIRELESS_CONTROLLER_INFO, WIRELESS_CONTROLLER_MAP, {
+        lx: f32,
+        ly: f32,
+        rx: f32,
+        ry: f32,
+        keys: u16,
+    }
+);
 
 #[cfg(test)]
 mod tests {
@@ -1072,188 +1331,119 @@ mod tests {
     async fn cpp_metadata_creates_native_topics() {
         let factory =
             crate::channel::test_support::factory(222, crate::channel::ChannelQos::default()).await;
-        factory
-            .publisher::<AudioData>("sdk2_schema_go2_AudioData")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<BmsCmd>("sdk2_schema_go2_BmsCmd")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<BmsState>("sdk2_schema_go2_BmsState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<ConfigChangeStatus>("sdk2_schema_go2_ConfigChangeStatus")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Error>("sdk2_schema_go2_Error")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Go2FrontVideoData>("sdk2_schema_go2_Go2FrontVideoData")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<HeightMap>("sdk2_schema_go2_HeightMap")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<ImuState>("sdk2_schema_go2_ImuState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<InterfaceConfig>("sdk2_schema_go2_InterfaceConfig")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<LidarState>("sdk2_schema_go2_LidarState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<LowCmd>("sdk2_schema_go2_LowCmd")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<LowState>("sdk2_schema_go2_LowState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<MotorCmd>("sdk2_schema_go2_MotorCmd")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<MotorCmds>("sdk2_schema_go2_MotorCmds")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<MotorState>("sdk2_schema_go2_MotorState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<MotorStates>("sdk2_schema_go2_MotorStates")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<PathPoint>("sdk2_schema_go2_PathPoint")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Req>("sdk2_schema_go2_Req")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<Res>("sdk2_schema_go2_Res")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<SportModeCmd>("sdk2_schema_go2_SportModeCmd")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<SportModeState>("sdk2_schema_go2_SportModeState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<TimeSpec>("sdk2_schema_go2_TimeSpec")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<UwbState>("sdk2_schema_go2_UwbState")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<UwbSwitch>("sdk2_schema_go2_UwbSwitch")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<VoxelMapCompressed>("sdk2_schema_go2_VoxelMapCompressed")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
-        factory
-            .publisher::<WirelessController>("sdk2_schema_go2_WirelessController")
-            .await
-            .unwrap()
-            .close()
-            .await
-            .unwrap();
+        crate::idl::test_support::native_roundtrip::<AudioData>(
+            &factory,
+            "sdk2_schema_go2_AudioData",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<BmsCmd>(&factory, "sdk2_schema_go2_BmsCmd")
+            .await;
+        crate::idl::test_support::native_roundtrip::<BmsState>(
+            &factory,
+            "sdk2_schema_go2_BmsState",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<ConfigChangeStatus>(
+            &factory,
+            "sdk2_schema_go2_ConfigChangeStatus",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<Error>(&factory, "sdk2_schema_go2_Error")
+            .await;
+        crate::idl::test_support::native_roundtrip::<Go2FrontVideoData>(
+            &factory,
+            "sdk2_schema_go2_Go2FrontVideoData",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<HeightMap>(
+            &factory,
+            "sdk2_schema_go2_HeightMap",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<ImuState>(
+            &factory,
+            "sdk2_schema_go2_ImuState",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<InterfaceConfig>(
+            &factory,
+            "sdk2_schema_go2_InterfaceConfig",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<LidarState>(
+            &factory,
+            "sdk2_schema_go2_LidarState",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<LowCmd>(&factory, "sdk2_schema_go2_LowCmd")
+            .await;
+        crate::idl::test_support::native_roundtrip::<LowState>(
+            &factory,
+            "sdk2_schema_go2_LowState",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<MotorCmd>(
+            &factory,
+            "sdk2_schema_go2_MotorCmd",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<MotorCmds>(
+            &factory,
+            "sdk2_schema_go2_MotorCmds",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<MotorState>(
+            &factory,
+            "sdk2_schema_go2_MotorState",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<MotorStates>(
+            &factory,
+            "sdk2_schema_go2_MotorStates",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<PathPoint>(
+            &factory,
+            "sdk2_schema_go2_PathPoint",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<Req>(&factory, "sdk2_schema_go2_Req").await;
+        crate::idl::test_support::native_roundtrip::<Res>(&factory, "sdk2_schema_go2_Res").await;
+        crate::idl::test_support::native_roundtrip::<SportModeCmd>(
+            &factory,
+            "sdk2_schema_go2_SportModeCmd",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<SportModeState>(
+            &factory,
+            "sdk2_schema_go2_SportModeState",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<TimeSpec>(
+            &factory,
+            "sdk2_schema_go2_TimeSpec",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<UwbState>(
+            &factory,
+            "sdk2_schema_go2_UwbState",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<UwbSwitch>(
+            &factory,
+            "sdk2_schema_go2_UwbSwitch",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<VoxelMapCompressed>(
+            &factory,
+            "sdk2_schema_go2_VoxelMapCompressed",
+        )
+        .await;
+        crate::idl::test_support::native_roundtrip::<WirelessController>(
+            &factory,
+            "sdk2_schema_go2_WirelessController",
+        )
+        .await;
         factory.close().await.unwrap();
     }
 }
