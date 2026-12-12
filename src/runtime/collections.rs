@@ -1,11 +1,11 @@
 //! 有界 FIFO，支持上游 SDK 的可选最旧消息淘汰策略。
 
-use std::{
-    collections::VecDeque,
-    sync::{Arc, Weak},
-    time::Duration,
-};
-use tokio::sync::{Mutex, Notify};
+use std::collections::VecDeque;
+use std::sync::Arc;
+use std::sync::Weak;
+use std::time::Duration;
+use tokio::sync::Mutex;
+use tokio::sync::Notify;
 
 /// 有界异步队列。容量零表示使用 C++ 默认值（`INT_MAX`）；
 /// 仅在消息到达时分配存储。
@@ -128,8 +128,9 @@ impl<T> Default for BoundedQueue<T> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::BoundedQueue;
     use std::sync::Arc;
+    use std::time::Duration;
 
     #[tokio::test]
     async fn rejects_or_replaces_oldest_and_supports_front_insertion() {

@@ -1,4 +1,20 @@
-//! C++ SDK 的 `AnyNumberCast` 使用的 JSON 数值转换。
+//! 通用文本转义与 C++ 兼容 JSON 数值反序列化辅助函数。
+
+/// 对 XML 属性值中的特殊字符进行实体转义。
+pub(crate) fn escape_xml_attr(value: &str) -> String {
+    let mut escaped = String::with_capacity(value.len());
+    for character in value.chars() {
+        match character {
+            '&' => escaped.push_str("&amp;"),
+            '<' => escaped.push_str("&lt;"),
+            '>' => escaped.push_str("&gt;"),
+            '"' => escaped.push_str("&quot;"),
+            '\'' => escaped.push_str("&apos;"),
+            _ => escaped.push(character),
+        }
+    }
+    escaped
+}
 
 // C++ 在此接受所有数值 JSON 标记，包括浮点数，并转换为目标整数。
 // 其支持的平台通过对 2^N 取模来缩窄整数。
@@ -86,8 +102,27 @@ pub(crate) fn deserialize_cpp_bool<'de, D: serde::Deserializer<'de>>(
     deserializer.deserialize_any(Boolean)
 }
 
+#[cfg(any(feature = "b2", feature = "h2"))]
+pub(crate) fn deserialize_null_default<'de, D, T>(
+    deserializer: D,
+) -> std::result::Result<T, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::Deserialize<'de> + Default,
+{
+    Ok(<Option<T> as serde::Deserialize>::deserialize(deserializer)?.unwrap_or_default())
+}
+
 #[cfg(test)]
 mod tests {
+    use super::escape_xml_attr;
+
+    #[test]
+    fn escapes_xml_attribute_special_characters() {
+        assert_eq!(escape_xml_attr("eth0"), "eth0");
+        assert_eq!(escape_xml_attr("en<&>\"'0"), "en&lt;&amp;&gt;&quot;&apos;0");
+    }
+
     #[cfg(any(
         feature = "go2",
         feature = "b2",
@@ -166,6 +201,7 @@ mod tests {
             assert!(serde_json::from_str::<Integer32>(json).is_err(), "{json}");
         }
     }
+
     #[test]
     fn bool_accepts_boolean_and_numeric_tokens_only() {
         #[derive(serde::Deserialize)]

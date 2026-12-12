@@ -1,10 +1,15 @@
-//! 周期性异步任务，替代上游基于 timerfd 的线程。
+//! 周期性异步任务调度与频率采样。
 
-use std::{future::Future, time::Duration};
-use tokio::{sync::oneshot, task::JoinHandle, time::MissedTickBehavior};
+use std::future::Future;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use std::time::Duration;
+use tokio::sync::oneshot;
+use tokio::task::JoinHandle;
+use tokio::time::MissedTickBehavior;
 
-/// 立即启动、跳过错过的时刻并持有自身取消信号的周期任务。
-/// 丢弃句柄会取消任务。
+/// 立即启动、跳过错过的时刻并持有自身取消信号的周期任务，
+/// 替代上游基于 timerfd 的线程。丢弃句柄会取消任务。
 pub struct RecurrentTask {
     stop: Option<oneshot::Sender<()>>,
     task: Option<JoinHandle<()>>,
@@ -69,13 +74,56 @@ impl Drop for RecurrentTask {
     }
 }
 
+/// 统计调用方指定采样窗口内的事件数，无需输出流或专用线程。
+/// 使用 Tokio interval 按选定周期调用 [`Self::sample_hz`]。
+#[derive(Debug)]
+pub struct FrequencySampler {
+    count: AtomicU64,
+    interval: Duration,
+}
+
+impl FrequencySampler {
+    /// 间隔为零时使用上游默认值一秒。
+    pub fn new(interval: Duration) -> Self {
+        Self {
+            count: AtomicU64::new(0),
+            interval: if interval.is_zero() {
+                Duration::from_secs(1)
+            } else {
+                interval
+            },
+        }
+    }
+
+    pub fn sample(&self) {
+        self.count.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub fn interval(&self) -> Duration {
+        self.interval
+    }
+
+    /// 返回并重置计数，返回值为计数除以配置窗口的秒数。
+    pub fn sample_hz(&self) -> f64 {
+        self.count.swap(0, Ordering::Relaxed) as f64 / self.interval.as_secs_f64()
+    }
+}
+
+impl Default for FrequencySampler {
+    fn default() -> Self {
+        Self::new(Duration::from_secs(1))
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use std::sync::{
-        Arc,
-        atomic::{AtomicUsize, Ordering},
-    };
+    use super::FrequencySampler;
+    use super::RecurrentTask;
+    use std::sync::Arc;
+    use std::sync::atomic::AtomicUsize;
+    use std::sync::atomic::Ordering;
+    use std::time::Duration;
+
     #[tokio::test]
     async fn starts_immediately_and_stops_without_waiting_for_period() {
         let calls = Arc::new(AtomicUsize::new(0));
@@ -97,6 +145,7 @@ mod tests {
             .unwrap();
         assert_eq!(calls.load(Ordering::Relaxed), 1);
     }
+
     #[tokio::test]
     async fn zero_period_yields_to_runtime() {
         let calls = Arc::new(AtomicUsize::new(0));
@@ -110,5 +159,19 @@ mod tests {
         tokio::task::yield_now().await;
         task.stop().await.unwrap();
         assert!(calls.load(Ordering::Relaxed) > 0);
+    }
+
+    #[test]
+    fn scales_and_resets_each_window() {
+        let sampler = FrequencySampler::new(Duration::from_millis(500));
+        for _ in 0..10 {
+            sampler.sample();
+        }
+        assert_eq!(sampler.sample_hz(), 20.0);
+        assert_eq!(sampler.sample_hz(), 0.0);
+        assert_eq!(
+            FrequencySampler::new(Duration::ZERO).interval(),
+            Duration::from_secs(1)
+        );
     }
 }
