@@ -7,16 +7,16 @@ const REQUEST_HEADER_MAP: &[u8] = include_bytes!("metadata/api/RequestHeader.map
 /// `unitree_api::msg::dds_::RequestHeader_`，来源：`include/unitree/robot/internal/internal_idl_decl/RequestHeader_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct RequestHeader {
-    pub identity: crate::idl::api::RequestIdentity,
-    pub lease: crate::idl::api::RequestLease,
-    pub policy: crate::idl::api::RequestPolicy,
+    pub identity: crate::protocol::idl::api::RequestIdentity,
+    pub lease: crate::protocol::idl::api::RequestLease,
+    pub policy: crate::protocol::idl::api::RequestPolicy,
 }
 
 crate::impl_dds_type!(
     RequestHeader, NativeRequestHeader, "unitree_api::msg::dds_::RequestHeader_", REQUEST_HEADER_INFO, REQUEST_HEADER_MAP, {
-        identity: crate::idl::api::RequestIdentity,
-        lease: crate::idl::api::RequestLease,
-        policy: crate::idl::api::RequestPolicy,
+        identity: crate::protocol::idl::api::RequestIdentity,
+        lease: crate::protocol::idl::api::RequestLease,
+        policy: crate::protocol::idl::api::RequestPolicy,
     }
 );
 
@@ -75,14 +75,14 @@ const REQUEST_MAP: &[u8] = include_bytes!("metadata/api/Request.map.bin");
 /// `unitree_api::msg::dds_::Request_`，来源：`include/unitree/robot/internal/internal_idl_decl/Request_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Request {
-    pub header: crate::idl::api::RequestHeader,
+    pub header: crate::protocol::idl::api::RequestHeader,
     pub parameter: String,
     pub binary: Vec<u8>,
 }
 
 crate::impl_dds_type!(
     Request, NativeRequest, "unitree_api::msg::dds_::Request_", REQUEST_INFO, REQUEST_MAP, {
-        header: crate::idl::api::RequestHeader,
+        header: crate::protocol::idl::api::RequestHeader,
         parameter: String,
         binary: Vec<u8>,
     }
@@ -94,14 +94,14 @@ const RESPONSE_HEADER_MAP: &[u8] = include_bytes!("metadata/api/ResponseHeader.m
 /// `unitree_api::msg::dds_::ResponseHeader_`，来源：`include/unitree/robot/internal/internal_idl_decl/ResponseHeader_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct ResponseHeader {
-    pub identity: crate::idl::api::RequestIdentity,
-    pub status: crate::idl::api::ResponseStatus,
+    pub identity: crate::protocol::idl::api::RequestIdentity,
+    pub status: crate::protocol::idl::api::ResponseStatus,
 }
 
 crate::impl_dds_type!(
     ResponseHeader, NativeResponseHeader, "unitree_api::msg::dds_::ResponseHeader_", RESPONSE_HEADER_INFO, RESPONSE_HEADER_MAP, {
-        identity: crate::idl::api::RequestIdentity,
-        status: crate::idl::api::ResponseStatus,
+        identity: crate::protocol::idl::api::RequestIdentity,
+        status: crate::protocol::idl::api::ResponseStatus,
     }
 );
 
@@ -126,14 +126,14 @@ const RESPONSE_MAP: &[u8] = include_bytes!("metadata/api/Response.map.bin");
 /// `unitree_api::msg::dds_::Response_`，来源：`include/unitree/robot/internal/internal_idl_decl/Response_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Response {
-    pub header: crate::idl::api::ResponseHeader,
+    pub header: crate::protocol::idl::api::ResponseHeader,
     pub data: String,
     pub binary: Vec<u8>,
 }
 
 crate::impl_dds_type!(
     Response, NativeResponse, "unitree_api::msg::dds_::Response_", RESPONSE_INFO, RESPONSE_MAP, {
-        header: crate::idl::api::ResponseHeader,
+        header: crate::protocol::idl::api::ResponseHeader,
         data: String,
         binary: Vec<u8>,
     }
@@ -141,8 +141,16 @@ crate::impl_dds_type!(
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::idl::test_support::{Sample, check};
+    use super::Request;
+    use super::RequestHeader;
+    use super::RequestIdentity;
+    use super::RequestLease;
+    use super::RequestPolicy;
+    use super::Response;
+    use super::ResponseHeader;
+    use super::ResponseStatus;
+    use crate::protocol::idl::test_support::Sample;
+    use crate::protocol::idl::test_support::check;
 
     impl Sample for RequestHeader {
         fn sample(seed: &mut u64) -> Self {
@@ -284,40 +292,44 @@ mod tests {
     #[tokio::test]
     async fn cpp_metadata_creates_native_topics() {
         let factory =
-            crate::channel::test_support::factory(221, crate::channel::ChannelQos::default()).await;
-        crate::idl::test_support::native_roundtrip::<RequestHeader>(
+            crate::transport::test_support::factory(221, crate::transport::ChannelQos::default())
+                .await;
+        crate::protocol::idl::test_support::native_roundtrip::<RequestHeader>(
             &factory,
             "sdk2_schema_api_RequestHeader",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<RequestIdentity>(
+        crate::protocol::idl::test_support::native_roundtrip::<RequestIdentity>(
             &factory,
             "sdk2_schema_api_RequestIdentity",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<RequestLease>(
+        crate::protocol::idl::test_support::native_roundtrip::<RequestLease>(
             &factory,
             "sdk2_schema_api_RequestLease",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<RequestPolicy>(
+        crate::protocol::idl::test_support::native_roundtrip::<RequestPolicy>(
             &factory,
             "sdk2_schema_api_RequestPolicy",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<Request>(&factory, "sdk2_schema_api_Request")
-            .await;
-        crate::idl::test_support::native_roundtrip::<ResponseHeader>(
+        crate::protocol::idl::test_support::native_roundtrip::<Request>(
+            &factory,
+            "sdk2_schema_api_Request",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<ResponseHeader>(
             &factory,
             "sdk2_schema_api_ResponseHeader",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<ResponseStatus>(
+        crate::protocol::idl::test_support::native_roundtrip::<ResponseStatus>(
             &factory,
             "sdk2_schema_api_ResponseStatus",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<Response>(
+        crate::protocol::idl::test_support::native_roundtrip::<Response>(
             &factory,
             "sdk2_schema_api_Response",
         )

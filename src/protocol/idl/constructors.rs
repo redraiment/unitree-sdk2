@@ -1,5 +1,9 @@
 //! 显式指定大小的手部消息，补充 C++ 的全零或空默认值。
-use super::hg::{HandCmd, HandState, MotorCmd, MotorState, PressSensorState};
+use super::hg::HandCmd;
+use super::hg::HandState;
+use super::hg::MotorCmd;
+use super::hg::MotorState;
+use super::hg::PressSensorState;
 
 impl HandCmd {
     /// 创建全零的手部指令，并指定电机数量。
@@ -30,7 +34,8 @@ impl HandState {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::HandCmd;
+    use super::HandState;
 
     #[test]
     fn hand_factory_shapes_preserve_python_without_changing_cpp_defaults() {

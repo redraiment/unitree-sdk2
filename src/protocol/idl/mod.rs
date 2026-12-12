@@ -18,6 +18,7 @@
 pub mod api;
 #[cfg(any(feature = "g1", feature = "h1", feature = "h2", feature = "r1"))]
 mod constructors;
+mod crc;
 #[cfg(any(
     feature = "go2",
     feature = "b2",
@@ -47,7 +48,10 @@ pub mod point_field {
 
 #[cfg(test)]
 pub(crate) mod test_support {
-    use crate::dds::{CdrDeserializer, CdrEncoding, CdrSerializer, DdsType};
+    use crate::transport::CdrDeserializer;
+    use crate::transport::CdrEncoding;
+    use crate::transport::CdrSerializer;
+    use crate::transport::DdsType;
     use std::fmt::Debug;
 
     pub(crate) trait Sample {
@@ -139,7 +143,7 @@ pub(crate) mod test_support {
 
     /// 对每个生成类型及其空值情形，测试发现、原生写入转换、
     /// 读取器借用及取得所有权的接收转换。
-    pub(super) async fn native_roundtrip<T>(factory: &crate::channel::ChannelFactory, topic: &str)
+    pub(super) async fn native_roundtrip<T>(factory: &crate::transport::ChannelFactory, topic: &str)
     where
         T: DdsType + Sample + Default + Debug + PartialEq + Sync + Clone,
     {

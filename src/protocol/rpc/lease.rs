@@ -1,23 +1,27 @@
 //! 客户端租约获取与续期；未实现 RPC 服务器。
 
-use super::{API_LEASE_APPLY, API_LEASE_RENEWAL, DEFAULT_TIMEOUT, RpcClient};
-use crate::{Error, Result, channel::ChannelFactory};
-use serde::{Deserialize, Serialize};
-use std::{
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-    },
-    time::Duration,
-};
-use tokio::{sync::watch, task::JoinHandle};
+use super::API_LEASE_APPLY;
+use super::API_LEASE_RENEWAL;
+use super::DEFAULT_TIMEOUT;
+use super::RpcClient;
+use crate::Error;
+use crate::Result;
+use crate::transport::ChannelFactory;
+use serde::Deserialize;
+use serde::Serialize;
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering;
+use std::time::Duration;
+use tokio::sync::watch;
+use tokio::task::JoinHandle;
 
 /// 服务器租期以微秒表示，线格式中也使用此单位。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LeaseContext {
-    #[serde(deserialize_with = "crate::json::deserialize_cpp_i64")]
+    #[serde(deserialize_with = "crate::runtime::codec::deserialize_cpp_i64")]
     pub id: i64,
-    #[serde(deserialize_with = "crate::json::deserialize_cpp_i64")]
+    #[serde(deserialize_with = "crate::runtime::codec::deserialize_cpp_i64")]
     pub term: i64,
 }
 impl Default for LeaseContext {
@@ -163,8 +167,13 @@ async fn step(rpc: &RpcClient, name: &str, context: LeaseContext) -> Result<Leas
 
 #[cfg(test)]
 mod tests {
-    use super::super::tests::{client_pair, response};
-    use super::*;
+    use super::super::tests::client_pair;
+    use super::super::tests::response;
+    use super::LeaseClient;
+    use super::LeaseContext;
+    use super::step;
+    use crate::Error;
+    use std::time::Duration;
 
     #[test]
     fn term_units_and_fallback_match_cpp() {

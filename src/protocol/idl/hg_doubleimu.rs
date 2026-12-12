@@ -29,8 +29,9 @@ crate::impl_dds_type!(
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::idl::test_support::{Sample, check};
+    use super::DoubleImuState;
+    use crate::protocol::idl::test_support::Sample;
+    use crate::protocol::idl::test_support::check;
 
     impl Sample for DoubleImuState {
         fn sample(seed: &mut u64) -> Self {
@@ -56,8 +57,9 @@ mod tests {
     #[tokio::test]
     async fn cpp_metadata_creates_native_topics() {
         let factory =
-            crate::channel::test_support::factory(224, crate::channel::ChannelQos::default()).await;
-        crate::idl::test_support::native_roundtrip::<DoubleImuState>(
+            crate::transport::test_support::factory(224, crate::transport::ChannelQos::default())
+                .await;
+        crate::protocol::idl::test_support::native_roundtrip::<DoubleImuState>(
             &factory,
             "sdk2_schema_hg_doubleimu_DoubleImuState",
         )

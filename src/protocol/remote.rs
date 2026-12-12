@@ -4,7 +4,8 @@
 //! 摇杆轴按压使用正阈值，扳机输入进行平滑处理。
 //! 在支持的机器人平台上，40 字节的线格式数据包采用小端序。
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
+use std::time::Instant;
 
 #[derive(Clone, Debug, Default)]
 pub struct KeyState {
@@ -242,7 +243,12 @@ impl Joystick {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::Axis;
+    use super::Button;
+    use super::Joystick;
+    use super::RemoteData;
+    use std::time::Duration;
+    use std::time::Instant;
 
     #[test]
     fn packet_offsets_and_reserved_bytes_round_trip() {

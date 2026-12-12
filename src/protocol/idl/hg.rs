@@ -119,13 +119,13 @@ const HAND_CMD_MAP: &[u8] = include_bytes!("metadata/hg/HandCmd.map.bin");
 /// `unitree_hg::msg::dds_::HandCmd_`，来源：`include/unitree/idl/hg/HandCmd_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct HandCmd {
-    pub motor_cmd: Vec<crate::idl::hg::MotorCmd>,
+    pub motor_cmd: Vec<crate::protocol::idl::hg::MotorCmd>,
     pub reserve: [u32; 4],
 }
 
 crate::impl_dds_type!(
     HandCmd, NativeHandCmd, "unitree_hg::msg::dds_::HandCmd_", HAND_CMD_INFO, HAND_CMD_MAP, {
-        motor_cmd: Vec<crate::idl::hg::MotorCmd>,
+        motor_cmd: Vec<crate::protocol::idl::hg::MotorCmd>,
         reserve: [u32; 4],
     }
 );
@@ -136,9 +136,9 @@ const HAND_STATE_MAP: &[u8] = include_bytes!("metadata/hg/HandState.map.bin");
 /// `unitree_hg::msg::dds_::HandState_`，来源：`include/unitree/idl/hg/HandState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct HandState {
-    pub motor_state: Vec<crate::idl::hg::MotorState>,
-    pub press_sensor_state: Vec<crate::idl::hg::PressSensorState>,
-    pub imu_state: crate::idl::hg::ImuState,
+    pub motor_state: Vec<crate::protocol::idl::hg::MotorState>,
+    pub press_sensor_state: Vec<crate::protocol::idl::hg::PressSensorState>,
+    pub imu_state: crate::protocol::idl::hg::ImuState,
     pub power_v: f32,
     pub power_a: f32,
     pub system_v: f32,
@@ -149,9 +149,9 @@ pub struct HandState {
 
 crate::impl_dds_type!(
     HandState, NativeHandState, "unitree_hg::msg::dds_::HandState_", HAND_STATE_INFO, HAND_STATE_MAP, {
-        motor_state: Vec<crate::idl::hg::MotorState>,
-        press_sensor_state: Vec<crate::idl::hg::PressSensorState>,
-        imu_state: crate::idl::hg::ImuState,
+        motor_state: Vec<crate::protocol::idl::hg::MotorState>,
+        press_sensor_state: Vec<crate::protocol::idl::hg::PressSensorState>,
+        imu_state: crate::protocol::idl::hg::ImuState,
         power_v: f32,
         power_a: f32,
         system_v: f32,
@@ -192,7 +192,7 @@ const LOW_CMD_MAP: &[u8] = include_bytes!("metadata/hg/LowCmd.map.bin");
 pub struct LowCmd {
     pub mode_pr: u8,
     pub mode_machine: u8,
-    pub motor_cmd: [crate::idl::hg::MotorCmd; 35],
+    pub motor_cmd: [crate::protocol::idl::hg::MotorCmd; 35],
     pub reserve: [u32; 4],
     pub crc: u32,
 }
@@ -213,7 +213,7 @@ crate::impl_dds_type!(
     LowCmd, NativeLowCmd, "unitree_hg::msg::dds_::LowCmd_", LOW_CMD_INFO, LOW_CMD_MAP, {
         mode_pr: u8,
         mode_machine: u8,
-        motor_cmd: [crate::idl::hg::MotorCmd; 35],
+        motor_cmd: [crate::protocol::idl::hg::MotorCmd; 35],
         reserve: [u32; 4],
         crc: u32,
     }
@@ -229,8 +229,8 @@ pub struct LowState {
     pub mode_pr: u8,
     pub mode_machine: u8,
     pub tick: u32,
-    pub imu_state: crate::idl::hg::ImuState,
-    pub motor_state: [crate::idl::hg::MotorState; 35],
+    pub imu_state: crate::protocol::idl::hg::ImuState,
+    pub motor_state: [crate::protocol::idl::hg::MotorState; 35],
     pub wireless_remote: [u8; 40],
     pub reserve: [u32; 4],
     pub crc: u32,
@@ -258,8 +258,8 @@ crate::impl_dds_type!(
         mode_pr: u8,
         mode_machine: u8,
         tick: u32,
-        imu_state: crate::idl::hg::ImuState,
-        motor_state: [crate::idl::hg::MotorState; 35],
+        imu_state: crate::protocol::idl::hg::ImuState,
+        motor_state: [crate::protocol::idl::hg::MotorState; 35],
         wireless_remote: [u8; 40],
         reserve: [u32; 4],
         crc: u32,
@@ -391,8 +391,21 @@ crate::impl_dds_type!(
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::idl::test_support::{Sample, check};
+    use super::AgvBmsState;
+    use super::BmsCmd;
+    use super::BmsState;
+    use super::HandCmd;
+    use super::HandState;
+    use super::ImuState;
+    use super::LowCmd;
+    use super::LowState;
+    use super::MainBoardState;
+    use super::MotorCmd;
+    use super::MotorState;
+    use super::PressSensorState;
+    use super::SportModeState;
+    use crate::protocol::idl::test_support::Sample;
+    use crate::protocol::idl::test_support::check;
 
     impl Sample for AgvBmsState {
         fn sample(seed: &mut u64) -> Self {
@@ -673,47 +686,69 @@ mod tests {
     #[tokio::test]
     async fn cpp_metadata_creates_native_topics() {
         let factory =
-            crate::channel::test_support::factory(223, crate::channel::ChannelQos::default()).await;
-        crate::idl::test_support::native_roundtrip::<AgvBmsState>(
+            crate::transport::test_support::factory(223, crate::transport::ChannelQos::default())
+                .await;
+        crate::protocol::idl::test_support::native_roundtrip::<AgvBmsState>(
             &factory,
             "sdk2_schema_hg_AgvBmsState",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<BmsCmd>(&factory, "sdk2_schema_hg_BmsCmd")
-            .await;
-        crate::idl::test_support::native_roundtrip::<BmsState>(&factory, "sdk2_schema_hg_BmsState")
-            .await;
-        crate::idl::test_support::native_roundtrip::<HandCmd>(&factory, "sdk2_schema_hg_HandCmd")
-            .await;
-        crate::idl::test_support::native_roundtrip::<HandState>(
+        crate::protocol::idl::test_support::native_roundtrip::<BmsCmd>(
+            &factory,
+            "sdk2_schema_hg_BmsCmd",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<BmsState>(
+            &factory,
+            "sdk2_schema_hg_BmsState",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<HandCmd>(
+            &factory,
+            "sdk2_schema_hg_HandCmd",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<HandState>(
             &factory,
             "sdk2_schema_hg_HandState",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<ImuState>(&factory, "sdk2_schema_hg_ImuState")
-            .await;
-        crate::idl::test_support::native_roundtrip::<LowCmd>(&factory, "sdk2_schema_hg_LowCmd")
-            .await;
-        crate::idl::test_support::native_roundtrip::<LowState>(&factory, "sdk2_schema_hg_LowState")
-            .await;
-        crate::idl::test_support::native_roundtrip::<MainBoardState>(
+        crate::protocol::idl::test_support::native_roundtrip::<ImuState>(
+            &factory,
+            "sdk2_schema_hg_ImuState",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<LowCmd>(
+            &factory,
+            "sdk2_schema_hg_LowCmd",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<LowState>(
+            &factory,
+            "sdk2_schema_hg_LowState",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<MainBoardState>(
             &factory,
             "sdk2_schema_hg_MainBoardState",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<MotorCmd>(&factory, "sdk2_schema_hg_MotorCmd")
-            .await;
-        crate::idl::test_support::native_roundtrip::<MotorState>(
+        crate::protocol::idl::test_support::native_roundtrip::<MotorCmd>(
+            &factory,
+            "sdk2_schema_hg_MotorCmd",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<MotorState>(
             &factory,
             "sdk2_schema_hg_MotorState",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<PressSensorState>(
+        crate::protocol::idl::test_support::native_roundtrip::<PressSensorState>(
             &factory,
             "sdk2_schema_hg_PressSensorState",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<SportModeState>(
+        crate::protocol::idl::test_support::native_roundtrip::<SportModeState>(
             &factory,
             "sdk2_schema_hg_SportModeState",
         )

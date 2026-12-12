@@ -60,7 +60,7 @@ def rust_type(ty):
         return f'Vec<{rust_type(ty[1])}>'
     if ty[0] == 'struct':
         parts = ty[1].split('::')
-        return f'crate::idl::{MODULES.get(parts[0], "ros2")}::{rust_name(parts[-1])}'
+        return f'crate::protocol::idl::{MODULES.get(parts[0], "ros2")}::{rust_name(parts[-1])}'
     raise ValueError(ty)
 
 def default_expr(ty):
@@ -143,7 +143,7 @@ def snake(name):
 
 def generate(messages):
     by_module = defaultdict(list)
-    target = ROOT / 'src/idl'
+    target = ROOT / 'src/protocol/idl'
     for m in messages: by_module[m['module']].append(m)
     for module, items in by_module.items():
         lines = ['//! 与上游 C++ IDL 一致的 DDS 消息声明。',
@@ -172,7 +172,9 @@ def generate(messages):
                       f'    {name}, Native{name}, "{m["typename"]}", {prefix}_INFO, {prefix}_MAP, {{']
             lines += [f'        {field_name(f)}: {rust_type(t)},' for f, t in m['fields']]
             lines += ['    }', ');', '']
-        lines += ['#[cfg(test)]', 'mod tests {', '    use super::*;', '    use crate::idl::test_support::{Sample, check};', '']
+        lines += ['#[cfg(test)]', 'mod tests {']
+        lines += [f'    use super::{m["name"]};' for m in items]
+        lines += ['    use crate::protocol::idl::test_support::Sample;', '    use crate::protocol::idl::test_support::check;', '']
         for m in items:
             name = m['name']
             lines += [f'    impl Sample for {name} {{', '        fn sample(seed: &mut u64) -> Self {', '            Self {']
@@ -185,9 +187,9 @@ def generate(messages):
             cdr.write(ty, sample)
             (fixtures / f'{name}.cdr').write_bytes(cdr.data)
         lines += ['    #[tokio::test]', '    async fn cpp_metadata_creates_native_topics() {',
-                  f'        let factory = crate::channel::test_support::factory({TEST_DOMAINS[module]}, crate::channel::ChannelQos::default()).await;']
+                  f'        let factory = crate::transport::test_support::factory({TEST_DOMAINS[module]}, crate::transport::ChannelQos::default()).await;']
         for m in items:
-            lines.append(f'        crate::idl::test_support::native_roundtrip::<{m["name"]}>(&factory, "sdk2_schema_{module}_{m["name"]}").await;')
+            lines.append(f'        crate::protocol::idl::test_support::native_roundtrip::<{m["name"]}>(&factory, "sdk2_schema_{module}_{m["name"]}").await;')
         lines += ['        factory.close().await.unwrap();', '    }', '}', '']
         (target / f'{module}.rs').write_text('\n'.join(lines))
     if shutil.which('rustfmt'):
@@ -225,7 +227,7 @@ def generate_cpp_crc(cpp):
      for name in ['LowCmd','LowState']:
         full=f'{namespace}::msg::dds_::{name}_'
         ty=('struct',full);value=Sample().value(ty)
-        path=ROOT/f'src/idl/fixtures/{module}/{name}.memory'
+        path=ROOT/f'src/protocol/idl/fixtures/{module}/{name}.memory'
         body+=f'{{\n{full} value;\nstatic_assert(std::is_trivially_copyable<decltype(value)>::value);\nstd::memset(&value, 0, sizeof(value));\n'
         body+=assign(ty,value,'value')
         body+=f'FILE *out = std::fopen("{path}", "wb");\nstd::fwrite(&value, sizeof(value), 1, out);\nstd::fclose(out);\n'

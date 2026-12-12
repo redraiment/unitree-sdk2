@@ -251,8 +251,8 @@ pub struct LowCmd {
     pub sn: [u32; 2],
     pub version: [u32; 2],
     pub bandwidth: u16,
-    pub motor_cmd: [crate::idl::go2::MotorCmd; 20],
-    pub bms_cmd: crate::idl::go2::BmsCmd,
+    pub motor_cmd: [crate::protocol::idl::go2::MotorCmd; 20],
+    pub bms_cmd: crate::protocol::idl::go2::BmsCmd,
     pub wireless_remote: [u8; 40],
     pub led: [u8; 12],
     pub fan: [u8; 2],
@@ -290,8 +290,8 @@ crate::impl_dds_type!(
         sn: [u32; 2],
         version: [u32; 2],
         bandwidth: u16,
-        motor_cmd: [crate::idl::go2::MotorCmd; 20],
-        bms_cmd: crate::idl::go2::BmsCmd,
+        motor_cmd: [crate::protocol::idl::go2::MotorCmd; 20],
+        bms_cmd: crate::protocol::idl::go2::BmsCmd,
         wireless_remote: [u8; 40],
         led: [u8; 12],
         fan: [u8; 2],
@@ -313,9 +313,9 @@ pub struct LowState {
     pub sn: [u32; 2],
     pub version: [u32; 2],
     pub bandwidth: u16,
-    pub imu_state: crate::idl::go2::ImuState,
-    pub motor_state: [crate::idl::go2::MotorState; 20],
-    pub bms_state: crate::idl::go2::BmsState,
+    pub imu_state: crate::protocol::idl::go2::ImuState,
+    pub motor_state: [crate::protocol::idl::go2::MotorState; 20],
+    pub bms_state: crate::protocol::idl::go2::BmsState,
     pub foot_force: [i16; 4],
     pub foot_force_est: [i16; 4],
     pub tick: u32,
@@ -368,9 +368,9 @@ crate::impl_dds_type!(
         sn: [u32; 2],
         version: [u32; 2],
         bandwidth: u16,
-        imu_state: crate::idl::go2::ImuState,
-        motor_state: [crate::idl::go2::MotorState; 20],
-        bms_state: crate::idl::go2::BmsState,
+        imu_state: crate::protocol::idl::go2::ImuState,
+        motor_state: [crate::protocol::idl::go2::MotorState; 20],
+        bms_state: crate::protocol::idl::go2::BmsState,
         foot_force: [i16; 4],
         foot_force_est: [i16; 4],
         tick: u32,
@@ -420,12 +420,12 @@ const MOTOR_CMDS_MAP: &[u8] = include_bytes!("metadata/go2/MotorCmds.map.bin");
 /// `unitree_go::msg::dds_::MotorCmds_`，来源：`include/unitree/idl/go2/MotorCmds_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorCmds {
-    pub cmds: Vec<crate::idl::go2::MotorCmd>,
+    pub cmds: Vec<crate::protocol::idl::go2::MotorCmd>,
 }
 
 crate::impl_dds_type!(
     MotorCmds, NativeMotorCmds, "unitree_go::msg::dds_::MotorCmds_", MOTOR_CMDS_INFO, MOTOR_CMDS_MAP, {
-        cmds: Vec<crate::idl::go2::MotorCmd>,
+        cmds: Vec<crate::protocol::idl::go2::MotorCmd>,
     }
 );
 
@@ -470,12 +470,12 @@ const MOTOR_STATES_MAP: &[u8] = include_bytes!("metadata/go2/MotorStates.map.bin
 /// `unitree_go::msg::dds_::MotorStates_`，来源：`include/unitree/idl/go2/MotorStates_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct MotorStates {
-    pub states: Vec<crate::idl::go2::MotorState>,
+    pub states: Vec<crate::protocol::idl::go2::MotorState>,
 }
 
 crate::impl_dds_type!(
     MotorStates, NativeMotorStates, "unitree_go::msg::dds_::MotorStates_", MOTOR_STATES_INFO, MOTOR_STATES_MAP, {
-        states: Vec<crate::idl::go2::MotorState>,
+        states: Vec<crate::protocol::idl::go2::MotorState>,
     }
 );
 
@@ -557,8 +557,8 @@ pub struct SportModeCmd {
     pub euler: [f32; 3],
     pub velocity: [f32; 2],
     pub yaw_speed: f32,
-    pub bms_cmd: crate::idl::go2::BmsCmd,
-    pub path_point: [crate::idl::go2::PathPoint; 30],
+    pub bms_cmd: crate::protocol::idl::go2::BmsCmd,
+    pub path_point: [crate::protocol::idl::go2::PathPoint; 30],
 }
 
 crate::impl_dds_type!(
@@ -572,8 +572,8 @@ crate::impl_dds_type!(
         euler: [f32; 3],
         velocity: [f32; 2],
         yaw_speed: f32,
-        bms_cmd: crate::idl::go2::BmsCmd,
-        path_point: [crate::idl::go2::PathPoint; 30],
+        bms_cmd: crate::protocol::idl::go2::BmsCmd,
+        path_point: [crate::protocol::idl::go2::PathPoint; 30],
     }
 );
 
@@ -583,9 +583,9 @@ const SPORT_MODE_STATE_MAP: &[u8] = include_bytes!("metadata/go2/SportModeState.
 /// `unitree_go::msg::dds_::SportModeState_`，来源：`include/unitree/idl/go2/SportModeState_.hpp`。
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct SportModeState {
-    pub stamp: crate::idl::go2::TimeSpec,
+    pub stamp: crate::protocol::idl::go2::TimeSpec,
     pub error_code: u32,
-    pub imu_state: crate::idl::go2::ImuState,
+    pub imu_state: crate::protocol::idl::go2::ImuState,
     pub mode: u8,
     pub progress: f32,
     pub gait_type: u8,
@@ -598,14 +598,14 @@ pub struct SportModeState {
     pub foot_force: [i16; 4],
     pub foot_position_body: [f32; 12],
     pub foot_speed_body: [f32; 12],
-    pub path_point: [crate::idl::go2::PathPoint; 10],
+    pub path_point: [crate::protocol::idl::go2::PathPoint; 10],
 }
 
 crate::impl_dds_type!(
     SportModeState, NativeSportModeState, "unitree_go::msg::dds_::SportModeState_", SPORT_MODE_STATE_INFO, SPORT_MODE_STATE_MAP, {
-        stamp: crate::idl::go2::TimeSpec,
+        stamp: crate::protocol::idl::go2::TimeSpec,
         error_code: u32,
-        imu_state: crate::idl::go2::ImuState,
+        imu_state: crate::protocol::idl::go2::ImuState,
         mode: u8,
         progress: f32,
         gait_type: u8,
@@ -618,7 +618,7 @@ crate::impl_dds_type!(
         foot_force: [i16; 4],
         foot_position_body: [f32; 12],
         foot_speed_body: [f32; 12],
-        path_point: [crate::idl::go2::PathPoint; 10],
+        path_point: [crate::protocol::idl::go2::PathPoint; 10],
     }
 );
 
@@ -753,8 +753,34 @@ crate::impl_dds_type!(
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::idl::test_support::{Sample, check};
+    use super::AudioData;
+    use super::BmsCmd;
+    use super::BmsState;
+    use super::ConfigChangeStatus;
+    use super::Error;
+    use super::Go2FrontVideoData;
+    use super::HeightMap;
+    use super::ImuState;
+    use super::InterfaceConfig;
+    use super::LidarState;
+    use super::LowCmd;
+    use super::LowState;
+    use super::MotorCmd;
+    use super::MotorCmds;
+    use super::MotorState;
+    use super::MotorStates;
+    use super::PathPoint;
+    use super::Req;
+    use super::Res;
+    use super::SportModeCmd;
+    use super::SportModeState;
+    use super::TimeSpec;
+    use super::UwbState;
+    use super::UwbSwitch;
+    use super::VoxelMapCompressed;
+    use super::WirelessController;
+    use crate::protocol::idl::test_support::Sample;
+    use crate::protocol::idl::test_support::check;
 
     impl Sample for AudioData {
         fn sample(seed: &mut u64) -> Self {
@@ -1330,116 +1356,134 @@ mod tests {
     #[tokio::test]
     async fn cpp_metadata_creates_native_topics() {
         let factory =
-            crate::channel::test_support::factory(222, crate::channel::ChannelQos::default()).await;
-        crate::idl::test_support::native_roundtrip::<AudioData>(
+            crate::transport::test_support::factory(222, crate::transport::ChannelQos::default())
+                .await;
+        crate::protocol::idl::test_support::native_roundtrip::<AudioData>(
             &factory,
             "sdk2_schema_go2_AudioData",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<BmsCmd>(&factory, "sdk2_schema_go2_BmsCmd")
-            .await;
-        crate::idl::test_support::native_roundtrip::<BmsState>(
+        crate::protocol::idl::test_support::native_roundtrip::<BmsCmd>(
+            &factory,
+            "sdk2_schema_go2_BmsCmd",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<BmsState>(
             &factory,
             "sdk2_schema_go2_BmsState",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<ConfigChangeStatus>(
+        crate::protocol::idl::test_support::native_roundtrip::<ConfigChangeStatus>(
             &factory,
             "sdk2_schema_go2_ConfigChangeStatus",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<Error>(&factory, "sdk2_schema_go2_Error")
-            .await;
-        crate::idl::test_support::native_roundtrip::<Go2FrontVideoData>(
+        crate::protocol::idl::test_support::native_roundtrip::<Error>(
+            &factory,
+            "sdk2_schema_go2_Error",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<Go2FrontVideoData>(
             &factory,
             "sdk2_schema_go2_Go2FrontVideoData",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<HeightMap>(
+        crate::protocol::idl::test_support::native_roundtrip::<HeightMap>(
             &factory,
             "sdk2_schema_go2_HeightMap",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<ImuState>(
+        crate::protocol::idl::test_support::native_roundtrip::<ImuState>(
             &factory,
             "sdk2_schema_go2_ImuState",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<InterfaceConfig>(
+        crate::protocol::idl::test_support::native_roundtrip::<InterfaceConfig>(
             &factory,
             "sdk2_schema_go2_InterfaceConfig",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<LidarState>(
+        crate::protocol::idl::test_support::native_roundtrip::<LidarState>(
             &factory,
             "sdk2_schema_go2_LidarState",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<LowCmd>(&factory, "sdk2_schema_go2_LowCmd")
-            .await;
-        crate::idl::test_support::native_roundtrip::<LowState>(
+        crate::protocol::idl::test_support::native_roundtrip::<LowCmd>(
+            &factory,
+            "sdk2_schema_go2_LowCmd",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<LowState>(
             &factory,
             "sdk2_schema_go2_LowState",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<MotorCmd>(
+        crate::protocol::idl::test_support::native_roundtrip::<MotorCmd>(
             &factory,
             "sdk2_schema_go2_MotorCmd",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<MotorCmds>(
+        crate::protocol::idl::test_support::native_roundtrip::<MotorCmds>(
             &factory,
             "sdk2_schema_go2_MotorCmds",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<MotorState>(
+        crate::protocol::idl::test_support::native_roundtrip::<MotorState>(
             &factory,
             "sdk2_schema_go2_MotorState",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<MotorStates>(
+        crate::protocol::idl::test_support::native_roundtrip::<MotorStates>(
             &factory,
             "sdk2_schema_go2_MotorStates",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<PathPoint>(
+        crate::protocol::idl::test_support::native_roundtrip::<PathPoint>(
             &factory,
             "sdk2_schema_go2_PathPoint",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<Req>(&factory, "sdk2_schema_go2_Req").await;
-        crate::idl::test_support::native_roundtrip::<Res>(&factory, "sdk2_schema_go2_Res").await;
-        crate::idl::test_support::native_roundtrip::<SportModeCmd>(
+        crate::protocol::idl::test_support::native_roundtrip::<Req>(
+            &factory,
+            "sdk2_schema_go2_Req",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<Res>(
+            &factory,
+            "sdk2_schema_go2_Res",
+        )
+        .await;
+        crate::protocol::idl::test_support::native_roundtrip::<SportModeCmd>(
             &factory,
             "sdk2_schema_go2_SportModeCmd",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<SportModeState>(
+        crate::protocol::idl::test_support::native_roundtrip::<SportModeState>(
             &factory,
             "sdk2_schema_go2_SportModeState",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<TimeSpec>(
+        crate::protocol::idl::test_support::native_roundtrip::<TimeSpec>(
             &factory,
             "sdk2_schema_go2_TimeSpec",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<UwbState>(
+        crate::protocol::idl::test_support::native_roundtrip::<UwbState>(
             &factory,
             "sdk2_schema_go2_UwbState",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<UwbSwitch>(
+        crate::protocol::idl::test_support::native_roundtrip::<UwbSwitch>(
             &factory,
             "sdk2_schema_go2_UwbSwitch",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<VoxelMapCompressed>(
+        crate::protocol::idl::test_support::native_roundtrip::<VoxelMapCompressed>(
             &factory,
             "sdk2_schema_go2_VoxelMapCompressed",
         )
         .await;
-        crate::idl::test_support::native_roundtrip::<WirelessController>(
+        crate::protocol::idl::test_support::native_roundtrip::<WirelessController>(
             &factory,
             "sdk2_schema_go2_WirelessController",
         )

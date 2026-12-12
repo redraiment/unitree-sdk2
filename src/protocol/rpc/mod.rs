@@ -3,27 +3,34 @@
 //! 响应投递、失败、超时和取消均会移除待处理调用。
 
 mod lease;
-pub use lease::{LeaseClient, LeaseContext};
 
-use crate::{
-    Error, Result,
-    channel::{ChannelFactory, ChannelPublisher},
-    idl::api::{Request, RequestHeader, RequestIdentity, RequestLease, RequestPolicy, Response},
-};
-use std::{
-    collections::HashMap,
-    future::Future,
-    pin::Pin,
-    sync::{
-        Arc, Mutex, MutexGuard, OnceLock,
-        atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering},
-    },
-    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
-};
-use tokio::{
-    sync::{Notify, oneshot},
-    task::JoinHandle,
-};
+pub use lease::LeaseClient;
+pub use lease::LeaseContext;
+
+use crate::Error;
+use crate::Result;
+use crate::protocol::idl::api::Request;
+use crate::protocol::idl::api::RequestHeader;
+use crate::protocol::idl::api::RequestIdentity;
+use crate::protocol::idl::api::RequestLease;
+use crate::protocol::idl::api::RequestPolicy;
+use crate::protocol::idl::api::Response;
+use crate::transport::ChannelFactory;
+use crate::transport::ChannelPublisher;
+use std::collections::HashMap;
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::Arc;
+use std::sync::Mutex;
+use std::sync::MutexGuard;
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::AtomicI64;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use std::time::Duration;
+use tokio::sync::Notify;
+use tokio::sync::oneshot;
+use tokio::task::JoinHandle;
 
 pub const INTERNAL_API_ID_MAX: i32 = 100;
 pub const API_VERSION: i32 = 1;
@@ -429,10 +436,26 @@ fn check_response_status(response: Response) -> Result<Response> {
     Ok(response)
 }
 
-fn next_request_id() -> i64 {
-    // ID 是不透明的关联值。与 C++ 一样使用单调经过时间，
-    // 以时间纪元种子区分进程，并通过 CAS 避免同一时刻的冲突。
-    static LAST: AtomicI64 = AtomicI64::new(0);
+#[cfg(unix)]
+fn request_clock_nanoseconds() -> i64 {
+    // C++ SetHeader 使用 GetCurrentMonotonicTimeNanosecond（CLOCK_MONOTONIC），
+    // Python 使用 time.monotonic_ns。不能掺入 Unix 纪元或改成进程启动后的时长。
+    let mut ts = std::mem::MaybeUninit::<libc::timespec>::uninit();
+    // SAFETY: ts 指向可写 timespec；固定时钟有效，成功后才读取初始化结果。
+    let status = unsafe { libc::clock_gettime(libc::CLOCK_MONOTONIC, ts.as_mut_ptr()) };
+    assert_eq!(status, 0, "CLOCK_MONOTONIC is unavailable");
+    let ts = unsafe { ts.assume_init() };
+    (i128::from(ts.tv_sec) * 1_000_000_000 + i128::from(ts.tv_nsec)).min(i128::from(i64::MAX - 1))
+        as i64
+}
+
+#[cfg(not(unix))]
+fn request_clock_nanoseconds() -> i64 {
+    // 非 Unix 平台暂保留原有实现；上游系统时钟兼容性仅在 Unix 上保证。
+    use std::sync::OnceLock;
+    use std::time::Instant;
+    use std::time::SystemTime;
+    use std::time::UNIX_EPOCH;
     static ORIGIN: OnceLock<(Instant, u128)> = OnceLock::new();
     let (origin, seed) = ORIGIN.get_or_init(|| {
         (
@@ -443,7 +466,13 @@ fn next_request_id() -> i64 {
                 .as_nanos(),
         )
     });
-    let now = (seed + origin.elapsed().as_nanos()).min((i64::MAX - 1) as u128) as i64;
+    (seed + origin.elapsed().as_nanos()).min((i64::MAX - 1) as u128) as i64
+}
+
+fn next_request_id() -> i64 {
+    // 保留并发去重：同一纳秒内的请求使用相邻 ID。
+    static LAST: AtomicI64 = AtomicI64::new(0);
+    let now = request_clock_nanoseconds();
     let mut previous = LAST.load(Ordering::Relaxed);
     loop {
         let next = now.max(previous.wrapping_add(1));
@@ -477,8 +506,24 @@ fn make_request(
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::idl::api::{ResponseHeader, ResponseStatus};
+    use super::API_NOOP;
+    use super::API_VERSION;
+    use super::RequestSender;
+    use super::ResponseDispatcher;
+    use super::RpcClient;
+    use super::make_request;
+    use super::next_request_id;
+    use crate::Error;
+    use crate::Result;
+    use crate::protocol::idl::api::Request;
+    use crate::protocol::idl::api::Response;
+    use crate::protocol::idl::api::ResponseHeader;
+    use crate::protocol::idl::api::ResponseStatus;
+    use std::future::Future;
+    use std::pin::Pin;
+    use std::sync::Arc;
+    use std::sync::Mutex;
+    use std::time::Duration;
     use tokio::sync::mpsc;
 
     struct Sender(mpsc::UnboundedSender<Request>);
@@ -814,6 +859,30 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
+    fn request_ids_use_the_upstream_system_monotonic_clock() {
+        fn monotonic_ns() -> i64 {
+            let mut ts = std::mem::MaybeUninit::<libc::timespec>::uninit();
+            // SAFETY: ts 指向可写 timespec；仅在系统调用成功后读取。
+            assert_eq!(
+                unsafe { libc::clock_gettime(libc::CLOCK_MONOTONIC, ts.as_mut_ptr()) },
+                0
+            );
+            let ts = unsafe { ts.assume_init() };
+            (i128::from(ts.tv_sec) * 1_000_000_000 + i128::from(ts.tv_nsec)) as i64
+        }
+
+        let before = monotonic_ns();
+        let request = make_request(7101, r#"{"data":801}"#.into(), Vec::new(), 0, 0, false);
+        let after = monotonic_ns();
+        assert!(
+            (before..=after).contains(&request.header.identity.id),
+            "request ID {} is outside CLOCK_MONOTONIC range {before}..={after}",
+            request.header.identity.id,
+        );
+    }
+
+    #[test]
     fn ids_are_unique_across_threads() {
         let handles: Vec<_> = (0..8)
             .map(|_| {
@@ -831,8 +900,8 @@ mod tests {
 
     #[tokio::test]
     async fn real_dds_client_probes_then_routes_a_response() {
-        use crate::channel::ChannelQos;
-        let factory = crate::channel::test_support::factory(
+        use crate::transport::ChannelQos;
+        let factory = crate::transport::test_support::factory(
             210 + std::process::id() % 10,
             ChannelQos::default(),
         )

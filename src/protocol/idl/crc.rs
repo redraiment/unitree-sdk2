@@ -1,66 +1,8 @@
-//! 宇树按字处理的 CRC-32 和 CRC-16/MODBUS 校验和。
+//! 宇树底层数据包的 CRC 校验封装。
 //!
 //! 底层消息的 CRC 覆盖小端、四字节对齐的 C++ 内存布局，不含末尾的 `crc` 字段。
 //! 这既不同于 DDS CDR 数据流，也不同于 ZIP/Ethernet 使用的反射式 CRC-32。
 //! 填充字节显式置零；不会读取 Rust 对象的原始内存。
-
-const CRC32_POLYNOMIAL: u32 = 0x04c1_1db7;
-
-const fn crc32_table() -> [u32; 256] {
-    let mut table = [0; 256];
-    let mut index = 0;
-    while index < 256 {
-        let mut crc = (index as u32) << 24;
-        let mut bit = 0;
-        while bit < 8 {
-            crc = if crc & 0x8000_0000 != 0 {
-                (crc << 1) ^ CRC32_POLYNOMIAL
-            } else {
-                crc << 1
-            };
-            bit += 1;
-        }
-        table[index] = crc;
-        index += 1;
-    }
-    table
-}
-
-const CRC32_TABLE: [u32; 256] = crc32_table();
-
-fn update_word(mut crc: u32, word: u32) -> u32 {
-    for byte in word.to_be_bytes() {
-        crc = (crc << 8) ^ CRC32_TABLE[((crc >> 24) as u8 ^ byte) as usize];
-    }
-    crc
-}
-
-/// 计算 C++ `crc32_core` 使用的校验和，初始值为 `0xffff_ffff`，
-/// 多项式为 `0x04c11db7`，不执行最终异或。
-///
-/// 每个输入字从最高有效位开始处理。若输入为机器人数据包的字节，
-/// 应先按小端序解码各个字。
-pub fn crc32_words(words: &[u32]) -> u32 {
-    words
-        .iter()
-        .fold(u32::MAX, |crc, &word| update_word(crc, word))
-}
-
-/// 计算 C++ `crc16_core` 使用的 CRC-16/MODBUS 校验和。
-pub fn crc16(bytes: &[u8]) -> u16 {
-    let mut crc = u16::MAX;
-    for &byte in bytes {
-        crc ^= u16::from(byte);
-        for _ in 0..8 {
-            crc = if crc & 1 != 0 {
-                (crc >> 1) ^ 0xa001
-            } else {
-                crc >> 1
-            };
-        }
-    }
-    crc
-}
 
 #[cfg(any(
     feature = "go2",
@@ -73,7 +15,7 @@ pub fn crc16(bytes: &[u8]) -> u16 {
     feature = "r1"
 ))]
 mod message_crc {
-    use super::update_word;
+    use crate::runtime::digest::crc32_update_word;
 
     /// 流式处理紧凑的 C++ 布局，无需分配中间缓冲区。
     struct Writer {
@@ -96,7 +38,7 @@ mod message_crc {
                 self.word[self.len % 4] = byte;
                 self.len += 1;
                 if self.len.is_multiple_of(4) {
-                    self.crc = update_word(self.crc, u32::from_le_bytes(self.word));
+                    self.crc = crc32_update_word(self.crc, u32::from_le_bytes(self.word));
                 }
             }
         }
@@ -188,8 +130,15 @@ mod message_crc {
         feature = "g1"
     ))]
     mod go {
-        use super::*;
-        use crate::idl::go2::*;
+        use super::MemoryValue;
+        use super::Writer;
+        use crate::protocol::idl::go2::BmsCmd;
+        use crate::protocol::idl::go2::BmsState;
+        use crate::protocol::idl::go2::ImuState;
+        use crate::protocol::idl::go2::LowCmd;
+        use crate::protocol::idl::go2::LowState;
+        use crate::protocol::idl::go2::MotorCmd;
+        use crate::protocol::idl::go2::MotorState;
 
         memory_struct!(BmsCmd, 1, off, reserve);
         memory_struct!(
@@ -276,8 +225,13 @@ mod message_crc {
 
     #[cfg(any(feature = "g1", feature = "h1", feature = "h2", feature = "r1"))]
     mod hg {
-        use super::*;
-        use crate::idl::hg::*;
+        use super::MemoryValue;
+        use super::Writer;
+        use crate::protocol::idl::hg::ImuState;
+        use crate::protocol::idl::hg::LowCmd;
+        use crate::protocol::idl::hg::LowState;
+        use crate::protocol::idl::hg::MotorCmd;
+        use crate::protocol::idl::hg::MotorState;
 
         memory_struct!(
             ImuState,
@@ -319,43 +273,21 @@ mod message_crc {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(
+    test,
+    any(
+        feature = "go2",
+        feature = "b2",
+        feature = "h1",
+        feature = "a2",
+        feature = "as2",
+        feature = "g1",
+        feature = "h2",
+        feature = "r1"
+    )
+))]
 mod tests {
-    use super::*;
-
-    fn bitwise_reference(words: &[u32]) -> u32 {
-        let mut crc = u32::MAX;
-        for &word in words {
-            let mut bit = 1_u32 << 31;
-            for _ in 0..32 {
-                crc = if crc & 0x8000_0000 != 0 {
-                    (crc << 1) ^ CRC32_POLYNOMIAL
-                } else {
-                    crc << 1
-                };
-                if word & bit != 0 {
-                    crc ^= CRC32_POLYNOMIAL;
-                }
-                bit >>= 1;
-            }
-        }
-        crc
-    }
-
-    #[test]
-    fn crc16_modbus_reference_vector() {
-        assert_eq!(crc16(b"123456789"), 0x4b37);
-        assert_eq!(crc16(&[]), 0xffff);
-    }
-
-    #[test]
-    fn crc32_matches_cpp_bit_algorithm() {
-        assert_eq!(crc32_words(&[]), u32::MAX);
-        assert_eq!(crc32_words(&[u32::MAX]), 0);
-        assert_eq!(crc32_words(&[0]), 0xc704_dd7b);
-        let words: Vec<u32> = (0_u32..4096).map(|n| n.wrapping_mul(0x9e37_79b9)).collect();
-        assert_eq!(crc32_words(&words), bitwise_reference(&words));
-    }
+    use crate::runtime::digest::crc32_words;
 
     #[cfg(any(
         feature = "go2",
@@ -367,7 +299,7 @@ mod tests {
     ))]
     #[test]
     fn go_packets_match_cpp_memory_sizes_and_exclude_crc() {
-        let mut cmd = crate::idl::go2::LowCmd::default();
+        let mut cmd = crate::protocol::idl::go2::LowCmd::default();
         assert_eq!(cmd.compute_crc(), crc32_words(&[0; 202]));
         cmd.head = [0xfe, 0xef];
         cmd.level_flag = 0xff;
@@ -381,14 +313,14 @@ mod tests {
         cmd.update_crc();
         cmd.motor_cmd[19].q += 0.125;
         assert!(!cmd.verify_crc());
-        let state = crate::idl::go2::LowState::default();
+        let state = crate::protocol::idl::go2::LowState::default();
         assert_eq!(state.compute_crc(), crc32_words(&[0; 294]));
     }
 
     #[cfg(any(feature = "g1", feature = "h1", feature = "h2", feature = "r1"))]
     #[test]
     fn hg_packets_match_cpp_memory_sizes_and_exclude_crc() {
-        let mut cmd = crate::idl::hg::LowCmd::default();
+        let mut cmd = crate::protocol::idl::hg::LowCmd::default();
         assert_eq!(cmd.compute_crc(), crc32_words(&[0; 250]));
         cmd.mode_machine = 4;
         cmd.motor_cmd[34].q = 17.25;
@@ -399,7 +331,7 @@ mod tests {
         cmd.update_crc();
         cmd.reserve[3] ^= 0x80;
         assert!(!cmd.verify_crc());
-        let state = crate::idl::hg::LowState::default();
+        let state = crate::protocol::idl::hg::LowState::default();
         assert_eq!(state.compute_crc(), crc32_words(&[0; 522]));
     }
 
@@ -415,7 +347,7 @@ mod tests {
     ))]
     macro_rules! cpp_crc_fixture {
         ($message:ty, $path:literal, $crc:expr) => {{
-            use crate::idl::test_support::Sample;
+            use crate::protocol::idl::test_support::Sample;
             let mut message = <$message>::sample(&mut 0);
             let bytes = include_bytes!($path);
             let words: Vec<_> = bytes[..bytes.len() - 4]
@@ -442,13 +374,13 @@ mod tests {
     #[test]
     fn populated_go_packets_match_upstream_cpp_crc() {
         cpp_crc_fixture!(
-            crate::idl::go2::LowCmd,
-            "idl/fixtures/go2/LowCmd.memory",
+            crate::protocol::idl::go2::LowCmd,
+            "fixtures/go2/LowCmd.memory",
             0xed27_d753
         );
         cpp_crc_fixture!(
-            crate::idl::go2::LowState,
-            "idl/fixtures/go2/LowState.memory",
+            crate::protocol::idl::go2::LowState,
+            "fixtures/go2/LowState.memory",
             0x13c8_3a78
         );
     }
@@ -457,13 +389,13 @@ mod tests {
     #[test]
     fn populated_hg_packets_match_upstream_cpp_crc() {
         cpp_crc_fixture!(
-            crate::idl::hg::LowCmd,
-            "idl/fixtures/hg/LowCmd.memory",
+            crate::protocol::idl::hg::LowCmd,
+            "fixtures/hg/LowCmd.memory",
             0x1dc9_c092
         );
         cpp_crc_fixture!(
-            crate::idl::hg::LowState,
-            "idl/fixtures/hg/LowState.memory",
+            crate::protocol::idl::hg::LowState,
+            "fixtures/hg/LowState.memory",
             0xeb61_28bb
         );
     }
