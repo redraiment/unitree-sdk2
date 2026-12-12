@@ -2,17 +2,20 @@
 //! 将 UNITREE_DDS_PEER_TEST_BINARY 设置为另一版本 SDK 的测试可执行文件可检查互操作性。
 //! 未设置时，使用本可执行文件的第二个实例。
 
-use crate::{
-    channel::{ChannelFactory, ChannelQos},
-    idl::{ros2::StringMsg, test_support::Sample},
-};
-use std::{
-    future::Future,
-    pin::Pin,
-    process::{Child, Command, Stdio},
-    time::{Duration, SystemTime, UNIX_EPOCH},
-};
-use tokio::time::{sleep, timeout};
+use crate::protocol::idl::ros2::StringMsg;
+use crate::protocol::idl::test_support::Sample;
+use crate::transport::ChannelFactory;
+use crate::transport::ChannelQos;
+use std::future::Future;
+use std::pin::Pin;
+use std::process::Child;
+use std::process::Command;
+use std::process::Stdio;
+use std::time::Duration;
+use std::time::SystemTime;
+use std::time::UNIX_EPOCH;
+use tokio::time::sleep;
+use tokio::time::timeout;
 
 const DOMAIN: u32 = 230;
 const STEP_TIMEOUT: Duration = Duration::from_secs(15);
@@ -105,40 +108,40 @@ async fn exchange(factory: &ChannelFactory, token: &str, peer: bool) -> Vec<Clea
     }
 
     {
-        exchange_type!(crate::idl::api::RequestHeader);
-        exchange_type!(crate::idl::api::RequestIdentity);
-        exchange_type!(crate::idl::api::RequestLease);
-        exchange_type!(crate::idl::api::RequestPolicy);
-        exchange_type!(crate::idl::api::Request);
-        exchange_type!(crate::idl::api::ResponseHeader);
-        exchange_type!(crate::idl::api::ResponseStatus);
-        exchange_type!(crate::idl::api::Response);
+        exchange_type!(crate::protocol::idl::api::RequestHeader);
+        exchange_type!(crate::protocol::idl::api::RequestIdentity);
+        exchange_type!(crate::protocol::idl::api::RequestLease);
+        exchange_type!(crate::protocol::idl::api::RequestPolicy);
+        exchange_type!(crate::protocol::idl::api::Request);
+        exchange_type!(crate::protocol::idl::api::ResponseHeader);
+        exchange_type!(crate::protocol::idl::api::ResponseStatus);
+        exchange_type!(crate::protocol::idl::api::Response);
     }
     {
-        exchange_type!(crate::idl::ros2::Header);
-        exchange_type!(crate::idl::ros2::Imu);
-        exchange_type!(crate::idl::ros2::MapMetaData);
-        exchange_type!(crate::idl::ros2::OccupancyGrid);
-        exchange_type!(crate::idl::ros2::Odometry);
-        exchange_type!(crate::idl::ros2::Point32);
-        exchange_type!(crate::idl::ros2::PointCloud2);
-        exchange_type!(crate::idl::ros2::PointField);
-        exchange_type!(crate::idl::ros2::PointStamped);
-        exchange_type!(crate::idl::ros2::Point);
-        exchange_type!(crate::idl::ros2::Pose2d);
-        exchange_type!(crate::idl::ros2::PoseStamped);
-        exchange_type!(crate::idl::ros2::PoseWithCovarianceStamped);
-        exchange_type!(crate::idl::ros2::PoseWithCovariance);
-        exchange_type!(crate::idl::ros2::Pose);
-        exchange_type!(crate::idl::ros2::QuaternionStamped);
-        exchange_type!(crate::idl::ros2::Quaternion);
-        exchange_type!(crate::idl::ros2::StringMsg);
-        exchange_type!(crate::idl::ros2::Time);
-        exchange_type!(crate::idl::ros2::TwistStamped);
-        exchange_type!(crate::idl::ros2::TwistWithCovarianceStamped);
-        exchange_type!(crate::idl::ros2::TwistWithCovariance);
-        exchange_type!(crate::idl::ros2::Twist);
-        exchange_type!(crate::idl::ros2::Vector3);
+        exchange_type!(crate::protocol::idl::ros2::Header);
+        exchange_type!(crate::protocol::idl::ros2::Imu);
+        exchange_type!(crate::protocol::idl::ros2::MapMetaData);
+        exchange_type!(crate::protocol::idl::ros2::OccupancyGrid);
+        exchange_type!(crate::protocol::idl::ros2::Odometry);
+        exchange_type!(crate::protocol::idl::ros2::Point32);
+        exchange_type!(crate::protocol::idl::ros2::PointCloud2);
+        exchange_type!(crate::protocol::idl::ros2::PointField);
+        exchange_type!(crate::protocol::idl::ros2::PointStamped);
+        exchange_type!(crate::protocol::idl::ros2::Point);
+        exchange_type!(crate::protocol::idl::ros2::Pose2d);
+        exchange_type!(crate::protocol::idl::ros2::PoseStamped);
+        exchange_type!(crate::protocol::idl::ros2::PoseWithCovarianceStamped);
+        exchange_type!(crate::protocol::idl::ros2::PoseWithCovariance);
+        exchange_type!(crate::protocol::idl::ros2::Pose);
+        exchange_type!(crate::protocol::idl::ros2::QuaternionStamped);
+        exchange_type!(crate::protocol::idl::ros2::Quaternion);
+        exchange_type!(crate::protocol::idl::ros2::StringMsg);
+        exchange_type!(crate::protocol::idl::ros2::Time);
+        exchange_type!(crate::protocol::idl::ros2::TwistStamped);
+        exchange_type!(crate::protocol::idl::ros2::TwistWithCovarianceStamped);
+        exchange_type!(crate::protocol::idl::ros2::TwistWithCovariance);
+        exchange_type!(crate::protocol::idl::ros2::Twist);
+        exchange_type!(crate::protocol::idl::ros2::Vector3);
     }
     #[cfg(any(
         feature = "go2",
@@ -149,52 +152,52 @@ async fn exchange(factory: &ChannelFactory, token: &str, peer: bool) -> Vec<Clea
         feature = "g1"
     ))]
     {
-        exchange_type!(crate::idl::go2::AudioData);
-        exchange_type!(crate::idl::go2::BmsCmd);
-        exchange_type!(crate::idl::go2::BmsState);
-        exchange_type!(crate::idl::go2::ConfigChangeStatus);
-        exchange_type!(crate::idl::go2::Error);
-        exchange_type!(crate::idl::go2::Go2FrontVideoData);
-        exchange_type!(crate::idl::go2::HeightMap);
-        exchange_type!(crate::idl::go2::ImuState);
-        exchange_type!(crate::idl::go2::InterfaceConfig);
-        exchange_type!(crate::idl::go2::LidarState);
-        exchange_type!(crate::idl::go2::LowCmd);
-        exchange_type!(crate::idl::go2::LowState);
-        exchange_type!(crate::idl::go2::MotorCmd);
-        exchange_type!(crate::idl::go2::MotorCmds);
-        exchange_type!(crate::idl::go2::MotorState);
-        exchange_type!(crate::idl::go2::MotorStates);
-        exchange_type!(crate::idl::go2::PathPoint);
-        exchange_type!(crate::idl::go2::Req);
-        exchange_type!(crate::idl::go2::Res);
-        exchange_type!(crate::idl::go2::SportModeCmd);
-        exchange_type!(crate::idl::go2::SportModeState);
-        exchange_type!(crate::idl::go2::TimeSpec);
-        exchange_type!(crate::idl::go2::UwbState);
-        exchange_type!(crate::idl::go2::UwbSwitch);
-        exchange_type!(crate::idl::go2::VoxelMapCompressed);
-        exchange_type!(crate::idl::go2::WirelessController);
+        exchange_type!(crate::protocol::idl::go2::AudioData);
+        exchange_type!(crate::protocol::idl::go2::BmsCmd);
+        exchange_type!(crate::protocol::idl::go2::BmsState);
+        exchange_type!(crate::protocol::idl::go2::ConfigChangeStatus);
+        exchange_type!(crate::protocol::idl::go2::Error);
+        exchange_type!(crate::protocol::idl::go2::Go2FrontVideoData);
+        exchange_type!(crate::protocol::idl::go2::HeightMap);
+        exchange_type!(crate::protocol::idl::go2::ImuState);
+        exchange_type!(crate::protocol::idl::go2::InterfaceConfig);
+        exchange_type!(crate::protocol::idl::go2::LidarState);
+        exchange_type!(crate::protocol::idl::go2::LowCmd);
+        exchange_type!(crate::protocol::idl::go2::LowState);
+        exchange_type!(crate::protocol::idl::go2::MotorCmd);
+        exchange_type!(crate::protocol::idl::go2::MotorCmds);
+        exchange_type!(crate::protocol::idl::go2::MotorState);
+        exchange_type!(crate::protocol::idl::go2::MotorStates);
+        exchange_type!(crate::protocol::idl::go2::PathPoint);
+        exchange_type!(crate::protocol::idl::go2::Req);
+        exchange_type!(crate::protocol::idl::go2::Res);
+        exchange_type!(crate::protocol::idl::go2::SportModeCmd);
+        exchange_type!(crate::protocol::idl::go2::SportModeState);
+        exchange_type!(crate::protocol::idl::go2::TimeSpec);
+        exchange_type!(crate::protocol::idl::go2::UwbState);
+        exchange_type!(crate::protocol::idl::go2::UwbSwitch);
+        exchange_type!(crate::protocol::idl::go2::VoxelMapCompressed);
+        exchange_type!(crate::protocol::idl::go2::WirelessController);
     }
     #[cfg(any(feature = "g1", feature = "h1", feature = "h2", feature = "r1"))]
     {
-        exchange_type!(crate::idl::hg::AgvBmsState);
-        exchange_type!(crate::idl::hg::BmsCmd);
-        exchange_type!(crate::idl::hg::BmsState);
-        exchange_type!(crate::idl::hg::HandCmd);
-        exchange_type!(crate::idl::hg::HandState);
-        exchange_type!(crate::idl::hg::ImuState);
-        exchange_type!(crate::idl::hg::LowCmd);
-        exchange_type!(crate::idl::hg::LowState);
-        exchange_type!(crate::idl::hg::MainBoardState);
-        exchange_type!(crate::idl::hg::MotorCmd);
-        exchange_type!(crate::idl::hg::MotorState);
-        exchange_type!(crate::idl::hg::PressSensorState);
-        exchange_type!(crate::idl::hg::SportModeState);
+        exchange_type!(crate::protocol::idl::hg::AgvBmsState);
+        exchange_type!(crate::protocol::idl::hg::BmsCmd);
+        exchange_type!(crate::protocol::idl::hg::BmsState);
+        exchange_type!(crate::protocol::idl::hg::HandCmd);
+        exchange_type!(crate::protocol::idl::hg::HandState);
+        exchange_type!(crate::protocol::idl::hg::ImuState);
+        exchange_type!(crate::protocol::idl::hg::LowCmd);
+        exchange_type!(crate::protocol::idl::hg::LowState);
+        exchange_type!(crate::protocol::idl::hg::MainBoardState);
+        exchange_type!(crate::protocol::idl::hg::MotorCmd);
+        exchange_type!(crate::protocol::idl::hg::MotorState);
+        exchange_type!(crate::protocol::idl::hg::PressSensorState);
+        exchange_type!(crate::protocol::idl::hg::SportModeState);
     }
     #[cfg(any(feature = "g1", feature = "h1", feature = "h2", feature = "r1"))]
     {
-        exchange_type!(crate::idl::hg_doubleimu::DoubleImuState);
+        exchange_type!(crate::protocol::idl::hg_doubleimu::DoubleImuState);
     }
     cleanup
 }

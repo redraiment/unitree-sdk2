@@ -1,0 +1,390 @@
+//! 使用类型化参数及异步 RPC 传输的设备客户端。
+//!
+//! 启用设备特性以编译相应客户端。默认传输为 [`RpcClient`]；
+//! [`ClientTransport`] 也支持确定性测试和自定义传输，且不改变设备协议行为。
+
+use crate::Result;
+use crate::protocol::rpc::RpcClient;
+use std::future::Future;
+
+#[cfg(feature = "a2")]
+pub mod a2;
+#[cfg(feature = "as2")]
+pub mod as2;
+#[cfg(feature = "b2")]
+pub mod b2;
+#[cfg(feature = "g1")]
+pub mod g1;
+#[cfg(feature = "go2")]
+pub mod go2;
+#[cfg(feature = "h1")]
+pub mod h1;
+#[cfg(feature = "h2")]
+pub mod h2;
+pub mod low_level;
+#[cfg(feature = "r1")]
+pub mod r1;
+pub mod service;
+
+/// 转换状态码为错误之前的 RPC 状态及文本载荷。
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CallResponse {
+    pub status: i32,
+    pub data: String,
+}
+
+#[cfg(any(test, feature = "h1", feature = "a2", feature = "as2"))]
+impl CallResponse {
+    fn into_result(self) -> Result<String> {
+        if self.status == 0 {
+            Ok(self.data)
+        } else {
+            Err(crate::Error::Remote(self.status))
+        }
+    }
+}
+
+/// 高层客户端所需的传输操作。
+///
+/// `call` 将非零 SDK 状态码转换为错误。`call_with_status` 保留状态与载荷，
+/// 供先解析响应再检查状态的 C++ 客户端使用。
+pub trait ClientTransport: Send + Sync {
+    fn call_with_status(
+        &self,
+        api_id: i32,
+        parameter: String,
+    ) -> impl Future<Output = Result<CallResponse>> + Send;
+    fn call(&self, api_id: i32, parameter: String) -> impl Future<Output = Result<String>> + Send;
+    fn notify(&self, api_id: i32, parameter: String) -> impl Future<Output = Result<()>> + Send;
+    fn call_binary(
+        &self,
+        api_id: i32,
+        parameter: String,
+        binary: Vec<u8>,
+    ) -> impl Future<Output = Result<Vec<u8>>> + Send;
+    fn call_with_binary(
+        &self,
+        api_id: i32,
+        parameter: String,
+        binary: Vec<u8>,
+    ) -> impl Future<Output = Result<String>> + Send;
+    fn notify_with_binary(
+        &self,
+        api_id: i32,
+        parameter: String,
+        binary: Vec<u8>,
+    ) -> impl Future<Output = Result<()>> + Send;
+}
+
+impl ClientTransport for RpcClient {
+    async fn call_with_status(&self, api_id: i32, parameter: String) -> Result<CallResponse> {
+        let response = self.request_raw(api_id, parameter, Vec::new()).await?;
+        Ok(CallResponse {
+            status: response.header.status.code,
+            data: response.data,
+        })
+    }
+    async fn call(&self, api_id: i32, parameter: String) -> Result<String> {
+        RpcClient::call(self, api_id, parameter).await
+    }
+    async fn notify(&self, api_id: i32, parameter: String) -> Result<()> {
+        RpcClient::notify(self, api_id, parameter).await
+    }
+    async fn call_binary(
+        &self,
+        api_id: i32,
+        parameter: String,
+        binary: Vec<u8>,
+    ) -> Result<Vec<u8>> {
+        RpcClient::call_binary(self, api_id, parameter, binary).await
+    }
+    async fn call_with_binary(
+        &self,
+        api_id: i32,
+        parameter: String,
+        binary: Vec<u8>,
+    ) -> Result<String> {
+        RpcClient::call_with_binary(self, api_id, parameter, binary).await
+    }
+    async fn notify_with_binary(
+        &self,
+        api_id: i32,
+        parameter: String,
+        binary: Vec<u8>,
+    ) -> Result<()> {
+        RpcClient::notify_with_binary(self, api_id, parameter, binary).await
+    }
+}
+
+// 即使 Call 返回错误，H1 查询方法及 A2/AS2 状态查询仍会解码。
+// C++ 在传输失败时保留空输出字符串，因此必须先解析该空字符串，
+// 再决定返回哪一个错误。
+#[cfg(any(feature = "h1", feature = "a2", feature = "as2"))]
+fn parse_unconditional_response<T>(
+    response: Result<CallResponse>,
+    parse: impl FnOnce(&str) -> Result<T>,
+) -> Result<T> {
+    let data = response
+        .as_ref()
+        .map(|response| response.data.as_str())
+        .unwrap_or("");
+    let parsed = parse(data)?;
+    response?.into_result()?;
+    Ok(parsed)
+}
+
+// Serde 派生的结构体可能接受 JSON 数组作为按位置排列的字段；
+// C++ Jsonize 在调用字段解码器前始终要求输入为 JSON 对象。
+fn response_object<T: serde::de::DeserializeOwned>(response: &str) -> Result<T> {
+    let fields: serde_json::Map<String, serde_json::Value> = serde_json::from_str(response)?;
+    Ok(serde_json::from_value(serde_json::Value::Object(fields))?)
+}
+
+#[cfg(any(feature = "go2", feature = "b2"))]
+fn response_object_field<T: serde::de::DeserializeOwned>(response: &str, key: &str) -> Result<T> {
+    let fields: serde_json::Map<String, serde_json::Value> = response_field(response, key)?;
+    Ok(serde_json::from_value(serde_json::Value::Object(fields))?)
+}
+
+fn response_field<T: serde::de::DeserializeOwned>(response: &str, key: &str) -> Result<T> {
+    let mut response: serde_json::Map<String, serde_json::Value> = serde_json::from_str(response)?;
+    Ok(serde_json::from_value(
+        response
+            .get_mut(key)
+            .map(serde_json::Value::take)
+            .unwrap_or_default(),
+    )?)
+}
+
+#[cfg(any(
+    feature = "go2",
+    feature = "b2",
+    feature = "a2",
+    feature = "as2",
+    feature = "g1",
+    feature = "h1",
+    feature = "h2",
+    feature = "r1"
+))]
+fn response_cpp_i32_field(response: &str, key: &str) -> Result<i32> {
+    #[derive(serde::Deserialize)]
+    struct Integer(#[serde(deserialize_with = "crate::runtime::codec::deserialize_cpp_i32")] i32);
+    Ok(response_field::<Integer>(response, key)?.0)
+}
+
+fn response_cpp_bool_field(response: &str, key: &str) -> Result<bool> {
+    #[derive(serde::Deserialize)]
+    struct Boolean(#[serde(deserialize_with = "crate::runtime::codec::deserialize_cpp_bool")] bool);
+    Ok(response_field::<Boolean>(response, key)?.0)
+}
+
+#[cfg(test)]
+pub(crate) mod test_support {
+    use super::CallResponse;
+    use super::ClientTransport;
+    use crate::Result;
+    use std::collections::VecDeque;
+    use std::sync::Arc;
+    use tokio::sync::Mutex;
+
+    #[derive(Debug)]
+    pub struct RecordedRequest {
+        pub api_id: i32,
+        pub parameter: String,
+        pub binary: Vec<u8>,
+        pub no_reply: bool,
+        pub binary_response: bool,
+    }
+
+    #[derive(Default)]
+    struct State {
+        requests: VecDeque<RecordedRequest>,
+        responses: VecDeque<Result<CallResponse>>,
+        binary_responses: VecDeque<Vec<u8>>,
+    }
+
+    #[derive(Clone, Default)]
+    pub struct MockTransport(Arc<Mutex<State>>);
+
+    impl MockTransport {
+        pub async fn respond(&self, response: Result<String>) {
+            self.0
+                .lock()
+                .await
+                .responses
+                .push_back(response.map(|data| CallResponse { status: 0, data }));
+        }
+        pub async fn respond_with_status(&self, status: i32, data: impl Into<String>) {
+            self.0.lock().await.responses.push_back(Ok(CallResponse {
+                status,
+                data: data.into(),
+            }));
+        }
+        #[cfg(any(feature = "go2", feature = "b2"))]
+        pub async fn respond_binary(&self, response: Vec<u8>) {
+            self.0.lock().await.binary_responses.push_back(response);
+        }
+        #[cfg(feature = "b2")]
+        pub async fn len(&self) -> usize {
+            self.0.lock().await.requests.len()
+        }
+        pub async fn pop(&self) -> RecordedRequest {
+            self.0
+                .lock()
+                .await
+                .requests
+                .pop_front()
+                .expect("request recorded")
+        }
+        pub async fn assert_request(
+            &self,
+            api_id: i32,
+            parameter: Option<serde_json::Value>,
+            no_reply: bool,
+        ) {
+            let request = self.pop().await;
+            assert_eq!(request.api_id, api_id);
+            assert_eq!(request.no_reply, no_reply);
+            assert!(request.binary.is_empty());
+            assert!(!request.binary_response);
+            if let Some(expected) = parameter {
+                assert_eq!(
+                    serde_json::from_str::<serde_json::Value>(&request.parameter).unwrap(),
+                    expected
+                );
+            } else {
+                assert!(
+                    request.parameter.is_empty(),
+                    "expected empty C++ parameter, got {:?}",
+                    request.parameter
+                );
+            }
+        }
+        async fn record(
+            &self,
+            api_id: i32,
+            parameter: String,
+            binary: Vec<u8>,
+            no_reply: bool,
+            binary_response: bool,
+        ) -> Result<CallResponse> {
+            let mut state = self.0.lock().await;
+            state.requests.push_back(RecordedRequest {
+                api_id,
+                parameter,
+                binary,
+                no_reply,
+                binary_response,
+            });
+            state
+                .responses
+                .pop_front()
+                .unwrap_or_else(|| Ok(CallResponse::default()))
+        }
+    }
+    impl ClientTransport for MockTransport {
+        async fn call_with_status(&self, api_id: i32, parameter: String) -> Result<CallResponse> {
+            self.record(api_id, parameter, Vec::new(), false, false)
+                .await
+        }
+        async fn call(&self, api_id: i32, parameter: String) -> Result<String> {
+            self.record(api_id, parameter, Vec::new(), false, false)
+                .await?
+                .into_result()
+        }
+        async fn notify(&self, api_id: i32, parameter: String) -> Result<()> {
+            self.record(api_id, parameter, Vec::new(), true, false)
+                .await?
+                .into_result()
+                .map(|_| ())
+        }
+        async fn call_binary(
+            &self,
+            api_id: i32,
+            parameter: String,
+            binary: Vec<u8>,
+        ) -> Result<Vec<u8>> {
+            self.record(api_id, parameter, binary, false, true)
+                .await?
+                .into_result()?;
+            Ok(self
+                .0
+                .lock()
+                .await
+                .binary_responses
+                .pop_front()
+                .unwrap_or_default())
+        }
+        async fn call_with_binary(
+            &self,
+            api_id: i32,
+            parameter: String,
+            binary: Vec<u8>,
+        ) -> Result<String> {
+            self.record(api_id, parameter, binary, false, false)
+                .await?
+                .into_result()
+        }
+        async fn notify_with_binary(
+            &self,
+            api_id: i32,
+            parameter: String,
+            binary: Vec<u8>,
+        ) -> Result<()> {
+            self.record(api_id, parameter, binary, true, false)
+                .await?
+                .into_result()
+                .map(|_| ())
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::CallResponse;
+    use super::ClientTransport;
+    use super::response_field;
+    use super::test_support;
+
+    #[test]
+    fn malformed_and_wrongly_typed_response_fields_are_errors() {
+        assert!(response_field::<i32>("broken", "data").is_err());
+        assert!(response_field::<i32>(r#"{"data":"1"}"#, "data").is_err());
+        assert!(response_field::<i32>("{}", "data").is_err());
+        assert_eq!(
+            response_field::<i32>(r#"{"data":1,"extra":true}"#, "data").unwrap(),
+            1
+        );
+    }
+
+    #[tokio::test]
+    async fn transport_exposes_raw_status_only_when_requested() {
+        let transport = test_support::MockTransport::default();
+        transport.respond_with_status(7, "payload").await;
+        assert_eq!(
+            transport
+                .call_with_status(1001, String::new())
+                .await
+                .unwrap(),
+            CallResponse {
+                status: 7,
+                data: "payload".into()
+            }
+        );
+        transport.respond_with_status(7, "payload").await;
+        assert!(matches!(
+            transport.call(1001, String::new()).await,
+            Err(crate::Error::Remote(7))
+        ));
+    }
+}
+
+/// B2-W 使用上游 SDK 提供的 B2 服务契约。
+#[cfg(feature = "b2w")]
+pub use b2 as b2w;
+/// G1-D 使用上游 SDK 提供的 G1 服务契约。
+#[cfg(feature = "g1d")]
+pub use g1 as g1d;
+/// Go2-W 使用上游 SDK 提供的 Go2 服务契约。
+#[cfg(feature = "go2w")]
+pub use go2 as go2w;
