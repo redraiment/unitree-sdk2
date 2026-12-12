@@ -1,8 +1,73 @@
 //! 通道参与者和端点的不可变 QoS 设置。
 
-use super::{DdsError, DdsResult};
-use cyclonedds_rust_sys::*;
-use std::{ffi::CString, ptr::NonNull, sync::Arc};
+use super::TransportError;
+use super::TransportResult;
+use cyclonedds_rust_sys::DDS_DATA_REPRESENTATION_XCDR1;
+use cyclonedds_rust_sys::DDS_DATA_REPRESENTATION_XCDR2;
+use cyclonedds_rust_sys::DDS_DATA_REPRESENTATION_XML;
+use cyclonedds_rust_sys::dds_copy_qos;
+use cyclonedds_rust_sys::dds_create_qos;
+use cyclonedds_rust_sys::dds_data_representation_id_t;
+use cyclonedds_rust_sys::dds_delete_qos;
+use cyclonedds_rust_sys::dds_destination_order_kind_DDS_DESTINATIONORDER_BY_RECEPTION_TIMESTAMP;
+use cyclonedds_rust_sys::dds_destination_order_kind_DDS_DESTINATIONORDER_BY_SOURCE_TIMESTAMP;
+use cyclonedds_rust_sys::dds_durability_kind_DDS_DURABILITY_PERSISTENT;
+use cyclonedds_rust_sys::dds_durability_kind_DDS_DURABILITY_TRANSIENT;
+use cyclonedds_rust_sys::dds_durability_kind_DDS_DURABILITY_TRANSIENT_LOCAL;
+use cyclonedds_rust_sys::dds_durability_kind_DDS_DURABILITY_VOLATILE;
+use cyclonedds_rust_sys::dds_history_kind_DDS_HISTORY_KEEP_ALL;
+use cyclonedds_rust_sys::dds_history_kind_DDS_HISTORY_KEEP_LAST;
+use cyclonedds_rust_sys::dds_ignorelocal_kind_DDS_IGNORELOCAL_NONE;
+use cyclonedds_rust_sys::dds_ignorelocal_kind_DDS_IGNORELOCAL_PARTICIPANT;
+use cyclonedds_rust_sys::dds_ignorelocal_kind_DDS_IGNORELOCAL_PROCESS;
+use cyclonedds_rust_sys::dds_liveliness_kind_DDS_LIVELINESS_AUTOMATIC;
+use cyclonedds_rust_sys::dds_liveliness_kind_DDS_LIVELINESS_MANUAL_BY_PARTICIPANT;
+use cyclonedds_rust_sys::dds_liveliness_kind_DDS_LIVELINESS_MANUAL_BY_TOPIC;
+use cyclonedds_rust_sys::dds_ownership_kind_DDS_OWNERSHIP_EXCLUSIVE;
+use cyclonedds_rust_sys::dds_ownership_kind_DDS_OWNERSHIP_SHARED;
+use cyclonedds_rust_sys::dds_presentation_access_scope_kind_DDS_PRESENTATION_GROUP;
+use cyclonedds_rust_sys::dds_presentation_access_scope_kind_DDS_PRESENTATION_INSTANCE;
+use cyclonedds_rust_sys::dds_presentation_access_scope_kind_DDS_PRESENTATION_TOPIC;
+use cyclonedds_rust_sys::dds_qos_equal;
+use cyclonedds_rust_sys::dds_qos_t;
+use cyclonedds_rust_sys::dds_qset_bprop_propagate;
+use cyclonedds_rust_sys::dds_qset_data_representation;
+use cyclonedds_rust_sys::dds_qset_deadline;
+use cyclonedds_rust_sys::dds_qset_destination_order;
+use cyclonedds_rust_sys::dds_qset_durability;
+use cyclonedds_rust_sys::dds_qset_durability_service;
+use cyclonedds_rust_sys::dds_qset_entity_name;
+use cyclonedds_rust_sys::dds_qset_groupdata;
+use cyclonedds_rust_sys::dds_qset_history;
+use cyclonedds_rust_sys::dds_qset_ignorelocal;
+use cyclonedds_rust_sys::dds_qset_latency_budget;
+use cyclonedds_rust_sys::dds_qset_lifespan;
+use cyclonedds_rust_sys::dds_qset_liveliness;
+use cyclonedds_rust_sys::dds_qset_ownership;
+use cyclonedds_rust_sys::dds_qset_ownership_strength;
+use cyclonedds_rust_sys::dds_qset_partition1;
+use cyclonedds_rust_sys::dds_qset_presentation;
+use cyclonedds_rust_sys::dds_qset_prop_propagate;
+use cyclonedds_rust_sys::dds_qset_psmx_instances;
+use cyclonedds_rust_sys::dds_qset_reader_data_lifecycle;
+use cyclonedds_rust_sys::dds_qset_reliability;
+use cyclonedds_rust_sys::dds_qset_resource_limits;
+use cyclonedds_rust_sys::dds_qset_time_based_filter;
+use cyclonedds_rust_sys::dds_qset_topicdata;
+use cyclonedds_rust_sys::dds_qset_transport_priority;
+use cyclonedds_rust_sys::dds_qset_type_consistency;
+use cyclonedds_rust_sys::dds_qset_userdata;
+use cyclonedds_rust_sys::dds_qset_writer_batching;
+use cyclonedds_rust_sys::dds_qset_writer_data_lifecycle;
+use cyclonedds_rust_sys::dds_qunset_bprop;
+use cyclonedds_rust_sys::dds_qunset_prop;
+use cyclonedds_rust_sys::dds_reliability_kind_DDS_RELIABILITY_BEST_EFFORT;
+use cyclonedds_rust_sys::dds_reliability_kind_DDS_RELIABILITY_RELIABLE;
+use cyclonedds_rust_sys::dds_type_consistency_kind_DDS_TYPE_CONSISTENCY_ALLOW_TYPE_COERCION;
+use cyclonedds_rust_sys::dds_type_consistency_kind_DDS_TYPE_CONSISTENCY_DISALLOW_TYPE_COERCION;
+use std::ffi::CString;
+use std::ptr::NonNull;
+use std::sync::Arc;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reliability {
@@ -98,7 +163,7 @@ impl Qos {
         QosBuilder::default()
     }
 
-    pub fn create() -> DdsResult<Self> {
+    pub fn create() -> TransportResult<Self> {
         Self::builder().build()
     }
 
@@ -110,10 +175,10 @@ impl Qos {
         unsafe { dds_qos_equal(self.as_ptr(), other.as_ptr()) }
     }
 
-    fn as_mut_ptr(&mut self) -> DdsResult<*mut dds_qos_t> {
+    fn as_mut_ptr(&mut self) -> TransportResult<*mut dds_qos_t> {
         if Arc::get_mut(&mut self.inner).is_none() {
             let pointer =
-                NonNull::new(unsafe { dds_create_qos() }).ok_or(DdsError::OutOfResources)?;
+                NonNull::new(unsafe { dds_create_qos() }).ok_or(TransportError::OutOfResources)?;
             let owned = QosInner(pointer);
             super::error::check(unsafe { dds_copy_qos(pointer.as_ptr(), self.as_ptr()) })?;
             self.inner = Arc::new(owned);
@@ -121,7 +186,7 @@ impl Qos {
         Ok(self.inner.0.as_ptr())
     }
 
-    pub fn set_property(&mut self, name: &str, value: &str) -> DdsResult<()> {
+    pub fn set_property(&mut self, name: &str, value: &str) -> TransportResult<()> {
         self.set_property_propagate(name, value, false)
     }
 
@@ -130,7 +195,7 @@ impl Qos {
         name: &str,
         value: &str,
         propagate: bool,
-    ) -> DdsResult<()> {
+    ) -> TransportResult<()> {
         let name = c_string(name.into())?;
         let value = c_string(value.into())?;
         unsafe {
@@ -139,13 +204,13 @@ impl Qos {
         Ok(())
     }
 
-    pub fn unset_property(&mut self, name: &str) -> DdsResult<()> {
+    pub fn unset_property(&mut self, name: &str) -> TransportResult<()> {
         let name = c_string(name.into())?;
         unsafe { dds_qunset_prop(self.as_mut_ptr()?, name.as_ptr()) };
         Ok(())
     }
 
-    pub fn set_binary_property(&mut self, name: &str, value: &[u8]) -> DdsResult<()> {
+    pub fn set_binary_property(&mut self, name: &str, value: &[u8]) -> TransportResult<()> {
         self.set_binary_property_propagate(name, value, false)
     }
 
@@ -154,7 +219,7 @@ impl Qos {
         name: &str,
         value: &[u8],
         propagate: bool,
-    ) -> DdsResult<()> {
+    ) -> TransportResult<()> {
         let name = c_string(name.into())?;
         unsafe {
             dds_qset_bprop_propagate(
@@ -168,7 +233,7 @@ impl Qos {
         Ok(())
     }
 
-    pub fn unset_binary_property(&mut self, name: &str) -> DdsResult<()> {
+    pub fn unset_binary_property(&mut self, name: &str) -> TransportResult<()> {
         let name = c_string(name.into())?;
         unsafe { dds_qunset_bprop(self.as_mut_ptr()?, name.as_ptr()) };
         Ok(())
@@ -348,8 +413,9 @@ impl QosBuilder {
         self
     }
 
-    pub fn build(self) -> DdsResult<Qos> {
-        let pointer = NonNull::new(unsafe { dds_create_qos() }).ok_or(DdsError::OutOfResources)?;
+    pub fn build(self) -> TransportResult<Qos> {
+        let pointer =
+            NonNull::new(unsafe { dds_create_qos() }).ok_or(TransportError::OutOfResources)?;
         // 在任何可能失败的字符串转换前建立资源所有者。
         let inner = QosInner(pointer);
         let pointer = pointer.as_ptr();
@@ -533,7 +599,7 @@ impl QosBuilder {
                 let names = values
                     .into_iter()
                     .map(c_string)
-                    .collect::<DdsResult<Vec<_>>>()?;
+                    .collect::<TransportResult<Vec<_>>>()?;
                 let mut pointers: Vec<_> = names.iter().map(|name| name.as_ptr()).collect();
                 dds_qset_psmx_instances(pointer, pointers.len() as u32, pointers.as_mut_ptr());
             }
@@ -559,7 +625,7 @@ impl QosBuilder {
     }
 }
 
-fn c_string(value: String) -> DdsResult<CString> {
+fn c_string(value: String) -> TransportResult<CString> {
     CString::new(value)
-        .map_err(|_| DdsError::BadParameter("QoS string contains a null byte".into()))
+        .map_err(|_| TransportError::BadParameter("QoS string contains a null byte".into()))
 }

@@ -1,9 +1,24 @@
 //! 在单个 Tokio 工作线程上测试原生阻塞操作与转换任务。
 
-use super::*;
-use crate::dds::{DdsError, DdsResult, Reliability, WriteArena};
-use crate::idl::ros2::StringMsg;
+use super::ChannelPublisher;
+use super::ChannelQos;
+use super::test_support;
+use crate::Error;
+use crate::protocol::idl::ros2::StringMsg;
+use crate::transport::DdsType;
+use crate::transport::Qos;
+use crate::transport::Reliability;
+use crate::transport::TransportError;
+use crate::transport::TransportResult;
+use crate::transport::WriteArena;
+use std::future::Future;
+use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering;
+use std::time::Duration;
+use std::time::Instant;
+use tokio::sync::Notify;
+use tokio::sync::watch;
 
 const BLOCKING_TIME: Duration = Duration::from_millis(300);
 const MIN_BLOCKING_TIME: Duration = Duration::from_millis(250);
@@ -126,7 +141,7 @@ async fn reliable_native_write_timeout_does_not_stall_the_tokio_worker() {
     }))
     .await;
     assert!(
-        matches!(result, Err(Error::Dds(DdsError::Timeout))),
+        matches!(result, Err(Error::Transport(TransportError::Timeout))),
         "expected native reliable-write timeout, got {result:?}"
     );
     assert_worker_progress("native reliable-write timeout", elapsed, scheduling);
@@ -158,11 +173,11 @@ unsafe impl DdsType for SlowString {
     fn type_metadata_blobs() -> Option<(&'static [u8], &'static [u8])> {
         StringMsg::type_metadata_blobs()
     }
-    fn to_native(&self, arena: &mut WriteArena) -> DdsResult<Self::Native> {
+    fn to_native(&self, arena: &mut WriteArena) -> TransportResult<Self::Native> {
         std::thread::sleep(BLOCKING_TIME);
         self.0.to_native(arena)
     }
-    unsafe fn from_native(native: &Self::Native) -> DdsResult<Self> {
+    unsafe fn from_native(native: &Self::Native) -> TransportResult<Self> {
         READ_CONVERSIONS.fetch_add(1, Ordering::SeqCst);
         READ_STARTED.notify_one();
         // 取消第一次 recv() 时，保持原生借用有效。

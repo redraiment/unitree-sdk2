@@ -1,20 +1,35 @@
-use super::*;
-use crate::{channel::ChannelQos, idl::api::Request, idl::ros2::StringMsg};
-use std::{
-    ffi::CString,
-    sync::{
-        Arc,
-        atomic::{AtomicUsize, Ordering},
-    },
-    time::{Duration, Instant},
-};
+use super::CdrDeserializer;
+use super::CdrEncoding;
+use super::CdrSerializer;
+use super::DataReader;
+use super::DataWriter;
+use super::DdsField;
+use super::DdsType;
+use super::DomainParticipant;
+use super::History;
+use super::Listener;
+use super::PresentationAccessScope;
+use super::Publisher;
+use super::Qos;
+use super::Subscriber;
+use super::TransportError;
+use super::WriteArena;
+use crate::protocol::idl::api::Request;
+use crate::protocol::idl::ros2::StringMsg;
+use crate::transport::ChannelQos;
+use std::ffi::CString;
+use std::sync::Arc;
+use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering;
+use std::time::Duration;
+use std::time::Instant;
 
 #[test]
 fn strings_preserve_nul_rejection_and_lossy_incoming_utf8() {
     let mut arena = WriteArena::new();
     assert!(matches!(
         "before\0after".to_owned().to_field(&mut arena),
-        Err(DdsError::BadParameter(_))
+        Err(TransportError::BadParameter(_))
     ));
     let text = CString::new(vec![b'a', 0xff, b'b', 0xe4, 0xb8, 0xad]).unwrap();
     let native = text.as_ptr().cast_mut();
@@ -37,9 +52,8 @@ fn native_boolean_bytes_are_converted_without_constructing_invalid_rust_bools() 
 
 #[test]
 fn reliable_builder_retains_the_previous_one_second_blocking_timeout() {
-    use cyclonedds_rust_sys::{
-        dds_qget_reliability, dds_reliability_kind_DDS_RELIABILITY_RELIABLE,
-    };
+    use cyclonedds_rust_sys::dds_qget_reliability;
+    use cyclonedds_rust_sys::dds_reliability_kind_DDS_RELIABILITY_RELIABLE;
     let unspecified = Qos::create().unwrap();
     let mut kind = 0;
     let mut timeout = 0;
@@ -170,7 +184,8 @@ fn native_cdr_rejects_truncated_strings_and_unexpected_trailing_bytes() {
 
 #[test]
 fn nested_native_buffers_are_owned_after_arena_and_original_are_dropped() {
-    use crate::idl::ros2::{PointCloud2, PointField};
+    use crate::protocol::idl::ros2::PointCloud2;
+    use crate::protocol::idl::ros2::PointField;
     let expected = PointCloud2 {
         fields: vec![
             PointField {
@@ -203,7 +218,7 @@ fn nested_native_buffers_are_owned_after_arena_and_original_are_dropped() {
 fn require_loopback() {
     assert_eq!(
         std::env::var("CYCLONEDDS_URI").unwrap_or_default().trim(),
-        include_str!("../../config/cyclonedds-loopback.xml").trim(),
+        include_str!("../../../config/cyclonedds-loopback.xml").trim(),
         "native DDS tests require the repository loopback configuration"
     );
 }
@@ -306,7 +321,7 @@ async fn transient_local_history_reaches_late_joiner_and_records_initial_arrival
             builder = builder.durability_service(History::KeepLast(2), -1, -1, -1);
         }
         let qos = builder.build().unwrap();
-        let factory = crate::channel::test_support::factory(
+        let factory = crate::transport::test_support::factory(
             228,
             ChannelQos {
                 writer: Some(qos.clone()),
@@ -352,7 +367,7 @@ async fn transient_local_history_reaches_late_joiner_and_records_initial_arrival
 
 #[tokio::test]
 async fn rejected_nul_write_does_not_break_a_later_large_binary_transfer() {
-    let factory = crate::channel::test_support::factory(
+    let factory = crate::transport::test_support::factory(
         229,
         ChannelQos {
             reader: Some(Qos::builder().reliable().build().unwrap()),
@@ -371,7 +386,7 @@ async fn rejected_nul_write_does_not_break_a_later_large_binary_transfer() {
                 ..Default::default()
             })
             .await,
-        Err(crate::Error::Dds(DdsError::BadParameter(_)))
+        Err(crate::Error::Transport(TransportError::BadParameter(_)))
     ));
     assert!(
         tokio::time::timeout(Duration::from_millis(20), reader.recv())

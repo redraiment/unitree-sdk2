@@ -3,13 +3,16 @@
 //! Rust 值不会直接跨越 FFI 边界。生成的 C 布局值在一次原生写入期间，
 //! 从写入内存区借用字符串和序列。
 
-use super::{DdsError, DdsResult};
+use super::TransportError;
+use super::TransportResult;
 use cyclonedds_rust_sys as sys;
-use std::{
-    any::Any,
-    ffi::{CStr, CString, c_char},
-    mem, ptr, slice,
-};
+use std::any::Any;
+use std::ffi::CStr;
+use std::ffi::CString;
+use std::ffi::c_char;
+use std::mem;
+use std::ptr;
+use std::slice;
 
 /// 具有 CycloneDDS C 表示及无键描述符的消息。
 ///
@@ -27,13 +30,13 @@ pub unsafe trait DdsType: Sized + Send + 'static {
     fn type_metadata_blobs() -> Option<(&'static [u8], &'static [u8])> {
         None
     }
-    fn to_native(&self, arena: &mut WriteArena) -> DdsResult<Self::Native>;
+    fn to_native(&self, arena: &mut WriteArena) -> TransportResult<Self::Native>;
     /// # Safety
     ///
     /// 安全性要求：
     /// 在本次调用期间，所有原生指针必须指向有效且正确对齐的 DDS 数据。
     /// 返回值不得借用这些数据。
-    unsafe fn from_native(native: &Self::Native) -> DdsResult<Self>;
+    unsafe fn from_native(native: &Self::Native) -> TransportResult<Self>;
 }
 
 /// 持有单个原生样本引用的临时分配。
@@ -47,18 +50,18 @@ impl WriteArena {
         Self::default()
     }
 
-    fn string(&mut self, value: &str) -> DdsResult<*mut c_char> {
+    fn string(&mut self, value: &str) -> TransportResult<*mut c_char> {
         let value = CString::new(value).map_err(|_| {
-            DdsError::BadParameter("DDS strings cannot contain interior NUL bytes".into())
+            TransportError::BadParameter("DDS strings cannot contain interior NUL bytes".into())
         })?;
         let pointer = value.as_ptr().cast_mut();
         self.values.push(Box::new(value));
         Ok(pointer)
     }
 
-    fn sequence<T: 'static>(&mut self, mut values: Vec<T>) -> DdsResult<NativeSequence<T>> {
+    fn sequence<T: 'static>(&mut self, mut values: Vec<T>) -> TransportResult<NativeSequence<T>> {
         let length = u32::try_from(values.len()).map_err(|_| {
-            DdsError::BadParameter("DDS sequence exceeds the u32 length limit".into())
+            TransportError::BadParameter("DDS sequence exceeds the u32 length limit".into())
         })?;
         let pointer = if values.is_empty() {
             ptr::null_mut()
@@ -101,12 +104,12 @@ pub enum FieldKind {
 pub unsafe trait DdsField: Sized {
     type Native: 'static;
     fn kind() -> FieldKind;
-    fn to_field(&self, arena: &mut WriteArena) -> DdsResult<Self::Native>;
+    fn to_field(&self, arena: &mut WriteArena) -> TransportResult<Self::Native>;
     /// # Safety
     ///
     /// 安全性要求：
     /// 该值及其指向的全部分配必须是有效的 DDS 原生数据。
-    unsafe fn from_field(native: &Self::Native) -> DdsResult<Self>;
+    unsafe fn from_field(native: &Self::Native) -> TransportResult<Self>;
 }
 
 macro_rules! scalar_fields {
@@ -114,8 +117,8 @@ macro_rules! scalar_fields {
         unsafe impl DdsField for $ty {
             type Native = Self;
             fn kind() -> FieldKind { FieldKind::Scalar($code) }
-            fn to_field(&self, _: &mut WriteArena) -> DdsResult<Self> { Ok(*self) }
-            unsafe fn from_field(native: &Self) -> DdsResult<Self> { Ok(*native) }
+            fn to_field(&self, _: &mut WriteArena) -> TransportResult<Self> { Ok(*self) }
+            unsafe fn from_field(native: &Self) -> TransportResult<Self> { Ok(*native) }
         }
     )*};
 }
@@ -140,10 +143,10 @@ unsafe impl DdsField for bool {
     fn kind() -> FieldKind {
         FieldKind::Scalar(sys::dds_stream_typecode_primary_DDS_OP_TYPE_1BY)
     }
-    fn to_field(&self, _: &mut WriteArena) -> DdsResult<u8> {
+    fn to_field(&self, _: &mut WriteArena) -> TransportResult<u8> {
         Ok(u8::from(*self))
     }
-    unsafe fn from_field(native: &u8) -> DdsResult<Self> {
+    unsafe fn from_field(native: &u8) -> TransportResult<Self> {
         Ok(*native != 0)
     }
 }
@@ -153,10 +156,10 @@ unsafe impl DdsField for String {
     fn kind() -> FieldKind {
         FieldKind::Scalar(sys::dds_stream_typecode_primary_DDS_OP_TYPE_STR)
     }
-    fn to_field(&self, arena: &mut WriteArena) -> DdsResult<Self::Native> {
+    fn to_field(&self, arena: &mut WriteArena) -> TransportResult<Self::Native> {
         arena.string(self)
     }
-    unsafe fn from_field(native: &Self::Native) -> DdsResult<Self> {
+    unsafe fn from_field(native: &Self::Native) -> TransportResult<Self> {
         if native.is_null() {
             Ok(String::new())
         } else {
@@ -220,17 +223,17 @@ unsafe impl<T: DdsField> DdsField for Vec<T> {
     fn kind() -> FieldKind {
         FieldKind::Composite(collection_ops::<T>(None))
     }
-    fn to_field(&self, arena: &mut WriteArena) -> DdsResult<Self::Native> {
+    fn to_field(&self, arena: &mut WriteArena) -> TransportResult<Self::Native> {
         u32::try_from(self.len()).map_err(|_| {
-            DdsError::BadParameter("DDS sequence exceeds the u32 length limit".into())
+            TransportError::BadParameter("DDS sequence exceeds the u32 length limit".into())
         })?;
         let values = self
             .iter()
             .map(|item| item.to_field(arena))
-            .collect::<DdsResult<Vec<_>>>()?;
+            .collect::<TransportResult<Vec<_>>>()?;
         arena.sequence(values)
     }
-    unsafe fn from_field(native: &Self::Native) -> DdsResult<Self> {
+    unsafe fn from_field(native: &Self::Native) -> TransportResult<Self> {
         if native.length == 0 {
             return Ok(Vec::new());
         }
@@ -239,7 +242,9 @@ unsafe impl<T: DdsField> DdsField for Vec<T> {
             || !(native.buffer as usize).is_multiple_of(mem::align_of::<T::Native>())
             || count > isize::MAX as usize / mem::size_of::<T::Native>().max(1)
         {
-            return Err(DdsError::BadParameter("invalid native DDS sequence".into()));
+            return Err(TransportError::BadParameter(
+                "invalid native DDS sequence".into(),
+            ));
         }
         unsafe { slice::from_raw_parts(native.buffer, count) }
             .iter()
@@ -253,20 +258,20 @@ unsafe impl<T: DdsField, const N: usize> DdsField for [T; N] {
     fn kind() -> FieldKind {
         FieldKind::Composite(collection_ops::<T>(Some(N)))
     }
-    fn to_field(&self, arena: &mut WriteArena) -> DdsResult<Self::Native> {
+    fn to_field(&self, arena: &mut WriteArena) -> TransportResult<Self::Native> {
         let values = self
             .iter()
             .map(|item| item.to_field(arena))
-            .collect::<DdsResult<Vec<_>>>()?;
+            .collect::<TransportResult<Vec<_>>>()?;
         Ok(values
             .try_into()
             .unwrap_or_else(|_| unreachable!("array length is fixed")))
     }
-    unsafe fn from_field(native: &Self::Native) -> DdsResult<Self> {
+    unsafe fn from_field(native: &Self::Native) -> TransportResult<Self> {
         let values = native
             .iter()
             .map(|item| unsafe { T::from_field(item) })
-            .collect::<DdsResult<Vec<_>>>()?;
+            .collect::<TransportResult<Vec<_>>>()?;
         Ok(values
             .try_into()
             .unwrap_or_else(|_| unreachable!("array length is fixed")))
@@ -319,35 +324,35 @@ macro_rules! impl_dds_type {
     ($name:ident, $native:ident, $typename:expr, $info:expr, $map:expr, { $($field:ident: $ty:ty),* $(,)? }) => {
         #[doc(hidden)]
         #[repr(C)]
-        pub struct $native { $(pub $field: <$ty as $crate::dds::DdsField>::Native),* }
+        pub struct $native { $(pub $field: <$ty as $crate::transport::DdsField>::Native),* }
         // 安全性：生成的 C 布局字段及偏移量在转换与描述符构建时
         // 使用相同的 DdsField 实现。
-        unsafe impl $crate::dds::DdsType for $name {
+        unsafe impl $crate::transport::DdsType for $name {
             type Native = $native;
             fn type_name() -> &'static str { $typename }
             fn ops() -> Vec<u32> {
-                let mut ops = $crate::dds::OpsBuilder::default();
+                let mut ops = $crate::transport::OpsBuilder::default();
                 $(ops.field::<$ty>(std::mem::offset_of!($native, $field));)*
                 ops.finish()
             }
             fn type_metadata_blobs() -> Option<(&'static [u8], &'static [u8])> {
                 if ($info).is_empty() && ($map).is_empty() { None } else { Some(($info, $map)) }
             }
-            fn to_native(&self, arena: &mut $crate::dds::WriteArena) -> $crate::dds::DdsResult<Self::Native> {
-                Ok($native { $($field: <$ty as $crate::dds::DdsField>::to_field(&self.$field, arena)?),* })
+            fn to_native(&self, arena: &mut $crate::transport::WriteArena) -> $crate::transport::TransportResult<Self::Native> {
+                Ok($native { $($field: <$ty as $crate::transport::DdsField>::to_field(&self.$field, arena)?),* })
             }
-            unsafe fn from_native(native: &Self::Native) -> $crate::dds::DdsResult<Self> {
-                Ok(Self { $($field: unsafe { <$ty as $crate::dds::DdsField>::from_field(&native.$field)? }),* })
+            unsafe fn from_native(native: &Self::Native) -> $crate::transport::TransportResult<Self> {
+                Ok(Self { $($field: unsafe { <$ty as $crate::transport::DdsField>::from_field(&native.$field)? }),* })
             }
         }
-        unsafe impl $crate::dds::DdsField for $name {
+        unsafe impl $crate::transport::DdsField for $name {
             type Native = $native;
-            fn kind() -> $crate::dds::FieldKind { $crate::dds::FieldKind::Composite(<Self as $crate::dds::DdsType>::ops()) }
-            fn to_field(&self, arena: &mut $crate::dds::WriteArena) -> $crate::dds::DdsResult<Self::Native> {
-                <Self as $crate::dds::DdsType>::to_native(self, arena)
+            fn kind() -> $crate::transport::FieldKind { $crate::transport::FieldKind::Composite(<Self as $crate::transport::DdsType>::ops()) }
+            fn to_field(&self, arena: &mut $crate::transport::WriteArena) -> $crate::transport::TransportResult<Self::Native> {
+                <Self as $crate::transport::DdsType>::to_native(self, arena)
             }
-            unsafe fn from_field(native: &Self::Native) -> $crate::dds::DdsResult<Self> {
-                unsafe { <Self as $crate::dds::DdsType>::from_native(native) }
+            unsafe fn from_field(native: &Self::Native) -> $crate::transport::TransportResult<Self> {
+                unsafe { <Self as $crate::transport::DdsType>::from_native(native) }
             }
         }
     };
@@ -357,4 +362,8 @@ macro_rules! impl_dds_type {
 #[path = "serialization.rs"]
 mod serialization;
 #[cfg(test)]
-pub(crate) use serialization::{CdrDeserializer, CdrEncoding, CdrSerializer};
+pub(crate) use serialization::CdrDeserializer;
+#[cfg(test)]
+pub(crate) use serialization::CdrEncoding;
+#[cfg(test)]
+pub(crate) use serialization::CdrSerializer;

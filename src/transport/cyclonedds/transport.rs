@@ -1,17 +1,51 @@
 //! 异步通道实现使用的原生实体。
 
-use super::error::{check, check_entity};
-use super::{DdsError, DdsResult, DdsType, Qos, WriteArena};
-use cyclonedds_rust_sys::*;
-use std::{
-    ffi::{CString, c_void},
-    io::Write,
-    marker::PhantomData,
-    mem::{align_of, size_of},
-    panic::{AssertUnwindSafe, catch_unwind},
-    ptr::{self, NonNull},
-    sync::Arc,
-};
+use super::DdsType;
+use super::Qos;
+use super::TransportError;
+use super::TransportResult;
+use super::WriteArena;
+use super::error::check;
+use super::error::check_entity;
+use cyclonedds_rust_sys::DDS_TOPIC_XTYPES_METADATA;
+use cyclonedds_rust_sys::dds_create_listener;
+use cyclonedds_rust_sys::dds_create_participant;
+use cyclonedds_rust_sys::dds_create_publisher;
+use cyclonedds_rust_sys::dds_create_reader;
+use cyclonedds_rust_sys::dds_create_subscriber;
+use cyclonedds_rust_sys::dds_create_topic;
+use cyclonedds_rust_sys::dds_create_writer;
+use cyclonedds_rust_sys::dds_delete;
+use cyclonedds_rust_sys::dds_delete_listener;
+#[cfg(test)]
+use cyclonedds_rust_sys::dds_dispose;
+use cyclonedds_rust_sys::dds_entity_t;
+use cyclonedds_rust_sys::dds_listener_t;
+use cyclonedds_rust_sys::dds_lset_data_available_arg;
+use cyclonedds_rust_sys::dds_lset_publication_matched_arg;
+use cyclonedds_rust_sys::dds_publication_matched_status_t;
+use cyclonedds_rust_sys::dds_qos_t;
+use cyclonedds_rust_sys::dds_read_mask;
+use cyclonedds_rust_sys::dds_return_loan;
+use cyclonedds_rust_sys::dds_return_t;
+use cyclonedds_rust_sys::dds_sample_info_t;
+use cyclonedds_rust_sys::dds_take;
+use cyclonedds_rust_sys::dds_topic_descriptor_t;
+use cyclonedds_rust_sys::dds_type_meta_ser;
+use cyclonedds_rust_sys::dds_write;
+#[cfg(test)]
+use cyclonedds_rust_sys::dds_writedispose;
+use std::ffi::CString;
+use std::ffi::c_void;
+use std::io::Write;
+use std::marker::PhantomData;
+use std::mem::align_of;
+use std::mem::size_of;
+use std::panic::AssertUnwindSafe;
+use std::panic::catch_unwind;
+use std::ptr;
+use std::ptr::NonNull;
+use std::sync::Arc;
 
 // 子实体保留所有删除后可能使其失效的句柄。
 // 特别是，保留主题也会保留其描述符缓冲区。
@@ -27,7 +61,7 @@ impl Entity {
         handle: dds_entity_t,
         parents: Vec<Arc<Self>>,
         listener: Option<&Listener>,
-    ) -> DdsResult<Arc<Self>> {
+    ) -> TransportResult<Arc<Self>> {
         Ok(Arc::new(Self {
             handle: check_entity(handle)?,
             parents,
@@ -67,14 +101,14 @@ pub(crate) struct DomainParticipant {
 }
 
 impl DomainParticipant {
-    pub(crate) fn with_qos(domain: u32, qos: Option<&Qos>) -> DdsResult<Self> {
+    pub(crate) fn with_qos(domain: u32, qos: Option<&Qos>) -> TransportResult<Self> {
         let handle = unsafe { dds_create_participant(domain, qos_ptr(qos), ptr::null()) };
         Ok(Self {
             inner: Entity::new(handle, Vec::new(), None)?,
         })
     }
 
-    pub(crate) fn create_topic<T: DdsType>(&self, name: &str) -> DdsResult<Topic<T>> {
+    pub(crate) fn create_topic<T: DdsType>(&self, name: &str) -> TransportResult<Topic<T>> {
         self.topic(name, None)
     }
 
@@ -82,22 +116,23 @@ impl DomainParticipant {
         &self,
         name: &str,
         qos: &Qos,
-    ) -> DdsResult<Topic<T>> {
+    ) -> TransportResult<Topic<T>> {
         self.topic(name, Some(qos))
     }
 
-    fn topic<T: DdsType>(&self, name: &str, qos: Option<&Qos>) -> DdsResult<Topic<T>> {
+    fn topic<T: DdsType>(&self, name: &str, qos: Option<&Qos>) -> TransportResult<Topic<T>> {
         let name = c_string(name)?;
         let type_name = c_string(T::type_name())?;
         let ops = T::ops();
         let mut descriptor: dds_topic_descriptor_t = unsafe { std::mem::zeroed() };
         descriptor.m_size = u32::try_from(size_of::<T::Native>())
-            .map_err(|_| DdsError::BadParameter("DDS sample is too large".into()))?;
-        descriptor.m_align = u32::try_from(align_of::<T::Native>())
-            .map_err(|_| DdsError::BadParameter("DDS sample alignment is too large".into()))?;
+            .map_err(|_| TransportError::BadParameter("DDS sample is too large".into()))?;
+        descriptor.m_align = u32::try_from(align_of::<T::Native>()).map_err(|_| {
+            TransportError::BadParameter("DDS sample alignment is too large".into())
+        })?;
         descriptor.m_typename = type_name.as_ptr();
         descriptor.m_nops = u32::try_from(ops.len())
-            .map_err(|_| DdsError::BadParameter("DDS type has too many opcodes".into()))?;
+            .map_err(|_| TransportError::BadParameter("DDS type has too many opcodes".into()))?;
         descriptor.m_ops = ops.as_ptr();
         descriptor.m_meta = c"".as_ptr();
         if let Some((info, map)) = T::type_metadata_blobs() {
@@ -105,13 +140,14 @@ impl DomainParticipant {
             descriptor.type_information = dds_type_meta_ser {
                 data: info.as_ptr(),
                 sz: u32::try_from(info.len()).map_err(|_| {
-                    DdsError::BadParameter("DDS type information is too large".into())
+                    TransportError::BadParameter("DDS type information is too large".into())
                 })?,
             };
             descriptor.type_mapping = dds_type_meta_ser {
                 data: map.as_ptr(),
-                sz: u32::try_from(map.len())
-                    .map_err(|_| DdsError::BadParameter("DDS type mapping is too large".into()))?,
+                sz: u32::try_from(map.len()).map_err(|_| {
+                    TransportError::BadParameter("DDS type mapping is too large".into())
+                })?,
             };
         }
         let handle = unsafe {
@@ -152,7 +188,10 @@ pub(crate) struct Subscriber {
 }
 
 impl Publisher {
-    pub(crate) fn with_qos(participant: &DomainParticipant, qos: Option<&Qos>) -> DdsResult<Self> {
+    pub(crate) fn with_qos(
+        participant: &DomainParticipant,
+        qos: Option<&Qos>,
+    ) -> TransportResult<Self> {
         let handle =
             unsafe { dds_create_publisher(participant.inner.handle, qos_ptr(qos), ptr::null()) };
         Ok(Self {
@@ -162,7 +201,10 @@ impl Publisher {
 }
 
 impl Subscriber {
-    pub(crate) fn with_qos(participant: &DomainParticipant, qos: Option<&Qos>) -> DdsResult<Self> {
+    pub(crate) fn with_qos(
+        participant: &DomainParticipant,
+        qos: Option<&Qos>,
+    ) -> TransportResult<Self> {
         let handle =
             unsafe { dds_create_subscriber(participant.inner.handle, qos_ptr(qos), ptr::null()) };
         Ok(Self {
@@ -182,7 +224,7 @@ impl<T: DdsType> DataWriter<T> {
         topic: &Topic<T>,
         qos: Option<&Qos>,
         listener: Option<&Listener>,
-    ) -> DdsResult<Self> {
+    ) -> TransportResult<Self> {
         let handle = unsafe {
             dds_create_writer(
                 publisher.inner.handle,
@@ -201,17 +243,17 @@ impl<T: DdsType> DataWriter<T> {
         })
     }
 
-    pub(crate) fn write(&self, value: &T) -> DdsResult<()> {
+    pub(crate) fn write(&self, value: &T) -> TransportResult<()> {
         self.with_native(value, dds_write)
     }
 
     #[cfg(test)]
-    pub(crate) fn dispose(&self, value: &T) -> DdsResult<()> {
+    pub(crate) fn dispose(&self, value: &T) -> TransportResult<()> {
         self.with_native(value, dds_dispose)
     }
 
     #[cfg(test)]
-    pub(crate) fn write_dispose(&self, value: &T) -> DdsResult<()> {
+    pub(crate) fn write_dispose(&self, value: &T) -> TransportResult<()> {
         self.with_native(value, dds_writedispose)
     }
 
@@ -219,7 +261,7 @@ impl<T: DdsType> DataWriter<T> {
         &self,
         value: &T,
         operation: unsafe extern "C" fn(dds_entity_t, *const c_void) -> dds_return_t,
-    ) -> DdsResult<()> {
+    ) -> TransportResult<()> {
         let mut arena = WriteArena::new();
         let native = value.to_native(&mut arena)?;
         // 在同步 C 调用完成样本复制或序列化之前，
@@ -244,7 +286,7 @@ impl<T: DdsType> DataReader<T> {
         subscriber: &Subscriber,
         topic: &Topic<T>,
         qos: Option<&Qos>,
-    ) -> DdsResult<Self> {
+    ) -> TransportResult<Self> {
         Self::with_qos_and_listener(subscriber, topic, qos, None)
     }
 
@@ -253,7 +295,7 @@ impl<T: DdsType> DataReader<T> {
         topic: &Topic<T>,
         qos: Option<&Qos>,
         listener: Option<&Listener>,
-    ) -> DdsResult<Self> {
+    ) -> TransportResult<Self> {
         let handle = unsafe {
             dds_create_reader(
                 subscriber.inner.handle,
@@ -272,15 +314,15 @@ impl<T: DdsType> DataReader<T> {
         })
     }
 
-    pub(crate) fn read_mask(&self, mask: u32) -> DdsResult<Loan<'_, T>> {
+    pub(crate) fn read_mask(&self, mask: u32) -> TransportResult<Loan<'_, T>> {
         self.loan(Some(mask))
     }
 
-    pub(crate) fn take_loan(&self) -> DdsResult<Loan<'_, T>> {
+    pub(crate) fn take_loan(&self) -> TransportResult<Loan<'_, T>> {
         self.loan(None)
     }
 
-    fn loan(&self, read_mask: Option<u32>) -> DdsResult<Loan<'_, T>> {
+    fn loan(&self, read_mask: Option<u32>) -> TransportResult<Loan<'_, T>> {
         const BATCH: usize = 256;
         let mut loan = Loan {
             reader: self,
@@ -349,7 +391,7 @@ impl<T: DdsType> Loan<'_, T> {
             })
     }
 
-    pub(crate) fn iter(&self) -> impl Iterator<Item = DdsResult<Sample<T>>> {
+    pub(crate) fn iter(&self) -> impl Iterator<Item = TransportResult<Sample<T>>> {
         self.iter_native().map(|sample| {
             // 转换必须将所有借用的原生缓冲区克隆到拥有所有权的 T 中。
             unsafe { T::from_native(sample.data) }.map(|data| Sample { data })
@@ -460,11 +502,11 @@ impl ListenerBuilder {
         self
     }
 
-    pub(crate) fn build(self) -> DdsResult<Listener> {
+    pub(crate) fn build(self) -> TransportResult<Listener> {
         let mut callbacks = Box::new(self);
         let argument = (&mut *callbacks as *mut ListenerBuilder).cast();
         let pointer = NonNull::new(unsafe { dds_create_listener(argument) })
-            .ok_or(DdsError::OutOfResources)?;
+            .ok_or(TransportError::OutOfResources)?;
         let inner = ListenerInner { pointer, callbacks };
         if inner.callbacks.on_data_available.is_some() {
             check(unsafe {
@@ -531,6 +573,7 @@ fn listener_ptr(listener: Option<&Listener>) -> *const dds_listener_t {
     listener.map_or(ptr::null(), |listener| listener.inner.pointer.as_ptr())
 }
 
-fn c_string(value: &str) -> DdsResult<CString> {
-    CString::new(value).map_err(|_| DdsError::BadParameter("DDS name contains a null byte".into()))
+fn c_string(value: &str) -> TransportResult<CString> {
+    CString::new(value)
+        .map_err(|_| TransportError::BadParameter("DDS name contains a null byte".into()))
 }

@@ -1,8 +1,14 @@
 //! 原生 CDR 编解码器的测试适配器；测试数据独立生成。
-use super::{DdsType, WriteArena};
-use crate::dds::{DdsError, DdsResult};
+use super::DdsType;
+use super::WriteArena;
+use crate::transport::TransportError;
+use crate::transport::TransportResult;
 use cyclonedds_rust_sys as sys;
-use std::{ffi::c_void, marker::PhantomData, mem, ptr, slice};
+use std::ffi::c_void;
+use std::marker::PhantomData;
+use std::mem;
+use std::ptr;
+use std::slice;
 
 #[derive(Clone, Copy)]
 pub(crate) enum CdrEncoding {
@@ -58,7 +64,7 @@ impl Drop for Output {
 
 pub(crate) struct CdrSerializer<T>(PhantomData<T>);
 impl<T: DdsType> CdrSerializer<T> {
-    pub(crate) fn serialize(sample: &T, _: CdrEncoding) -> DdsResult<Vec<u8>> {
+    pub(crate) fn serialize(sample: &T, _: CdrEncoding) -> TransportResult<Vec<u8>> {
         let descriptor = Descriptor::new::<T>();
         let mut arena = WriteArena::new();
         let native = sample.to_native(&mut arena)?;
@@ -72,7 +78,7 @@ impl<T: DdsType> CdrSerializer<T> {
             )
         };
         if !valid {
-            return Err(DdsError::BadParameter(
+            return Err(TransportError::BadParameter(
                 "native CDR serialization failed".into(),
             ));
         }
@@ -101,10 +107,10 @@ impl<T: DdsType> Drop for Decoded<'_, T> {
 
 pub(crate) struct CdrDeserializer<T>(PhantomData<T>);
 impl<T: DdsType> CdrDeserializer<T> {
-    pub(crate) fn deserialize(data: &[u8], _: CdrEncoding) -> DdsResult<T> {
+    pub(crate) fn deserialize(data: &[u8], _: CdrEncoding) -> TransportResult<T> {
         let descriptor = Descriptor::new::<T>();
         let size = u32::try_from(data.len())
-            .map_err(|_| DdsError::BadParameter("CDR input too large".into()))?;
+            .map_err(|_| TransportError::BadParameter("CDR input too large".into()))?;
         let mut data = data.to_vec();
         let mut actual_size = 0;
         let valid = unsafe {
@@ -119,7 +125,7 @@ impl<T: DdsType> CdrDeserializer<T> {
             )
         };
         if !valid || actual_size != size {
-            return Err(DdsError::BadParameter("malformed CDR sample".into()));
+            return Err(TransportError::BadParameter("malformed CDR sample".into()));
         }
         // 不安全的 DdsType 契约保证原生存储可全零初始化且不持有所有权。
         // C 编解码器分配成员；此守卫始终负责释放它们。

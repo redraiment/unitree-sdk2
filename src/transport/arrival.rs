@@ -1,7 +1,10 @@
 //! 协调有效样本的观测与原生历史缓存的读取。
 
-use crate::dds::{DataReader, DdsResult, DdsType};
-use std::{sync::Mutex, time::Instant};
+use crate::transport::DataReader;
+use crate::transport::DdsType;
+use crate::transport::TransportResult;
+use std::sync::Mutex;
+use std::time::Instant;
 use tokio::sync::watch;
 
 /// DDS 样本状态可区分已被监听器观测的消息和数据可用回调执行前便被取走的消息。
@@ -24,7 +27,7 @@ impl ArrivalTracker {
         &self,
         reader: &DataReader<T>,
         arrival: Instant,
-    ) -> DdsResult<()> {
+    ) -> TransportResult<()> {
         // 锁中毒不会破坏此空守卫的状态；它用于保证 DDS 样本状态变化与时间戳更新的顺序。
         let _access = self
             .access
@@ -46,7 +49,7 @@ impl ArrivalTracker {
         }
     }
 
-    pub(super) fn take<T: DdsType>(&self, reader: &DataReader<T>) -> DdsResult<Vec<T>> {
+    pub(super) fn take<T: DdsType>(&self, reader: &DataReader<T>) -> TransportResult<Vec<T>> {
         let access = self
             .access
             .lock()
@@ -79,8 +82,10 @@ fn record_arrival(received: &watch::Sender<Option<Instant>>, arrival: Instant) {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::record_arrival;
     use std::time::Duration;
+    use std::time::Instant;
+    use tokio::sync::watch;
 
     #[test]
     fn delayed_callback_cannot_move_the_arrival_clock_backwards() {

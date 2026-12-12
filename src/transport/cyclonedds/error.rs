@@ -1,14 +1,14 @@
-//! 原生 DDS 传输错误。
+//! 底层传输错误。
 
-/// 可能失败的 DDS 操作。
-pub type DdsResult<T> = Result<T, DdsError>;
+/// 可能失败的传输操作。
+pub type TransportResult<T> = Result<T, TransportError>;
 
 /// 原生返回码或 Rust 侧无效的传输参数。
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-pub enum DdsError {
+pub enum TransportError {
     #[error("bad parameter: {0}")]
     BadParameter(String),
-    #[error("DDS error code: {0}")]
+    #[error("transport error code: {0}")]
     ReturnCode(i32),
     #[error("invalid entity handle: {0}")]
     InvalidEntity(i32),
@@ -24,11 +24,11 @@ pub enum DdsError {
     OutOfMemory,
     #[error("already deleted")]
     AlreadyDeleted,
-    #[error("DDS: {0}")]
+    #[error("transport: {0}")]
     Other(String),
 }
 
-impl From<i32> for DdsError {
+impl From<i32> for TransportError {
     fn from(code: i32) -> Self {
         match code {
             0 => Self::Other("unexpected success-to-error conversion".into()),
@@ -49,7 +49,7 @@ impl From<i32> for DdsError {
     }
 }
 
-impl DdsError {
+impl TransportError {
     pub fn raw_code(&self) -> Option<i32> {
         match self {
             Self::ReturnCode(code) | Self::InvalidEntity(code) => Some(*code),
@@ -70,18 +70,18 @@ impl DdsError {
     }
 }
 
-pub(super) fn check(code: i32) -> DdsResult<()> {
+pub(super) fn check(code: i32) -> TransportResult<()> {
     if code < 0 {
-        Err(DdsError::from(code))
+        Err(TransportError::from(code))
     } else {
         Ok(())
     }
 }
 
-pub(super) fn check_entity(handle: i32) -> DdsResult<i32> {
+pub(super) fn check_entity(handle: i32) -> TransportResult<i32> {
     if handle >= 0 {
         Ok(handle)
     } else {
-        Err(DdsError::from(handle))
+        Err(TransportError::from(handle))
     }
 }

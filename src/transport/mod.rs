@@ -1,36 +1,71 @@
-//! 用于宇树主题的异步 DDS 通道。
+//! 异步发布/订阅传输层与 QoS 策略。
 //!
 //! 实体创建、历史缓存读取、写入和删除均在 Tokio 阻塞线程池中执行。
-//! 原生监听器记录到达事件并唤醒 Tokio 任务；用户回调不会在 CycloneDDS 接收线程中执行。
-//! 若要求确定性地释放 DDS 资源，应在关闭运行时之前关闭这些资源。
+//! 原生监听器记录到达事件并唤醒 Tokio 任务；用户回调不会在底层接收线程中执行。
+//! 若要求确定性地释放传输资源，应在关闭运行时之前关闭这些资源。
 
 mod arrival;
-
 #[cfg(test)]
 mod async_tests;
+pub(crate) mod cyclonedds;
 
-use crate::dds::{
-    DataReader, DataWriter, DdsType, DomainParticipant, Listener, Publisher, Qos, Subscriber,
-};
-use crate::utils::queue::BoundedQueue;
-use crate::{Error, Result};
+#[cfg(test)]
+pub(crate) use cyclonedds::CdrDeserializer;
+#[cfg(test)]
+pub(crate) use cyclonedds::CdrEncoding;
+#[cfg(test)]
+pub(crate) use cyclonedds::CdrSerializer;
+pub use cyclonedds::DataRepresentation;
+pub use cyclonedds::DdsField;
+pub use cyclonedds::DdsType;
+pub use cyclonedds::DestinationOrder;
+pub use cyclonedds::Durability;
+pub use cyclonedds::FieldKind;
+pub use cyclonedds::History;
+pub use cyclonedds::IgnoreLocalKind;
+pub use cyclonedds::Liveliness;
+pub use cyclonedds::NativeSequence;
+pub use cyclonedds::OpsBuilder;
+pub use cyclonedds::Ownership;
+pub use cyclonedds::PresentationAccessScope;
+pub use cyclonedds::Qos;
+pub use cyclonedds::QosBuilder;
+pub use cyclonedds::Reliability;
+pub use cyclonedds::TransportError;
+pub use cyclonedds::TransportResult;
+pub use cyclonedds::TypeConsistency;
+pub use cyclonedds::TypeConsistencyPolicy;
+pub use cyclonedds::WriteArena;
+
+use crate::Error;
+use crate::Result;
+use crate::runtime::codec::escape_xml_attr;
+use crate::runtime::collections::BoundedQueue;
 use arrival::ArrivalTracker;
-use std::{
-    collections::VecDeque,
-    future::Future,
-    ops::Deref,
-    pin::Pin,
-    sync::{
-        Arc, OnceLock, Weak,
-        atomic::{AtomicU32, AtomicU64, Ordering},
-    },
-    time::{Duration, Instant},
-};
-use tokio::{
-    runtime::Handle,
-    sync::{Mutex, Notify, OwnedMutexGuard, watch},
-    task::JoinHandle,
-};
+use cyclonedds::DataReader;
+use cyclonedds::DataWriter;
+use cyclonedds::DomainParticipant;
+use cyclonedds::Listener;
+use cyclonedds::Publisher;
+use cyclonedds::Subscriber;
+use std::collections::VecDeque;
+use std::future::Future;
+use std::ops::Deref;
+use std::pin::Pin;
+use std::sync::Arc;
+use std::sync::OnceLock;
+use std::sync::Weak;
+use std::sync::atomic::AtomicU32;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering;
+use std::time::Duration;
+use std::time::Instant;
+use tokio::runtime::Handle;
+use tokio::sync::Mutex;
+use tokio::sync::Notify;
+use tokio::sync::OwnedMutexGuard;
+use tokio::sync::watch;
+use tokio::task::JoinHandle;
 
 pub const CHANNEL_PREFIX: &str = "rt/api/";
 pub const REQUEST_SUFFIX: &str = "/request";
@@ -44,7 +79,7 @@ pub fn response_topic(service: &str) -> String {
 }
 
 /// 原生 QoS 策略。未指定的策略沿用上游工厂使用的 CycloneDDS 默认值。
-/// 构建器由 [`crate::dds::Qos`] 提供。
+/// 构建器由 [`crate::transport::Qos`] 提供。
 #[derive(Clone, Default)]
 pub struct ChannelQos {
     pub participant: Option<Qos>,
@@ -604,17 +639,7 @@ fn interface_config(domain_id: u32, network_interface: &str) -> Result<String> {
                 .into(),
         ));
     }
-    let mut escaped = String::with_capacity(network_interface.len());
-    for character in network_interface.chars() {
-        match character {
-            '&' => escaped.push_str("&amp;"),
-            '<' => escaped.push_str("&lt;"),
-            '>' => escaped.push_str("&gt;"),
-            '"' => escaped.push_str("&quot;"),
-            '\'' => escaped.push_str("&apos;"),
-            _ => escaped.push(character),
-        }
-    }
+    let escaped = escape_xml_attr(network_interface);
     Ok(format!(
         "<CycloneDDS><Domain Id=\"{domain_id}\"><General><Interfaces>\
          <NetworkInterface name=\"{escaped}\"/>\
@@ -633,9 +658,10 @@ fn validate_topic(topic: &str) -> Result<()> {
 
 #[cfg(test)]
 pub(crate) mod test_support {
-    use super::{ChannelFactory, ChannelQos};
+    use super::ChannelFactory;
+    use super::ChannelQos;
 
-    const LOOPBACK_XML: &str = include_str!("../config/cyclonedds-loopback.xml");
+    const LOOPBACK_XML: &str = include_str!("../../config/cyclonedds-loopback.xml");
 
     fn is_loopback_config(value: Option<&str>) -> bool {
         value.is_some_and(|xml| xml.trim() == LOOPBACK_XML.trim())
@@ -667,7 +693,33 @@ pub(crate) mod test_support {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::ArrivalTracker;
+    use super::ChannelFactory;
+    use super::ChannelQos;
+    use super::ChannelSubscriber;
+    use super::DdsType;
+    use super::DeferredDrop;
+    use super::Error;
+    use super::Qos;
+    use super::ReaderEntities;
+    use super::Subscription;
+    use super::buffer_samples;
+    use super::interface_config;
+    use super::reader_wait_budget;
+    use super::request_topic;
+    use super::response_topic;
+    use super::test_support;
+    use super::validate_topic;
+    use crate::transport::DataReader;
+    use std::collections::VecDeque;
+    use std::sync::Arc;
+    use std::sync::atomic::AtomicU64;
+    use std::time::Duration;
+    use std::time::Instant;
+    use tokio::runtime::Handle;
+    use tokio::sync::Mutex;
+    use tokio::sync::Notify;
+    use tokio::sync::watch;
 
     #[test]
     fn interface_configuration_selects_the_requested_domain_and_name() {
@@ -1041,7 +1093,14 @@ mod tests {
 
     #[tokio::test]
     async fn api_requests_and_responses_round_trip_native_strings_and_sequences() {
-        use crate::idl::api::*;
+        use crate::protocol::idl::api::Request;
+        use crate::protocol::idl::api::RequestHeader;
+        use crate::protocol::idl::api::RequestIdentity;
+        use crate::protocol::idl::api::RequestLease;
+        use crate::protocol::idl::api::RequestPolicy;
+        use crate::protocol::idl::api::Response;
+        use crate::protocol::idl::api::ResponseHeader;
+        use crate::protocol::idl::api::ResponseStatus;
         let factory = test_factory(1).await;
         let identity = RequestIdentity {
             id: i64::MAX - 27,
@@ -1177,7 +1236,8 @@ mod tests {
     ))]
     #[tokio::test]
     async fn go2_low_command_native_nested_arrays_and_crc() {
-        use crate::idl::{go2::LowCmd, test_support::Sample};
+        use crate::protocol::idl::go2::LowCmd;
+        use crate::protocol::idl::test_support::Sample;
         let factory = test_factory(2).await;
         let mut command = LowCmd::sample(&mut 0);
         command.wireless_remote = std::array::from_fn(|index| if index % 2 == 0 { 0 } else { 255 });
@@ -1190,7 +1250,8 @@ mod tests {
     #[cfg(any(feature = "g1", feature = "h1", feature = "h2", feature = "r1"))]
     #[tokio::test]
     async fn humanoid_low_command_native_nested_arrays_and_crc() {
-        use crate::idl::{hg::LowCmd, test_support::Sample};
+        use crate::protocol::idl::hg::LowCmd;
+        use crate::protocol::idl::test_support::Sample;
         let factory = test_factory(3).await;
         let mut command = LowCmd::sample(&mut 93);
         command.update_crc();

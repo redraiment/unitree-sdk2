@@ -8,8 +8,8 @@ pub type Result<T> = std::result::Result<T, Error>;
 pub enum Error {
     #[error("invalid JSON payload: {0}")]
     Json(#[from] serde_json::Error),
-    #[error("DDS operation failed: {0}")]
-    Dds(#[from] crate::dds::DdsError),
+    #[error("transport operation failed: {0}")]
+    Transport(#[from] crate::transport::TransportError),
     #[error("background task failed: {0}")]
     Task(#[from] tokio::task::JoinError),
     #[error("invalid parameter: {0}")]
@@ -49,7 +49,7 @@ impl Error {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::Error;
 
     #[test]
     fn preserves_upstream_error_codes() {
