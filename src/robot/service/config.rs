@@ -164,7 +164,7 @@ impl<T: ClientTransport> ConfigClient<T> {
 mod tests {
     use super::ConfigClient;
     use super::ConfigMeta;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
 
     #[tokio::test]
     async fn metadata_unwraps_nested_object_and_content_keeps_unicode() {

@@ -107,7 +107,7 @@ impl<T: ClientTransport> MotionSwitcherClient<T> {
 #[cfg(test)]
 mod tests {
     use super::MotionSwitcherClient;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
 
     #[tokio::test]
     async fn missing_form_is_empty_and_mode_name_is_preserved() {

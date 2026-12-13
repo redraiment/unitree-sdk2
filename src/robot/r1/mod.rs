@@ -3,3 +3,4 @@
 pub mod audio;
 pub mod loco;
 pub mod low_level;
+pub mod motion_switcher;

@@ -2,6 +2,7 @@
 
 pub mod config;
 pub mod low_level;
+pub mod motion_switcher;
 pub mod obstacles_avoid;
 pub mod robot_state;
 pub mod sport;

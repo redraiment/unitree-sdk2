@@ -116,7 +116,7 @@ impl<T: ClientTransport> AudioClient<T> {
 #[cfg(test)]
 mod tests {
     use super::AudioClient;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
 
     #[tokio::test]
     async fn tts_counter_casts_and_binary_audio_match_cpp() {
