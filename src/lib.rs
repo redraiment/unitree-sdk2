@@ -25,4 +25,4 @@ pub use transport::QosBuilder;
 pub use transport::Subscription;
 
 #[cfg(test)]
-mod interop_tests;
+mod testing;

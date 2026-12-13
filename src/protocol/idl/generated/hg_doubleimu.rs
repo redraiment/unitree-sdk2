@@ -1,5 +1,5 @@
 //! 与上游 C++ IDL 一致的 DDS 消息声明。
-//! 使用 `python3 bin/generate_idl.py --cpp ../unitree_sdk2` 重新生成。
+//! 使用 `cargo xtask generate-idl` 重新生成（默认读取 providers/unitree_sdk2）。
 
 const DOUBLE_IMU_STATE_INFO: &[u8] =
     include_bytes!("metadata/hg_doubleimu/DoubleImuState.info.bin");
@@ -30,8 +30,8 @@ crate::impl_dds_type!(
 #[cfg(test)]
 mod tests {
     use super::DoubleImuState;
-    use crate::protocol::idl::test_support::Sample;
-    use crate::protocol::idl::test_support::check;
+    use crate::testing::idl::Sample;
+    use crate::testing::idl::check;
 
     impl Sample for DoubleImuState {
         fn sample(seed: &mut u64) -> Self {
@@ -57,9 +57,8 @@ mod tests {
     #[tokio::test]
     async fn cpp_metadata_creates_native_topics() {
         let factory =
-            crate::transport::test_support::factory(224, crate::transport::ChannelQos::default())
-                .await;
-        crate::protocol::idl::test_support::native_roundtrip::<DoubleImuState>(
+            crate::testing::transport::factory(224, crate::transport::ChannelQos::default()).await;
+        crate::testing::idl::native_roundtrip::<DoubleImuState>(
             &factory,
             "sdk2_schema_hg_doubleimu_DoubleImuState",
         )

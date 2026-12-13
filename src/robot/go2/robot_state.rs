@@ -110,7 +110,7 @@ impl<T: ClientTransport> RobotStateClient<T> {
 mod tests {
     use super::RobotStateClient;
     use super::ServiceState;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
     #[tokio::test]
     async fn service_switch_maps_device_status_and_preserves_integer_switch() {
         for (status, expected) in [(0, 0), (1, 0), (5, 5202), (3, 5201)] {

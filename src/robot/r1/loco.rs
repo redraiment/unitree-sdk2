@@ -145,7 +145,7 @@ mod tests {
     use super::LocoClient;
     use super::ROBOT_API_ID_LOCO_SET_FSM_ID;
     use super::ROBOT_API_ID_LOCO_SET_VELOCITY;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
     #[tokio::test]
     async fn device_fsm_and_move_duration_match_cpp() {
         let rpc = MockTransport::default();

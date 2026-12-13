@@ -216,7 +216,7 @@ mod tests {
     async fn convenience_publisher_prepares_crc_and_subscription_tracks_latest() {
         use crate::transport::ChannelQos;
         use std::time::Duration;
-        let factory = crate::transport::test_support::factory(226, ChannelQos::default()).await;
+        let factory = crate::testing::transport::factory(226, ChannelQos::default()).await;
         let mut subscription = low_cmd_subscription(&factory).await.unwrap();
         let mut publisher = low_cmd_publisher(&factory).await.unwrap();
         assert!(subscription.is_timeout());

@@ -1,5 +1,5 @@
 //! 与上游 C++ IDL 一致的 DDS 消息声明。
-//! 使用 `python3 bin/generate_idl.py --cpp ../unitree_sdk2` 重新生成。
+//! 使用 `cargo xtask generate-idl` 重新生成（默认读取 providers/unitree_sdk2）。
 
 const REQUEST_HEADER_INFO: &[u8] = include_bytes!("metadata/api/RequestHeader.info.bin");
 const REQUEST_HEADER_MAP: &[u8] = include_bytes!("metadata/api/RequestHeader.map.bin");
@@ -149,8 +149,8 @@ mod tests {
     use super::Response;
     use super::ResponseHeader;
     use super::ResponseStatus;
-    use crate::protocol::idl::test_support::Sample;
-    use crate::protocol::idl::test_support::check;
+    use crate::testing::idl::Sample;
+    use crate::testing::idl::check;
 
     impl Sample for RequestHeader {
         fn sample(seed: &mut u64) -> Self {
@@ -292,48 +292,40 @@ mod tests {
     #[tokio::test]
     async fn cpp_metadata_creates_native_topics() {
         let factory =
-            crate::transport::test_support::factory(221, crate::transport::ChannelQos::default())
-                .await;
-        crate::protocol::idl::test_support::native_roundtrip::<RequestHeader>(
+            crate::testing::transport::factory(221, crate::transport::ChannelQos::default()).await;
+        crate::testing::idl::native_roundtrip::<RequestHeader>(
             &factory,
             "sdk2_schema_api_RequestHeader",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<RequestIdentity>(
+        crate::testing::idl::native_roundtrip::<RequestIdentity>(
             &factory,
             "sdk2_schema_api_RequestIdentity",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<RequestLease>(
+        crate::testing::idl::native_roundtrip::<RequestLease>(
             &factory,
             "sdk2_schema_api_RequestLease",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<RequestPolicy>(
+        crate::testing::idl::native_roundtrip::<RequestPolicy>(
             &factory,
             "sdk2_schema_api_RequestPolicy",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Request>(
-            &factory,
-            "sdk2_schema_api_Request",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<ResponseHeader>(
+        crate::testing::idl::native_roundtrip::<Request>(&factory, "sdk2_schema_api_Request").await;
+        crate::testing::idl::native_roundtrip::<ResponseHeader>(
             &factory,
             "sdk2_schema_api_ResponseHeader",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<ResponseStatus>(
+        crate::testing::idl::native_roundtrip::<ResponseStatus>(
             &factory,
             "sdk2_schema_api_ResponseStatus",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Response>(
-            &factory,
-            "sdk2_schema_api_Response",
-        )
-        .await;
+        crate::testing::idl::native_roundtrip::<Response>(&factory, "sdk2_schema_api_Response")
+            .await;
         factory.close().await.unwrap();
     }
 }

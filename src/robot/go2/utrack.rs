@@ -71,7 +71,7 @@ impl<T: ClientTransport> UtrackClient<T> {
 #[cfg(test)]
 mod tests {
     use super::UtrackClient;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
     #[tokio::test]
     async fn enable_is_integer_and_nonzero_decodes_true() {
         let rpc = MockTransport::default();

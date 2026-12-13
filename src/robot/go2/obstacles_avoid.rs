@@ -106,7 +106,7 @@ impl<T: ClientTransport> ObstaclesAvoidClient<T> {
 #[cfg(test)]
 mod tests {
     use super::ObstaclesAvoidClient;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
     #[tokio::test]
     async fn position_modes_and_reply_policy_match_cpp() {
         let rpc = MockTransport::default();

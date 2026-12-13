@@ -1,1 +1,4 @@
-src/protocol/idl/** linguist-generated=true
+# 仅标记由 tools/generate_idl.py 生成的文件为机器产出；手写的 mod.rs、crc.rs、constructors.rs 不标记。
+src/protocol/idl/generated/*.rs linguist-generated=true
+src/protocol/idl/generated/metadata/** linguist-generated=true
+src/protocol/idl/generated/fixtures/** linguist-generated=true

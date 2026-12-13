@@ -104,7 +104,7 @@ mod tests {
     use super::ROBOT_API_ID_ARM_ACTION_EXECUTE_ACTION;
     use super::ROBOT_API_ID_ARM_ACTION_EXECUTE_CUSTOM_ACTION;
     use super::ROBOT_API_ID_ARM_ACTION_STOP_CUSTOM_ACTION;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
     #[tokio::test]
     async fn actions_use_separate_preset_and_custom_ids() {
         let rpc = MockTransport::default();

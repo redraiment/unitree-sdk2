@@ -104,7 +104,7 @@ impl<T: ClientTransport> VuiClient<T> {
 #[cfg(test)]
 mod tests {
     use super::VuiClient;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
     #[tokio::test]
     async fn volume_and_brightness_keep_integer_wire_fields() {
         let rpc = MockTransport::default();

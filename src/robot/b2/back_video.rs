@@ -49,7 +49,7 @@ impl<T: ClientTransport> BackVideoClient<T> {
 mod tests {
     use super::BackVideoClient;
     use super::ROBOT_BACK_VIDEO_API_ID_GETIMAGESAMPLE;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
     #[tokio::test]
     async fn image_sample_uses_binary_response() {
         let rpc = MockTransport::default();

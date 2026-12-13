@@ -901,7 +901,7 @@ mod tests {
     #[tokio::test]
     async fn real_dds_client_probes_then_routes_a_response() {
         use crate::transport::ChannelQos;
-        let factory = crate::transport::test_support::factory(
+        let factory = crate::testing::transport::factory(
             210 + std::process::id() % 10,
             ChannelQos::default(),
         )

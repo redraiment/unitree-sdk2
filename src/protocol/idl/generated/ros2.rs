@@ -1,5 +1,5 @@
 //! 与上游 C++ IDL 一致的 DDS 消息声明。
-//! 使用 `python3 bin/generate_idl.py --cpp ../unitree_sdk2` 重新生成。
+//! 使用 `cargo xtask generate-idl` 重新生成（默认读取 providers/unitree_sdk2）。
 
 const HEADER_INFO: &[u8] = include_bytes!("metadata/ros2/Header.info.bin");
 const HEADER_MAP: &[u8] = include_bytes!("metadata/ros2/Header.map.bin");
@@ -510,8 +510,8 @@ mod tests {
     use super::TwistWithCovariance;
     use super::TwistWithCovarianceStamped;
     use super::Vector3;
-    use crate::protocol::idl::test_support::Sample;
-    use crate::protocol::idl::test_support::check;
+    use crate::testing::idl::Sample;
+    use crate::testing::idl::check;
 
     impl Sample for Header {
         fn sample(seed: &mut u64) -> Self {
@@ -949,128 +949,87 @@ mod tests {
     #[tokio::test]
     async fn cpp_metadata_creates_native_topics() {
         let factory =
-            crate::transport::test_support::factory(225, crate::transport::ChannelQos::default())
-                .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Header>(
-            &factory,
-            "sdk2_schema_ros2_Header",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Imu>(
-            &factory,
-            "sdk2_schema_ros2_Imu",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<MapMetaData>(
+            crate::testing::transport::factory(225, crate::transport::ChannelQos::default()).await;
+        crate::testing::idl::native_roundtrip::<Header>(&factory, "sdk2_schema_ros2_Header").await;
+        crate::testing::idl::native_roundtrip::<Imu>(&factory, "sdk2_schema_ros2_Imu").await;
+        crate::testing::idl::native_roundtrip::<MapMetaData>(
             &factory,
             "sdk2_schema_ros2_MapMetaData",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<OccupancyGrid>(
+        crate::testing::idl::native_roundtrip::<OccupancyGrid>(
             &factory,
             "sdk2_schema_ros2_OccupancyGrid",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Odometry>(
-            &factory,
-            "sdk2_schema_ros2_Odometry",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Point32>(
-            &factory,
-            "sdk2_schema_ros2_Point32",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<PointCloud2>(
+        crate::testing::idl::native_roundtrip::<Odometry>(&factory, "sdk2_schema_ros2_Odometry")
+            .await;
+        crate::testing::idl::native_roundtrip::<Point32>(&factory, "sdk2_schema_ros2_Point32")
+            .await;
+        crate::testing::idl::native_roundtrip::<PointCloud2>(
             &factory,
             "sdk2_schema_ros2_PointCloud2",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<PointField>(
+        crate::testing::idl::native_roundtrip::<PointField>(
             &factory,
             "sdk2_schema_ros2_PointField",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<PointStamped>(
+        crate::testing::idl::native_roundtrip::<PointStamped>(
             &factory,
             "sdk2_schema_ros2_PointStamped",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Point>(
-            &factory,
-            "sdk2_schema_ros2_Point",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Pose2d>(
-            &factory,
-            "sdk2_schema_ros2_Pose2d",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<PoseStamped>(
+        crate::testing::idl::native_roundtrip::<Point>(&factory, "sdk2_schema_ros2_Point").await;
+        crate::testing::idl::native_roundtrip::<Pose2d>(&factory, "sdk2_schema_ros2_Pose2d").await;
+        crate::testing::idl::native_roundtrip::<PoseStamped>(
             &factory,
             "sdk2_schema_ros2_PoseStamped",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<PoseWithCovarianceStamped>(
+        crate::testing::idl::native_roundtrip::<PoseWithCovarianceStamped>(
             &factory,
             "sdk2_schema_ros2_PoseWithCovarianceStamped",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<PoseWithCovariance>(
+        crate::testing::idl::native_roundtrip::<PoseWithCovariance>(
             &factory,
             "sdk2_schema_ros2_PoseWithCovariance",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Pose>(
-            &factory,
-            "sdk2_schema_ros2_Pose",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<QuaternionStamped>(
+        crate::testing::idl::native_roundtrip::<Pose>(&factory, "sdk2_schema_ros2_Pose").await;
+        crate::testing::idl::native_roundtrip::<QuaternionStamped>(
             &factory,
             "sdk2_schema_ros2_QuaternionStamped",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Quaternion>(
+        crate::testing::idl::native_roundtrip::<Quaternion>(
             &factory,
             "sdk2_schema_ros2_Quaternion",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<StringMsg>(
-            &factory,
-            "sdk2_schema_ros2_StringMsg",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Time>(
-            &factory,
-            "sdk2_schema_ros2_Time",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<TwistStamped>(
+        crate::testing::idl::native_roundtrip::<StringMsg>(&factory, "sdk2_schema_ros2_StringMsg")
+            .await;
+        crate::testing::idl::native_roundtrip::<Time>(&factory, "sdk2_schema_ros2_Time").await;
+        crate::testing::idl::native_roundtrip::<TwistStamped>(
             &factory,
             "sdk2_schema_ros2_TwistStamped",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<TwistWithCovarianceStamped>(
+        crate::testing::idl::native_roundtrip::<TwistWithCovarianceStamped>(
             &factory,
             "sdk2_schema_ros2_TwistWithCovarianceStamped",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<TwistWithCovariance>(
+        crate::testing::idl::native_roundtrip::<TwistWithCovariance>(
             &factory,
             "sdk2_schema_ros2_TwistWithCovariance",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Twist>(
-            &factory,
-            "sdk2_schema_ros2_Twist",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Vector3>(
-            &factory,
-            "sdk2_schema_ros2_Vector3",
-        )
-        .await;
+        crate::testing::idl::native_roundtrip::<Twist>(&factory, "sdk2_schema_ros2_Twist").await;
+        crate::testing::idl::native_roundtrip::<Vector3>(&factory, "sdk2_schema_ros2_Vector3")
+            .await;
         factory.close().await.unwrap();
     }
 }

@@ -1,5 +1,5 @@
 //! 与上游 C++ IDL 一致的 DDS 消息声明。
-//! 使用 `python3 bin/generate_idl.py --cpp ../unitree_sdk2` 重新生成。
+//! 使用 `cargo xtask generate-idl` 重新生成（默认读取 providers/unitree_sdk2）。
 
 const AUDIO_DATA_INFO: &[u8] = include_bytes!("metadata/go2/AudioData.info.bin");
 const AUDIO_DATA_MAP: &[u8] = include_bytes!("metadata/go2/AudioData.map.bin");
@@ -779,8 +779,8 @@ mod tests {
     use super::UwbSwitch;
     use super::VoxelMapCompressed;
     use super::WirelessController;
-    use crate::protocol::idl::test_support::Sample;
-    use crate::protocol::idl::test_support::check;
+    use crate::testing::idl::Sample;
+    use crate::testing::idl::check;
 
     impl Sample for AudioData {
         fn sample(seed: &mut u64) -> Self {
@@ -1356,134 +1356,74 @@ mod tests {
     #[tokio::test]
     async fn cpp_metadata_creates_native_topics() {
         let factory =
-            crate::transport::test_support::factory(222, crate::transport::ChannelQos::default())
-                .await;
-        crate::protocol::idl::test_support::native_roundtrip::<AudioData>(
-            &factory,
-            "sdk2_schema_go2_AudioData",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<BmsCmd>(
-            &factory,
-            "sdk2_schema_go2_BmsCmd",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<BmsState>(
-            &factory,
-            "sdk2_schema_go2_BmsState",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<ConfigChangeStatus>(
+            crate::testing::transport::factory(222, crate::transport::ChannelQos::default()).await;
+        crate::testing::idl::native_roundtrip::<AudioData>(&factory, "sdk2_schema_go2_AudioData")
+            .await;
+        crate::testing::idl::native_roundtrip::<BmsCmd>(&factory, "sdk2_schema_go2_BmsCmd").await;
+        crate::testing::idl::native_roundtrip::<BmsState>(&factory, "sdk2_schema_go2_BmsState")
+            .await;
+        crate::testing::idl::native_roundtrip::<ConfigChangeStatus>(
             &factory,
             "sdk2_schema_go2_ConfigChangeStatus",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Error>(
-            &factory,
-            "sdk2_schema_go2_Error",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Go2FrontVideoData>(
+        crate::testing::idl::native_roundtrip::<Error>(&factory, "sdk2_schema_go2_Error").await;
+        crate::testing::idl::native_roundtrip::<Go2FrontVideoData>(
             &factory,
             "sdk2_schema_go2_Go2FrontVideoData",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<HeightMap>(
-            &factory,
-            "sdk2_schema_go2_HeightMap",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<ImuState>(
-            &factory,
-            "sdk2_schema_go2_ImuState",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<InterfaceConfig>(
+        crate::testing::idl::native_roundtrip::<HeightMap>(&factory, "sdk2_schema_go2_HeightMap")
+            .await;
+        crate::testing::idl::native_roundtrip::<ImuState>(&factory, "sdk2_schema_go2_ImuState")
+            .await;
+        crate::testing::idl::native_roundtrip::<InterfaceConfig>(
             &factory,
             "sdk2_schema_go2_InterfaceConfig",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<LidarState>(
-            &factory,
-            "sdk2_schema_go2_LidarState",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<LowCmd>(
-            &factory,
-            "sdk2_schema_go2_LowCmd",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<LowState>(
-            &factory,
-            "sdk2_schema_go2_LowState",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<MotorCmd>(
-            &factory,
-            "sdk2_schema_go2_MotorCmd",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<MotorCmds>(
-            &factory,
-            "sdk2_schema_go2_MotorCmds",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<MotorState>(
-            &factory,
-            "sdk2_schema_go2_MotorState",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<MotorStates>(
+        crate::testing::idl::native_roundtrip::<LidarState>(&factory, "sdk2_schema_go2_LidarState")
+            .await;
+        crate::testing::idl::native_roundtrip::<LowCmd>(&factory, "sdk2_schema_go2_LowCmd").await;
+        crate::testing::idl::native_roundtrip::<LowState>(&factory, "sdk2_schema_go2_LowState")
+            .await;
+        crate::testing::idl::native_roundtrip::<MotorCmd>(&factory, "sdk2_schema_go2_MotorCmd")
+            .await;
+        crate::testing::idl::native_roundtrip::<MotorCmds>(&factory, "sdk2_schema_go2_MotorCmds")
+            .await;
+        crate::testing::idl::native_roundtrip::<MotorState>(&factory, "sdk2_schema_go2_MotorState")
+            .await;
+        crate::testing::idl::native_roundtrip::<MotorStates>(
             &factory,
             "sdk2_schema_go2_MotorStates",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<PathPoint>(
-            &factory,
-            "sdk2_schema_go2_PathPoint",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Req>(
-            &factory,
-            "sdk2_schema_go2_Req",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<Res>(
-            &factory,
-            "sdk2_schema_go2_Res",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<SportModeCmd>(
+        crate::testing::idl::native_roundtrip::<PathPoint>(&factory, "sdk2_schema_go2_PathPoint")
+            .await;
+        crate::testing::idl::native_roundtrip::<Req>(&factory, "sdk2_schema_go2_Req").await;
+        crate::testing::idl::native_roundtrip::<Res>(&factory, "sdk2_schema_go2_Res").await;
+        crate::testing::idl::native_roundtrip::<SportModeCmd>(
             &factory,
             "sdk2_schema_go2_SportModeCmd",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<SportModeState>(
+        crate::testing::idl::native_roundtrip::<SportModeState>(
             &factory,
             "sdk2_schema_go2_SportModeState",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<TimeSpec>(
-            &factory,
-            "sdk2_schema_go2_TimeSpec",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<UwbState>(
-            &factory,
-            "sdk2_schema_go2_UwbState",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<UwbSwitch>(
-            &factory,
-            "sdk2_schema_go2_UwbSwitch",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<VoxelMapCompressed>(
+        crate::testing::idl::native_roundtrip::<TimeSpec>(&factory, "sdk2_schema_go2_TimeSpec")
+            .await;
+        crate::testing::idl::native_roundtrip::<UwbState>(&factory, "sdk2_schema_go2_UwbState")
+            .await;
+        crate::testing::idl::native_roundtrip::<UwbSwitch>(&factory, "sdk2_schema_go2_UwbSwitch")
+            .await;
+        crate::testing::idl::native_roundtrip::<VoxelMapCompressed>(
             &factory,
             "sdk2_schema_go2_VoxelMapCompressed",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<WirelessController>(
+        crate::testing::idl::native_roundtrip::<WirelessController>(
             &factory,
             "sdk2_schema_go2_WirelessController",
         )

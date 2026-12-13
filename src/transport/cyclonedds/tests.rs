@@ -218,7 +218,7 @@ fn nested_native_buffers_are_owned_after_arena_and_original_are_dropped() {
 fn require_loopback() {
     assert_eq!(
         std::env::var("CYCLONEDDS_URI").unwrap_or_default().trim(),
-        include_str!("../../../config/cyclonedds-loopback.xml").trim(),
+        include_str!("../../../tests/fixtures/cyclonedds-loopback.xml").trim(),
         "native DDS tests require the repository loopback configuration"
     );
 }
@@ -321,7 +321,7 @@ async fn transient_local_history_reaches_late_joiner_and_records_initial_arrival
             builder = builder.durability_service(History::KeepLast(2), -1, -1, -1);
         }
         let qos = builder.build().unwrap();
-        let factory = crate::transport::test_support::factory(
+        let factory = crate::testing::transport::factory(
             228,
             ChannelQos {
                 writer: Some(qos.clone()),
@@ -367,7 +367,7 @@ async fn transient_local_history_reaches_late_joiner_and_records_initial_arrival
 
 #[tokio::test]
 async fn rejected_nul_write_does_not_break_a_later_large_binary_transfer() {
-    let factory = crate::transport::test_support::factory(
+    let factory = crate::testing::transport::factory(
         229,
         ChannelQos {
             reader: Some(Qos::builder().reliable().build().unwrap()),

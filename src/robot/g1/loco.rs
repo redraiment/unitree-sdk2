@@ -350,7 +350,7 @@ mod tests {
     use super::ROBOT_API_ID_LOCO_SET_FSM_ID;
     use super::ROBOT_API_ID_LOCO_SET_STAND_HEIGHT;
     use super::ROBOT_API_ID_LOCO_SET_VELOCITY;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
 
     #[tokio::test]
     async fn real_dds_fsm_requests_match_upstream_and_preserve_status() {
@@ -361,7 +361,7 @@ mod tests {
         use crate::transport::ChannelQos;
         use std::time::Duration;
 
-        let factory = crate::transport::test_support::factory(
+        let factory = crate::testing::transport::factory(
             210 + std::process::id() % 10,
             ChannelQos::default(),
         )

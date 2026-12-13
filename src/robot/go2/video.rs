@@ -45,7 +45,7 @@ impl<T: ClientTransport> VideoClient<T> {
 mod tests {
     use super::ROBOT_VIDEO_API_ID_GETIMAGESAMPLE;
     use super::VideoClient;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
     #[tokio::test]
     async fn image_sample_uses_binary_response() {
         let rpc = MockTransport::default();

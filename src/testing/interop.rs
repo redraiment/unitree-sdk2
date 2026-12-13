@@ -3,7 +3,7 @@
 //! 未设置时，使用本可执行文件的第二个实例。
 
 use crate::protocol::idl::ros2::StringMsg;
-use crate::protocol::idl::test_support::Sample;
+use crate::testing::idl::Sample;
 use crate::transport::ChannelFactory;
 use crate::transport::ChannelQos;
 use std::future::Future;
@@ -53,7 +53,7 @@ impl Drop for PeerProcess {
 fn require_loopback() {
     assert_eq!(
         std::env::var("CYCLONEDDS_URI").unwrap_or_default().trim(),
-        include_str!("../config/cyclonedds-loopback.xml").trim(),
+        include_str!("../../tests/fixtures/cyclonedds-loopback.xml").trim(),
         "interprocess DDS tests require the repository loopback configuration"
     );
 }
@@ -253,7 +253,7 @@ async fn all_enabled_messages_cross_process_boundary() {
     let child = Command::new(binary)
         .args([
             "--exact",
-            "interop_tests::peer",
+            "testing::interop::peer",
             "--nocapture",
             "--test-threads=1",
         ])

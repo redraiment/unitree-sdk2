@@ -64,7 +64,7 @@ impl<T: ClientTransport> AgvClient<T> {
 #[cfg(test)]
 mod tests {
     use super::AgvClient;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
     #[tokio::test]
     async fn preserves_lateral_component_without_clamping() {
         let rpc = MockTransport::default();

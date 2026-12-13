@@ -1,5 +1,5 @@
 //! 与上游 C++ IDL 一致的 DDS 消息声明。
-//! 使用 `python3 bin/generate_idl.py --cpp ../unitree_sdk2` 重新生成。
+//! 使用 `cargo xtask generate-idl` 重新生成（默认读取 providers/unitree_sdk2）。
 
 const AGV_BMS_STATE_INFO: &[u8] = include_bytes!("metadata/hg/AgvBmsState.info.bin");
 const AGV_BMS_STATE_MAP: &[u8] = include_bytes!("metadata/hg/AgvBmsState.map.bin");
@@ -404,8 +404,8 @@ mod tests {
     use super::MotorState;
     use super::PressSensorState;
     use super::SportModeState;
-    use crate::protocol::idl::test_support::Sample;
-    use crate::protocol::idl::test_support::check;
+    use crate::testing::idl::Sample;
+    use crate::testing::idl::check;
 
     impl Sample for AgvBmsState {
         fn sample(seed: &mut u64) -> Self {
@@ -686,69 +686,38 @@ mod tests {
     #[tokio::test]
     async fn cpp_metadata_creates_native_topics() {
         let factory =
-            crate::transport::test_support::factory(223, crate::transport::ChannelQos::default())
-                .await;
-        crate::protocol::idl::test_support::native_roundtrip::<AgvBmsState>(
+            crate::testing::transport::factory(223, crate::transport::ChannelQos::default()).await;
+        crate::testing::idl::native_roundtrip::<AgvBmsState>(
             &factory,
             "sdk2_schema_hg_AgvBmsState",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<BmsCmd>(
-            &factory,
-            "sdk2_schema_hg_BmsCmd",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<BmsState>(
-            &factory,
-            "sdk2_schema_hg_BmsState",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<HandCmd>(
-            &factory,
-            "sdk2_schema_hg_HandCmd",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<HandState>(
-            &factory,
-            "sdk2_schema_hg_HandState",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<ImuState>(
-            &factory,
-            "sdk2_schema_hg_ImuState",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<LowCmd>(
-            &factory,
-            "sdk2_schema_hg_LowCmd",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<LowState>(
-            &factory,
-            "sdk2_schema_hg_LowState",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<MainBoardState>(
+        crate::testing::idl::native_roundtrip::<BmsCmd>(&factory, "sdk2_schema_hg_BmsCmd").await;
+        crate::testing::idl::native_roundtrip::<BmsState>(&factory, "sdk2_schema_hg_BmsState")
+            .await;
+        crate::testing::idl::native_roundtrip::<HandCmd>(&factory, "sdk2_schema_hg_HandCmd").await;
+        crate::testing::idl::native_roundtrip::<HandState>(&factory, "sdk2_schema_hg_HandState")
+            .await;
+        crate::testing::idl::native_roundtrip::<ImuState>(&factory, "sdk2_schema_hg_ImuState")
+            .await;
+        crate::testing::idl::native_roundtrip::<LowCmd>(&factory, "sdk2_schema_hg_LowCmd").await;
+        crate::testing::idl::native_roundtrip::<LowState>(&factory, "sdk2_schema_hg_LowState")
+            .await;
+        crate::testing::idl::native_roundtrip::<MainBoardState>(
             &factory,
             "sdk2_schema_hg_MainBoardState",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<MotorCmd>(
-            &factory,
-            "sdk2_schema_hg_MotorCmd",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<MotorState>(
-            &factory,
-            "sdk2_schema_hg_MotorState",
-        )
-        .await;
-        crate::protocol::idl::test_support::native_roundtrip::<PressSensorState>(
+        crate::testing::idl::native_roundtrip::<MotorCmd>(&factory, "sdk2_schema_hg_MotorCmd")
+            .await;
+        crate::testing::idl::native_roundtrip::<MotorState>(&factory, "sdk2_schema_hg_MotorState")
+            .await;
+        crate::testing::idl::native_roundtrip::<PressSensorState>(
             &factory,
             "sdk2_schema_hg_PressSensorState",
         )
         .await;
-        crate::protocol::idl::test_support::native_roundtrip::<SportModeState>(
+        crate::testing::idl::native_roundtrip::<SportModeState>(
             &factory,
             "sdk2_schema_hg_SportModeState",
         )

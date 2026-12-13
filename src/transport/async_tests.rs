@@ -2,9 +2,9 @@
 
 use super::ChannelPublisher;
 use super::ChannelQos;
-use super::test_support;
 use crate::Error;
 use crate::protocol::idl::ros2::StringMsg;
+use crate::testing::transport;
 use crate::transport::DdsType;
 use crate::transport::Qos;
 use crate::transport::Reliability;
@@ -109,7 +109,7 @@ async fn reliable_native_write_timeout_does_not_stall_the_tokio_worker() {
         .unwrap();
     // 此辅助函数在创建任何原生实体前断言配置与仓库中的回环 XML 完全一致；
     // 测试不会修改进程级配置。
-    let factory = test_support::factory(
+    let factory = transport::factory(
         200,
         ChannelQos {
             reader: Some(bounded.clone()),
@@ -188,7 +188,7 @@ unsafe impl DdsType for SlowString {
 
 #[tokio::test(flavor = "current_thread")]
 async fn expensive_native_conversions_allow_progress_and_cancelled_receive_keeps_data() {
-    let factory = test_support::factory(201, ChannelQos::default()).await;
+    let factory = transport::factory(201, ChannelQos::default()).await;
     let topic = format!("unitree_async_conversion_{}", std::process::id());
     let subscriber = Arc::new(factory.subscriber::<SlowString>(&topic).await.unwrap());
     let publisher = factory.publisher::<SlowString>(&topic).await.unwrap();

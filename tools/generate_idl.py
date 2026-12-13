@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """根据 SDK2 C++ 头文件重新生成 DDS 绑定及独立的 XCDR1 测试数据。
 
-可在任意目录通过 --cpp /path/to/unitree_sdk2 运行。此维护工具不会由 Cargo 调用，
+默认读取仓库内 providers/unitree_sdk2 子模块，可用 --cpp /path/to/unitree_sdk2 覆盖。此维护工具不会由 Cargo 调用，
 因此 SDK 用户无需安装 Python。以 C++ 成员声明及 XTypes 元数据为权威输入。
 """
 from __future__ import annotations
@@ -143,11 +143,11 @@ def snake(name):
 
 def generate(messages):
     by_module = defaultdict(list)
-    target = ROOT / 'src/protocol/idl'
+    target = ROOT / 'src/protocol/idl' / 'generated'
     for m in messages: by_module[m['module']].append(m)
     for module, items in by_module.items():
         lines = ['//! 与上游 C++ IDL 一致的 DDS 消息声明。',
-                 '//! 使用 `python3 bin/generate_idl.py --cpp ../unitree_sdk2` 重新生成。', '']
+                 '//! 使用 `cargo xtask generate-idl` 重新生成（默认读取 providers/unitree_sdk2）。', '']
         metadata = target / 'metadata' / module
         fixtures = target / 'fixtures' / module
         metadata.mkdir(parents=True, exist_ok=True)
@@ -174,7 +174,7 @@ def generate(messages):
             lines += ['    }', ');', '']
         lines += ['#[cfg(test)]', 'mod tests {']
         lines += [f'    use super::{m["name"]};' for m in items]
-        lines += ['    use crate::protocol::idl::test_support::Sample;', '    use crate::protocol::idl::test_support::check;', '']
+        lines += ['    use crate::testing::idl::Sample;', '    use crate::testing::idl::check;', '']
         for m in items:
             name = m['name']
             lines += [f'    impl Sample for {name} {{', '        fn sample(seed: &mut u64) -> Self {', '            Self {']
@@ -187,9 +187,9 @@ def generate(messages):
             cdr.write(ty, sample)
             (fixtures / f'{name}.cdr').write_bytes(cdr.data)
         lines += ['    #[tokio::test]', '    async fn cpp_metadata_creates_native_topics() {',
-                  f'        let factory = crate::transport::test_support::factory({TEST_DOMAINS[module]}, crate::transport::ChannelQos::default()).await;']
+                  f'        let factory = crate::testing::transport::factory({TEST_DOMAINS[module]}, crate::transport::ChannelQos::default()).await;']
         for m in items:
-            lines.append(f'        crate::protocol::idl::test_support::native_roundtrip::<{m["name"]}>(&factory, "sdk2_schema_{module}_{m["name"]}").await;')
+            lines.append(f'        crate::testing::idl::native_roundtrip::<{m["name"]}>(&factory, "sdk2_schema_{module}_{m["name"]}").await;')
         lines += ['        factory.close().await.unwrap();', '    }', '}', '']
         (target / f'{module}.rs').write_text('\n'.join(lines))
     if shutil.which('rustfmt'):
@@ -240,9 +240,12 @@ def generate_cpp_crc(cpp):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--cpp', type=Path, default=ROOT.parent / 'unitree_sdk2')
+    parser.add_argument('--cpp', type=Path, default=ROOT / 'providers' / 'unitree_sdk2')
     parser.add_argument('--cpp-crc', action='store_true', help='Also compile C++ to regenerate CRC memory fixtures')
     args = parser.parse_args()
+    headers = args.cpp.resolve() / 'include' / 'unitree' / 'idl'
+    if not headers.is_dir():
+        parser.error(f'{args.cpp} 缺少 include/unitree/idl；先运行 git submodule update --init --recursive')
     messages = parse_headers(args.cpp.resolve())
     TYPES = {m['typename']: m for m in messages}
     generate(messages)

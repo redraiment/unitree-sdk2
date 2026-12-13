@@ -348,7 +348,7 @@ mod tests {
     use super::ROBOT_SPORT_API_ID_SWITCHMOVEMODE;
     use super::ROBOT_SPORT_API_ID_VISIONWALK;
     use super::SportClient;
-    use crate::robot::test_support::MockTransport;
+    use crate::testing::mock::MockTransport;
     #[tokio::test]
     async fn cpp_command_contracts() {
         let rpc = MockTransport::default();

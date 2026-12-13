@@ -347,7 +347,7 @@ mod tests {
     ))]
     macro_rules! cpp_crc_fixture {
         ($message:ty, $path:literal, $crc:expr) => {{
-            use crate::protocol::idl::test_support::Sample;
+            use crate::testing::idl::Sample;
             let mut message = <$message>::sample(&mut 0);
             let bytes = include_bytes!($path);
             let words: Vec<_> = bytes[..bytes.len() - 4]
@@ -375,12 +375,12 @@ mod tests {
     fn populated_go_packets_match_upstream_cpp_crc() {
         cpp_crc_fixture!(
             crate::protocol::idl::go2::LowCmd,
-            "fixtures/go2/LowCmd.memory",
+            "generated/fixtures/go2/LowCmd.memory",
             0xed27_d753
         );
         cpp_crc_fixture!(
             crate::protocol::idl::go2::LowState,
-            "fixtures/go2/LowState.memory",
+            "generated/fixtures/go2/LowState.memory",
             0x13c8_3a78
         );
     }
@@ -390,12 +390,12 @@ mod tests {
     fn populated_hg_packets_match_upstream_cpp_crc() {
         cpp_crc_fixture!(
             crate::protocol::idl::hg::LowCmd,
-            "fixtures/hg/LowCmd.memory",
+            "generated/fixtures/hg/LowCmd.memory",
             0x1dc9_c092
         );
         cpp_crc_fixture!(
             crate::protocol::idl::hg::LowState,
-            "fixtures/hg/LowState.memory",
+            "generated/fixtures/hg/LowState.memory",
             0xeb61_28bb
         );
     }
