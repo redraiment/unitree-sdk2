@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint:
+    name: 格式与静态检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 CMake
+        run: sudo apt-get update && sudo apt-get install -y cmake build-essential
+      - uses: Swatinem/rust-cache@v2
+      - name: 格式检查
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --locked -p unitree-sdk2 --all-targets --all-features -- -D warnings
+
+  test:
+    name: 测试（${{ matrix.os }}）
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 CMake
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y cmake build-essential
+      - uses: Swatinem/rust-cache@v2
+      - name: 全 feature 测试
+        run: |
+          export CYCLONEDDS_URI="$(cat tests/fixtures/cyclonedds-loopback.xml)"
+          cargo test --locked -p unitree-sdk2 --all-features
+      - name: 无 feature 测试
+        run: |
+          export CYCLONEDDS_URI="$(cat tests/fixtures/cyclonedds-loopback.xml)"
+          cargo test --locked -p unitree-sdk2 --no-default-features
+
+  features:
+    name: 设备 feature（${{ matrix.device }}）
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [go2, go2w, b2, b2w, g1, g1d, h1, h2, r1, a2, as2]
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 CMake
+        run: sudo apt-get update && sudo apt-get install -y cmake build-essential
+      - uses: Swatinem/rust-cache@v2
+      - name: 单独编译检查
+        run: cargo check --locked -p unitree-sdk2 --no-default-features --features ${{ matrix.device }} --all-targets
+
+  generated:
+    name: 生成物一致性
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: Swatinem/rust-cache@v2
+      - name: 子模块与来源记录一致
+        run: |
+          for sha in $(git submodule status --recursive | awk '{print $1}' | tr -d '+- '); do
+            grep -q "$sha" THIRD-PARTY-NOTICES.md || { echo "未登记的来源提交：$sha"; exit 1; }
+          done
+      - name: 重新生成消息绑定
+        run: cargo xtask generate-idl
+      - name: 漂移检查
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+
+  docs:
+    name: 文档构建
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 CMake
+        run: sudo apt-get update && sudo apt-get install -y cmake build-essential
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo doc
+        run: cargo doc --locked -p unitree-sdk2 --no-deps --all-features

@@ -1,12 +1,5 @@
 #!/bin/sh
-# 从 crate 根目录运行。在启动任何 DDS 进程前配置本地回环接口。
+# 转发到 `cargo xtask check`，可从仓库任意位置调用。
 set -eu
-CYCLONEDDS_URI="$(cat config/cyclonedds-loopback.xml)"
-export CYCLONEDDS_URI
-cargo fmt --check
-cargo clippy --locked --all-targets --all-features -- -D warnings
-cargo test --locked --all-features
-cargo test --locked --no-default-features
-for device in go2 go2w b2 b2w g1 g1d h1 h2 r1 a2 as2; do
-    cargo check --locked --no-default-features --features "$device" --all-targets
-done
+cd "$(dirname "$0")/.."
+exec cargo xtask check

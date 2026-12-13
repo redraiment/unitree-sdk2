@@ -1,8 +1,17 @@
+[workspace]
+members = ["xtask"]
+
 [package]
 name = "unitree-sdk2"
 version = "0.1.0"
 edition = "2024"
 description = "Asynchronous Unitree SDK2 client and robot message types"
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/redraiment/unitree-sdk2"
+keywords = ["robotics", "dds", "unitree", "robot", "cyclonedds"]
+categories = ["science::robotics", "network-programming", "api-bindings"]
+# 工作区成员与开发配置不进入发布包。
+exclude = ["/xtask", "/.github", "/.cargo", "/providers"]
 
 [features]
 default = []
@@ -28,3 +37,6 @@ tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "sync", "
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[package.metadata.docs.rs]
+all-features = true
