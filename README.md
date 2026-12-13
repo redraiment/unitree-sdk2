@@ -113,29 +113,30 @@ RPC future 被释放或超时后，会立即注销其请求 ID。克隆的客户
 
 测试以内联 `#[cfg(test)] mod tests` 的形式编写；没有将上游示例或测试程序直接移植为测试套件。
 
-请在 crate 根目录执行以下命令。原生测试要求 `CYCLONEDDS_URI` 的内容与提供的回环 XML 一致，并在创建 participant 前检查配置，避免未配置的测试自动选择机器人网卡。`sh bin/check.sh` 会自动设置该配置，并检查每个设备 feature。
+请在 crate 根目录执行以下命令。原生测试要求 `CYCLONEDDS_URI` 的内容与 `tests/fixtures/cyclonedds-loopback.xml` 一致，并在创建 participant 前检查配置，避免未配置的测试自动选择机器人网卡。`cargo xtask check`（`sh bin/check.sh` 为等价转发）会自动设置该配置，并检查每个设备 feature。
 
 ```sh
-export CYCLONEDDS_URI="$(cat config/cyclonedds-loopback.xml)"
+export CYCLONEDDS_URI="$(cat tests/fixtures/cyclonedds-loopback.xml)"
 cargo test --all-features
 cargo test --no-default-features
 cargo clippy --all-targets --all-features -- -D warnings
 cargo fmt --check
 ```
 
+维护者需要先初始化上游子模块（`git submodule update --init --recursive`）。重新生成消息绑定用 `cargo xtask generate-idl`（默认读取 `providers/unitree_sdk2`），生成后 `git status --porcelain` 应为空。
+
 测试套件将所有 DDS 消息编码与独立的二进制测试样本进行比较，校验由 C++ 类型计算得到的 CRC，捕获设备 API 请求，并验证 RPC 取消、超时、失败和响应分发。DDS 本机测试验证真实的发布／订阅传输。硬件行为仍需针对目标机器人及其固件进行验证。
-
-API 覆盖范围及已知 C++／Python 差异详见[客户端覆盖情况](docs/client-coverage.md)。
-
-G1 的 FSM 501／801 切换排查、请求 ID 时钟兼容性修复及真机验证边界详见[FSM 排查记录](docs/loco-fsm.md)。
 
 ## 上游版权与许可声明
 
-本项目的消息定义、元数据、协议常量，以及翻译移植的 SDK 行为，来源于宇树机器人的 C++ `unitree_sdk2` 和 Python `unitree_sdk2_python` 仓库。两者原始的 BSD 3-Clause 声明保存在：
-
-- `licenses/unitree-sdk2-cpp.txt`
-- `licenses/unitree-sdk2-python.txt`
-
-DDS 便捷封装还保留以下上游声明：Copyright (c) 2025, Unitree Robotics Co., Ltd. All rights reserved.
+本项目的消息定义、元数据、协议常量，以及翻译移植的 SDK 行为，来源于宇树机器人的 C++ `unitree_sdk2` 与 Python `unitree_sdk2_python` 仓库。两个上游的完整版权声明与 BSD 3-Clause 条款，以及 `include/unitree/dds_wrapper` 子树的保留声明，均收录于 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
 
 Rust 依赖保留各自软件包的许可证。原生 DDS 传输由 `cyclonedds-rust-sys` 依赖提供；本 crate 不链接或附带宇树预编译的 C++ 库和 Python 共享库。
+
+## 许可证
+
+本项目代码采用 GNU Affero General Public License 第 3 版或更新版本（SPDX：`AGPL-3.0-or-later`）授权，完整条款见根目录 [LICENSE](LICENSE)。
+
+这是一个 copyleft 许可证：分发修改后的版本时需一并提供对应源码；根据第 13 条，若把修改后的版本作为网络服务提供给他人使用，也需向这些用户提供修改版的对应源码。
+
+从上游以 BSD 3-Clause 引入的消息定义、元数据与协议行为，其原始版权声明不因本项目采用 AGPL 而改变，仍完整保留在 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。闭源分发或嵌入产品前，请先确认 AGPL 的源码提供义务与你的分发方式相容。
