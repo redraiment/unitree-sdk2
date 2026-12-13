@@ -101,6 +101,18 @@ let fsm_id = client.get_fsm_id().await?;
 
 可以通过 `RpcClient::with_lease` 附加租约。`LeaseClient::connect` 接受显式的持有者上下文（上游约定为 `hostname/service/pid`），以服务端返回的微秒租期的 30% 为间隔续租；当服务端报告租约已不存在时，重新申请租约。释放最后一个租约句柄或调用 `close` 即可停止续租。
 
+## 可运行示例
+
+示例以 `src/bin/` 下的独立二进制提供，不使用 `examples/`，与库目标一起编译，并在启用对应 feature 时构建：
+
+```bash
+cargo run --bin remote_decode                          # 解码全零遥控帧（无需 DDS）
+cargo run --features g1 --bin g1_lowstate             # 订阅 rt/lowstate 并打印首帧
+cargo run --features g1 --bin g1_loco                 # 连接运动服务并读取 FSM ID
+```
+
+`g1_lowstate` 与 `g1_loco` 需要真实机器人或已配置的 DDS 网卡，默认使用 domain 0。
+
 ## 异步执行与生命周期
 
 所有网络等待、休眠和用户回调均使用 Tokio。原生 DDS 实体的创建、缓存读取、写入与销毁在 Tokio 阻塞线程池中执行，不阻塞异步工作线程。原生 DDS 接收回调负责验证未读样本、记录到达时间并通知等待中的任务。通过跟踪样本状态，延迟接收不会刷新旧消息的到达时间；即使接收操作抢先于原生回调执行，也能记录新消息的到达。

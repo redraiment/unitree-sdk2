@@ -13,6 +13,21 @@ categories = ["science::robotics", "network-programming", "api-bindings"]
 # 工作区成员与开发配置不进入发布包。
 exclude = ["/xtask", "/.github", "/.cargo", "/providers"]
 
+# 示例程序以独立二进制发布，避免 examples/ 与库目标混在一起。
+[[bin]]
+name = "remote_decode"
+path = "src/bin/remote_decode.rs"
+
+[[bin]]
+name = "g1_lowstate"
+path = "src/bin/g1_lowstate.rs"
+required-features = ["g1"]
+
+[[bin]]
+name = "g1_loco"
+path = "src/bin/g1_loco.rs"
+required-features = ["g1"]
+
 [features]
 default = []
 go2 = []
