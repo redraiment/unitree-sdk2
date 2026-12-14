@@ -14,9 +14,129 @@ categories = ["science::robotics", "network-programming", "api-bindings"]
 exclude = ["/xtask", "/.github", "/.cargo", "/providers"]
 
 # 示例程序以独立二进制发布，避免 examples/ 与库目标混在一起。
+# 每个上游 C++/Python 示例对应一个独立 bin；required-features 使未启用的机型示例
+# 在 `cargo build`/`cargo test` 时自动跳过。H2D 的底盘联动与高度控制沿用 G1 的
+# AGV 客户端薄壳，因此额外要求 g1。
+
 [[bin]]
-name = "remote_decode"
-path = "src/bin/remote_decode.rs"
+name = "a2_audio"
+path = "src/bin/a2_audio.rs"
+required-features = ["a2"]
+
+[[bin]]
+name = "a2_audio_play_wav"
+path = "src/bin/a2_audio_play_wav.rs"
+required-features = ["a2"]
+
+[[bin]]
+name = "a2_sport_menu"
+path = "src/bin/a2_sport_menu.rs"
+required-features = ["a2"]
+
+[[bin]]
+name = "a2_sport_state"
+path = "src/bin/a2_sport_state.rs"
+required-features = ["a2"]
+
+[[bin]]
+name = "as2_audio"
+path = "src/bin/as2_audio.rs"
+required-features = ["as2"]
+
+[[bin]]
+name = "as2_sport_menu"
+path = "src/bin/as2_sport_menu.rs"
+required-features = ["as2"]
+
+[[bin]]
+name = "as2_sport_state"
+path = "src/bin/as2_sport_state.rs"
+required-features = ["as2"]
+
+[[bin]]
+name = "b2_camera"
+path = "src/bin/b2_camera.rs"
+required-features = ["b2"]
+
+[[bin]]
+name = "b2_sport_menu"
+path = "src/bin/b2_sport_menu.rs"
+required-features = ["b2"]
+
+[[bin]]
+name = "b2_stand"
+path = "src/bin/b2_stand.rs"
+required-features = ["b2"]
+
+[[bin]]
+name = "b2_trajectory_follow"
+path = "src/bin/b2_trajectory_follow.rs"
+required-features = ["b2"]
+
+[[bin]]
+name = "b2w_sport_menu"
+path = "src/bin/b2w_sport_menu.rs"
+required-features = ["b2w"]
+
+[[bin]]
+name = "b2w_stand"
+path = "src/bin/b2w_stand.rs"
+required-features = ["b2w"]
+
+[[bin]]
+name = "g1_arm5_sdk"
+path = "src/bin/g1_arm5_sdk.rs"
+required-features = ["g1"]
+
+[[bin]]
+name = "g1_arm7_sdk"
+path = "src/bin/g1_arm7_sdk.rs"
+required-features = ["g1"]
+
+[[bin]]
+name = "g1_arm_action"
+path = "src/bin/g1_arm_action.rs"
+required-features = ["g1"]
+
+[[bin]]
+name = "g1_audio"
+path = "src/bin/g1_audio.rs"
+required-features = ["g1"]
+
+[[bin]]
+name = "g1_audio_play_wav"
+path = "src/bin/g1_audio_play_wav.rs"
+required-features = ["g1"]
+
+[[bin]]
+name = "g1_dex3"
+path = "src/bin/g1_dex3.rs"
+required-features = ["g1"]
+
+[[bin]]
+name = "g1_hand_sdk"
+path = "src/bin/g1_hand_sdk.rs"
+required-features = ["g1"]
+
+[[bin]]
+name = "g1_loco"
+path = "src/bin/g1_loco.rs"
+required-features = ["g1"]
+
+[[bin]]
+name = "g1_low_level_ankle_swing"
+path = "src/bin/g1_low_level_ankle_swing.rs"
+required-features = ["g1"]
+
+[[bin]]
+name = "g1_low_level_dual_arm"
+path = "src/bin/g1_low_level_dual_arm.rs"
+required-features = ["g1"]
+
+[[bin]]
+name = "g1_low_level_terminations"
+path = "src/bin/g1_low_level_terminations.rs"
+required-features = ["g1"]
 
 [[bin]]
 name = "g1_lowstate"
@@ -24,9 +144,249 @@ path = "src/bin/g1_lowstate.rs"
 required-features = ["g1"]
 
 [[bin]]
-name = "g1_loco"
-path = "src/bin/g1_loco.rs"
+name = "g1_userctrl"
+path = "src/bin/g1_userctrl.rs"
 required-features = ["g1"]
+
+[[bin]]
+name = "g1d_agv"
+path = "src/bin/g1d_agv.rs"
+required-features = ["g1d"]
+
+[[bin]]
+name = "g1d_arm"
+path = "src/bin/g1d_arm.rs"
+required-features = ["g1d"]
+
+[[bin]]
+name = "g1d_height_control"
+path = "src/bin/g1d_height_control.rs"
+required-features = ["g1d"]
+
+[[bin]]
+name = "g1d_waist"
+path = "src/bin/g1d_waist.rs"
+required-features = ["g1d"]
+
+[[bin]]
+name = "go2_camera"
+path = "src/bin/go2_camera.rs"
+required-features = ["go2"]
+
+[[bin]]
+name = "go2_low_level"
+path = "src/bin/go2_low_level.rs"
+required-features = ["go2"]
+
+[[bin]]
+name = "go2_obstacles_avoid_move"
+path = "src/bin/go2_obstacles_avoid_move.rs"
+required-features = ["go2"]
+
+[[bin]]
+name = "go2_obstacles_avoid_switch"
+path = "src/bin/go2_obstacles_avoid_switch.rs"
+required-features = ["go2"]
+
+[[bin]]
+name = "go2_robot_state"
+path = "src/bin/go2_robot_state.rs"
+required-features = ["go2"]
+
+[[bin]]
+name = "go2_sport"
+path = "src/bin/go2_sport.rs"
+required-features = ["go2"]
+
+[[bin]]
+name = "go2_stand"
+path = "src/bin/go2_stand.rs"
+required-features = ["go2"]
+
+[[bin]]
+name = "go2_utlidar_switch"
+path = "src/bin/go2_utlidar_switch.rs"
+required-features = ["go2"]
+
+[[bin]]
+name = "go2_video"
+path = "src/bin/go2_video.rs"
+required-features = ["go2"]
+
+[[bin]]
+name = "go2_vui"
+path = "src/bin/go2_vui.rs"
+required-features = ["go2"]
+
+[[bin]]
+name = "go2w_sport_menu"
+path = "src/bin/go2w_sport_menu.rs"
+required-features = ["go2w"]
+
+[[bin]]
+name = "go2w_stand"
+path = "src/bin/go2w_stand.rs"
+required-features = ["go2w"]
+
+[[bin]]
+name = "h1_2_ankle_track"
+path = "src/bin/h1_2_ankle_track.rs"
+required-features = ["h1"]
+
+[[bin]]
+name = "h1_2_arm_sdk"
+path = "src/bin/h1_2_arm_sdk.rs"
+required-features = ["h1"]
+
+[[bin]]
+name = "h1_arm_sdk"
+path = "src/bin/h1_arm_sdk.rs"
+required-features = ["h1"]
+
+[[bin]]
+name = "h1_loco"
+path = "src/bin/h1_loco.rs"
+required-features = ["h1"]
+
+[[bin]]
+name = "h1_low_level_27dof"
+path = "src/bin/h1_low_level_27dof.rs"
+required-features = ["h1"]
+
+[[bin]]
+name = "h2_arm_action"
+path = "src/bin/h2_arm_action.rs"
+required-features = ["h2"]
+
+[[bin]]
+name = "h2_arm_sdk"
+path = "src/bin/h2_arm_sdk.rs"
+required-features = ["h2"]
+
+[[bin]]
+name = "h2_loco"
+path = "src/bin/h2_loco.rs"
+required-features = ["h2"]
+
+[[bin]]
+name = "h2_low_level_ankle_swing"
+path = "src/bin/h2_low_level_ankle_swing.rs"
+required-features = ["h2"]
+
+[[bin]]
+name = "h2_low_level_dual_arm"
+path = "src/bin/h2_low_level_dual_arm.rs"
+required-features = ["h2"]
+
+[[bin]]
+name = "h2_low_level_terminations"
+path = "src/bin/h2_low_level_terminations.rs"
+required-features = ["h2"]
+
+[[bin]]
+name = "h2d_agv"
+path = "src/bin/h2d_agv.rs"
+required-features = ["h2", "g1"]
+
+[[bin]]
+name = "h2d_arm"
+path = "src/bin/h2d_arm.rs"
+required-features = ["h2"]
+
+[[bin]]
+name = "h2d_height_control"
+path = "src/bin/h2d_height_control.rs"
+required-features = ["h2", "g1"]
+
+[[bin]]
+name = "h2d_waist"
+path = "src/bin/h2d_waist.rs"
+required-features = ["h2"]
+
+[[bin]]
+name = "h2x_low_level_ankle_swing"
+path = "src/bin/h2x_low_level_ankle_swing.rs"
+required-features = ["h2x"]
+
+[[bin]]
+name = "h2x_low_level_dual_arm"
+path = "src/bin/h2x_low_level_dual_arm.rs"
+required-features = ["h2x"]
+
+[[bin]]
+name = "h2x_low_level_terminations"
+path = "src/bin/h2x_low_level_terminations.rs"
+required-features = ["h2x"]
+
+[[bin]]
+name = "helloworld_publish"
+path = "src/bin/helloworld_publish.rs"
+
+[[bin]]
+name = "helloworld_subscribe"
+path = "src/bin/helloworld_subscribe.rs"
+
+[[bin]]
+name = "jsonize"
+path = "src/bin/jsonize.rs"
+
+[[bin]]
+name = "motion_switcher"
+path = "src/bin/motion_switcher.rs"
+required-features = ["go2"]
+
+[[bin]]
+name = "r1_a5_wrist_swing"
+path = "src/bin/r1_a5_wrist_swing.rs"
+required-features = ["r1"]
+
+[[bin]]
+name = "r1_a7_wrist_swing"
+path = "src/bin/r1_a7_wrist_swing.rs"
+required-features = ["r1"]
+
+[[bin]]
+name = "r1_ankle_swing"
+path = "src/bin/r1_ankle_swing.rs"
+required-features = ["r1"]
+
+[[bin]]
+name = "r1_arm_action"
+path = "src/bin/r1_arm_action.rs"
+required-features = ["r1"]
+
+[[bin]]
+name = "r1_arm_sdk"
+path = "src/bin/r1_arm_sdk.rs"
+required-features = ["r1"]
+
+[[bin]]
+name = "r1_audio"
+path = "src/bin/r1_audio.rs"
+required-features = ["r1"]
+
+[[bin]]
+name = "r1_loco"
+path = "src/bin/r1_loco.rs"
+required-features = ["r1"]
+
+[[bin]]
+name = "remote_decode"
+path = "src/bin/remote_decode.rs"
+
+[[bin]]
+name = "rpc_client"
+path = "src/bin/rpc_client.rs"
+
+[[bin]]
+name = "state_machine"
+path = "src/bin/state_machine.rs"
+required-features = ["go2"]
+
+[[bin]]
+name = "wireless_controller"
+path = "src/bin/wireless_controller.rs"
+required-features = ["go2"]
 
 [features]
 default = []

@@ -104,15 +104,28 @@ let fsm_id = client.get_fsm_id().await?;
 
 ## 可运行示例
 
-示例以 `src/bin/` 下的独立二进制提供，不使用 `examples/`，与库目标一起编译，并在启用对应 feature 时构建：
+上游 C++ 与 Python 仓库的全部 example 都已按本项目规范迁移为 `src/bin/` 下的独立二进制（共 75 个），不使用 `examples/`。每个 bin 都在 `Cargo.toml` 中登记 `[[bin]]` 与 `required-features`，未启用对应机型 feature 时会自动跳过编译，因此单机型构建、`--no-default-features` 与 `cargo test` 都不受其它机型影响。
+
+逐条清单（含上游对应路径）见 [`docs/目录结构.md`](docs/目录结构.md) 的 `src/bin/` 一节。常用入口：
 
 ```bash
-cargo run --bin remote_decode                          # 解码全零遥控帧（无需 DDS）
-cargo run --features g1 --bin g1_lowstate             # 订阅 rt/lowstate 并打印首帧
-cargo run --features g1 --bin g1_loco                 # 连接运动服务并读取 FSM ID
+cargo run --bin remote_decode                            # 解码全零遥控帧（无需 DDS）
+cargo run --features go2 --bin go2_low_level             # Go2 低层关节正弦摆动
+cargo run --features go2 --bin go2_sport                 # Go2 运动服务命令行
+cargo run --features g1 --bin g1_lowstate                # 订阅 rt/lowstate 并打印首帧
+cargo run --features g1 --bin g1_loco                    # G1 运动服务命令行
+cargo run --features g1 --bin g1_low_level_ankle_swing   # G1 踝关节摆动
+cargo run --features h1 --bin h1_low_level_27dof         # H1 27 自由度低层示例
+cargo run --features h2 --bin h2_low_level_dual_arm      # H2 双臂 motion.seq 播放
+cargo run --features r1 --bin r1_a7_wrist_swing          # R1 A7 腕关节摆动
 ```
 
-`g1_lowstate` 与 `g1_loco` 需要真实机器人或已配置的 DDS 网卡，默认使用 domain 0。
+运行约定：
+
+- 需要 DDS 的示例统一由 `CYCLONEDDS_URI` 指定网卡，不再接受 `argv[1]` 网卡参数（见「启动时配置网络」）。
+- 高层示例用 `--<命令>[=参数]` 依次执行，例如 `cargo run --features g1 --bin g1_loco -- --damp --stand_up`。
+- 低层示例会先尝试把运动服务切到 Release Mode；请确认机器人周围无障碍物，并准备好急停。
+- 低层示例统一为「2 ms 单异步循环」：读取最新 `LowState`、计算指令、发布 `LowCmd`，取代上游「写指令线程 + 控制线程」的双线程结构，行为与上游一致。
 
 ## 异步执行与生命周期
 
