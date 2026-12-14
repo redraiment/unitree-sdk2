@@ -26,7 +26,9 @@ pub const ACTION_MAP: &[(&str, i32)] = &[
     ("release arm", 99),
     ("two-hand kiss", 11),
     ("left kiss", 12),
-    ("right kiss", 12),
+    // 上游 C++ 头文件把右吻误写成 12（与左吻重复）；13 才是固件的 blow_kiss_with_right_hand，
+    // Python 客户端的 action_map 同样使用 13。
+    ("right kiss", 13),
     ("hands up", 15),
     ("clap", 17),
     ("high five", 18),
@@ -139,14 +141,14 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn cpp_legacy_action_map_and_unescaped_name_are_preserved() {
+    async fn right_kiss_maps_to_right_hand_action() {
         assert_eq!(
             ACTION_MAP
                 .iter()
                 .find(|(name, _)| *name == "right kiss")
                 .unwrap()
                 .1,
-            12
+            13
         );
         let rpc = MockTransport::default();
         ArmActionClient::new(rpc.clone())
