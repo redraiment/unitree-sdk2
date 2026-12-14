@@ -126,7 +126,7 @@ RPC future 被释放或超时后，会立即注销其请求 ID。克隆的客户
 
 测试以内联 `#[cfg(test)] mod tests` 的形式编写；没有将上游示例或测试程序直接移植为测试套件。
 
-请在 crate 根目录执行以下命令。原生测试要求 `CYCLONEDDS_URI` 的内容与 `tests/fixtures/cyclonedds-loopback.xml` 一致，并在创建 participant 前检查配置，避免未配置的测试自动选择机器人网卡。`cargo xtask check`（`sh bin/check.sh` 为等价转发）会自动设置该配置，并检查每个设备 feature。
+请在 crate 根目录执行以下命令。原生测试要求 `CYCLONEDDS_URI` 的内容与 `tests/fixtures/cyclonedds-loopback.xml` 一致，并在创建 participant 前检查配置，避免未配置的测试自动选择机器人网卡。`cargo xtask check` 会自动设置该配置，并检查每个设备 feature。
 
 ```sh
 export CYCLONEDDS_URI="$(cat tests/fixtures/cyclonedds-loopback.xml)"
@@ -136,7 +136,7 @@ cargo clippy --all-targets --all-features -- -D warnings
 cargo fmt --check
 ```
 
-维护者需要先初始化上游子模块（`git submodule update --init --recursive`）。重新生成消息绑定用 `cargo xtask generate-idl`（默认读取 `providers/unitree_sdk2`），生成后 `git status --porcelain` 应为空。
+维护者需要先初始化上游子模块（`git submodule update --init --recursive`）。重新生成消息绑定用 `cargo xtask generate-idl`（默认读取 `providers/unitree_sdk2`，`--cpp` 可覆盖，`--cpp-crc` 额外编译上游 C++ 导出 CRC 内存布局夹具），生成后 `git status --porcelain` 应为空。
 
 测试套件将所有 DDS 消息编码与独立的二进制测试样本进行比较，校验由 C++ 类型计算得到的 CRC，捕获设备 API 请求，并验证 RPC 取消、超时、失败和响应分发。DDS 本机测试验证真实的发布／订阅传输。硬件行为仍需针对目标机器人及其固件进行验证。
 

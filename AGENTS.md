@@ -22,7 +22,7 @@
   - `src/runtime/`：与业务逻辑无关的异步运行时基础设施，按功能拆分文件（`schedule.rs` 周期任务与频率采样、`collections.rs` 异步有界队列、`digest.rs` 通用 CRC 算法、`codec.rs` 内部编解码辅助）。
   - `src/transport/`：异步 Pub/Sub 通道（`ChannelFactory`、发布/订阅、到达时间跟踪）与 QoS 策略契约；原生 CycloneDDS FFI 驱动封装在 `pub(crate) mod cyclonedds/` 内，不对外泄露驱动实现细节。
   - `src/protocol/`：宇树通信协议与线格式层：
-    - `protocol/idl/`：与上游线格式兼容的 DDS 消息定义、XTypes 元数据、底层包 C++ 布局 CRC 扩展及 XCDR1 测试样本（由 `cargo xtask generate-idl` 调用 `tools/generate_idl.py` 从 `providers/unitree_sdk2` 子模块生成，勿手工偏离上游布局）。
+    - `protocol/idl/`：与上游线格式兼容的 DDS 消息定义、XTypes 元数据、底层包 C++ 布局 CRC 扩展及 XCDR1 测试样本（由 `cargo xtask generate-idl`（实现于 `xtask/src/generate/`）从 `providers/unitree_sdk2` 子模块生成，勿手工偏离上游布局）。
     - `protocol/rpc/`：构建在异步通道之上的 `RpcClient` 与租约管理 `LeaseClient`。
     - `protocol/remote.rs`：宇树 40 字节无线遥控器线格式帧编解码与输入滤波。
   - `src/robot/`：设备领域层，按机器人型号纵向聚合（`go2`、`b2`、`g1`、`h1`、`h2`、`r1`、`a2`、`as2`），包含跨机型标准服务 `robot/service/`（`audio`、`config`、`motion_switcher`，仅 `pub(crate)`，对外只经 `robot/<型号>` 的薄壳重导出，勿合并或提升可见性；`motion_switcher` 在 C++ 只在 `b2/` 下声明，但 G1/H1/H2/R1/Go2 示例都复用，因此必须按型号暴露而不是只挂 `b2`）以及底层实时控制模板 `robot/low_level/` 与各机型 `low_level`。
@@ -45,7 +45,7 @@
 
 - 测试以内联 `#[cfg(test)] mod tests` 编写。
 - 执行涉及原生 DDS 的测试前，必须将 `CYCLONEDDS_URI` 设为 `tests/fixtures/cyclonedds-loopback.xml` 的内容，避免自动绑定到真实机器人网卡。
-- 变更完成后，在仓库根目录运行 `cargo xtask check`（`sh bin/check.sh` 为等价转发）。
+- 变更完成后，在仓库根目录运行 `cargo xtask check`。
 - 该任务由 `xtask/` 实现，会自动配置回环 `CYCLONEDDS_URI`，并依次执行 `cargo fmt --all --check`、`cargo clippy --locked -p unitree-sdk2 --all-targets --all-features -- -D warnings`、`--all-features` 与 `--no-default-features` 测试，以及全部 11 个设备 feature 的独立编译检查。
 - 重新生成消息绑定使用 `cargo xtask generate-idl`（默认读取 `providers/unitree_sdk2`，可用 `--cpp <path>` 覆盖），输出固定写入 `src/protocol/idl/generated/`。
 - 生成一致性是本机与 CI 的硬约束：生成后 `git status --porcelain` 必须为空；CI 的 `generated` 作业先核对子模块 SHA 已登记在 `THIRD-PARTY-NOTICES.md`，再重跑生成器并检查工作区无差异。

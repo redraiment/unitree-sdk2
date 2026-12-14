@@ -4,10 +4,6 @@
 *.profraw
 *.profdata
 
-# Python 生成器缓存。
-__pycache__/
-*.py[cod]
-
 # 本地 IDE 设置及编辑器交换文件。
 .idea/
 .vscode/

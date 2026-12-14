@@ -12,7 +12,7 @@
 | `unitree_sdk2_python`（Python，辅助参考） | `814556d15970dd2ecf1c9984e845ca02ab07e206` | 仅上游 Python 提供的客户端行为（如 B2 VUI）、JSON 转换与响应解析规则 |
 | `unitree_sdk2` 中的 `include/unitree/dds_wrapper` 子树 | 同 C++ 仓库 | 遥控器按键边沿检测与摇杆轴平滑的算法行为 |
 
-生成文件的来源记录在对应的 Rust 文档注释中：`src/protocol/idl/api.rs`、`go2.rs`、`hg.rs`、`hg_doubleimu.rs`、`ros2.rs` 的每个消息类型都标注了上游头文件路径；`metadata/*.bin` 与 `fixtures/*.cdr` 由 `tools/generate_idl.py` 从这些头文件导出。
+生成文件的来源记录在对应的 Rust 文档注释中：`src/protocol/idl/api.rs`、`go2.rs`、`hg.rs`、`hg_doubleimu.rs`、`ros2.rs` 的每个消息类型都标注了上游头文件路径；`metadata/*.bin` 与 `fixtures/*.cdr` 由 `cargo xtask generate-idl` 从这些头文件导出。
 
 ## unitree_sdk2（C++）
 
