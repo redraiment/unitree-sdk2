@@ -77,6 +77,15 @@ pub(crate) fn deserialize_cpp_i64<'de, D: serde::Deserializer<'de>>(
 
 // C++ 的 bool 目标接受数值来源，但数值目标拒绝 bool 来源，
 // 因为 AnyNumberCast 没有处理 bool 来源的转换分支。
+#[cfg(any(
+    test,
+    feature = "go2",
+    feature = "b2",
+    feature = "g1",
+    feature = "h1",
+    feature = "h2",
+    feature = "r1"
+))]
 pub(crate) fn deserialize_cpp_bool<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> std::result::Result<bool, D::Error> {

@@ -135,6 +135,14 @@ fn parse_unconditional_response<T>(
 
 // Serde 派生的结构体可能接受 JSON 数组作为按位置排列的字段；
 // C++ Jsonize 在调用字段解码器前始终要求输入为 JSON 对象。
+#[cfg(any(
+    feature = "go2",
+    feature = "b2",
+    feature = "g1",
+    feature = "h1",
+    feature = "h2",
+    feature = "r1"
+))]
 fn response_object<T: serde::de::DeserializeOwned>(response: &str) -> Result<T> {
     let fields: serde_json::Map<String, serde_json::Value> = serde_json::from_str(response)?;
     Ok(serde_json::from_value(serde_json::Value::Object(fields))?)
@@ -146,6 +154,17 @@ fn response_object_field<T: serde::de::DeserializeOwned>(response: &str, key: &s
     Ok(serde_json::from_value(serde_json::Value::Object(fields))?)
 }
 
+#[cfg(any(
+    test,
+    feature = "go2",
+    feature = "b2",
+    feature = "a2",
+    feature = "as2",
+    feature = "g1",
+    feature = "h1",
+    feature = "h2",
+    feature = "r1"
+))]
 fn response_field<T: serde::de::DeserializeOwned>(response: &str, key: &str) -> Result<T> {
     let mut response: serde_json::Map<String, serde_json::Value> = serde_json::from_str(response)?;
     Ok(serde_json::from_value(
@@ -172,6 +191,14 @@ fn response_cpp_i32_field(response: &str, key: &str) -> Result<i32> {
     Ok(response_field::<Integer>(response, key)?.0)
 }
 
+#[cfg(any(
+    feature = "go2",
+    feature = "b2",
+    feature = "g1",
+    feature = "h1",
+    feature = "h2",
+    feature = "r1"
+))]
 fn response_cpp_bool_field(response: &str, key: &str) -> Result<bool> {
     #[derive(serde::Deserialize)]
     struct Boolean(#[serde(deserialize_with = "crate::runtime::codec::deserialize_cpp_bool")] bool);
