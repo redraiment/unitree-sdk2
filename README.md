@@ -140,11 +140,23 @@ cargo fmt --check
 
 测试套件将所有 DDS 消息编码与独立的二进制测试样本进行比较，校验由 C++ 类型计算得到的 CRC，捕获设备 API 请求，并验证 RPC 取消、超时、失败和响应分发。DDS 本机测试验证真实的发布／订阅传输。硬件行为仍需针对目标机器人及其固件进行验证。
 
-## 上游版权与许可声明
+## 致谢与依赖许可
 
-本项目的消息定义、元数据、协议常量，以及翻译移植的 SDK 行为，来源于宇树机器人的 C++ `unitree_sdk2` 与 Python `unitree_sdk2_python` 仓库。两个上游的完整版权声明与 BSD 3-Clause 条款，以及 `include/unitree/dds_wrapper` 子树的保留声明，均收录于 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+感谢宇树科技开源的 C++ 与 Python SDK——本项目的消息定义、XTypes 元数据、协议常量与部分移植行为来源于此；DDS 传输依赖 Eclipse CycloneDDS。本实现为独立开发，与宇树科技无隶属或背书关系。
 
-Rust 依赖保留各自软件包的许可证。原生 DDS 传输由 `cyclonedds-rust-sys` 依赖提供；本 crate 不链接或附带宇树预编译的 C++ 库和 Python 共享库。
+| 依赖 | 许可证 | 备注 |
+| --- | --- | --- |
+| [`unitree_sdk2`](https://github.com/unitreerobotics/unitree_sdk2) | BSD 3-Clause | Copyright (c) 2016-2023 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics") |
+| `unitree_sdk2` 中的 `include/unitree/dds_wrapper` 子树 | BSD 3-Clause | Copyright (c) 2025, Unitree Robotics Co., Ltd. |
+| [`unitree_sdk2_python`](https://github.com/unitreerobotics/unitree_sdk2_python) | BSD 3-Clause | Copyright (c) 2016-2024 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics") |
+| [Eclipse CycloneDDS](https://github.com/eclipse-cyclonedds/cyclonedds)（经 `cyclonedds-src`） | EPL-2.0 或 EDL-1.0 | 本项目按 EDL-1.0 使用；Copyright (c) 2006-2022 ZettaScale Technology and others |
+| `itoa`、`libc`、`proc-macro2`、`quote`、`serde`、`serde_core`、`serde_derive`、`serde_json`、`syn`、`thiserror`、`thiserror-impl` | MIT 或 Apache-2.0 | 见各 crate 仓库 |
+| `pin-project-lite` | Apache-2.0 或 MIT | 见 crate 仓库 |
+| `tokio`、`tokio-macros`、`cyclonedds-rust-sys` | MIT | 见各 crate 仓库 |
+| `memchr` | Unlicense 或 MIT | 见 crate 仓库 |
+| `unicode-ident` | (MIT 或 Apache-2.0) 且 Unicode-3.0 | 见 crate 仓库 |
+
+完整版本清单见 `Cargo.lock`。两个上游仓库的完整许可条款随子模块一同检出，位于 `providers/unitree_sdk2/LICENSE` 与 `providers/unitree_sdk2_python/LICENSE`。本 crate 不链接或附带宇树预编译的 C++ 库和 Python 共享库。
 
 ## 许可证
 
@@ -152,4 +164,4 @@ Rust 依赖保留各自软件包的许可证。原生 DDS 传输由 `cyclonedds-
 
 这是一个 copyleft 许可证：分发修改后的版本时需一并提供对应源码；根据第 13 条，若把修改后的版本作为网络服务提供给他人使用，也需向这些用户提供修改版的对应源码。
 
-从上游以 BSD 3-Clause 引入的消息定义、元数据与协议行为，其原始版权声明不因本项目采用 AGPL 而改变，仍完整保留在 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。闭源分发或嵌入产品前，请先确认 AGPL 的源码提供义务与你的分发方式相容。
+从上游以 BSD 3-Clause 引入的消息定义、元数据与协议行为，其原始版权声明不因本项目采用 AGPL 而改变，归属见上表。闭源分发或嵌入产品前，请先确认 AGPL 的源码提供义务与你的分发方式相容。

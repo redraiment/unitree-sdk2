@@ -71,11 +71,6 @@ jobs:
         with:
           submodules: recursive
       - uses: Swatinem/rust-cache@v2
-      - name: 子模块与来源记录一致
-        run: |
-          for sha in $(git submodule status --recursive | awk '{print $1}' | tr -d '+- '); do
-            grep -q "$sha" THIRD-PARTY-NOTICES.md || { echo "未登记的来源提交：$sha"; exit 1; }
-          done
       - name: 重新生成消息绑定
         run: cargo xtask generate-idl
       - name: 漂移检查

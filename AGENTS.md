@@ -5,7 +5,7 @@
 - `~/workspaces/embodied/unitree/unitree-sdk2`：当前项目主目录。
 - `~/workspaces/embodied/unitree/unitree_sdk2`：宇树科技官方 C++ 版 SDK（权威参考）。
 - `~/workspaces/embodied/unitree/unitree_sdk2_python`：宇树科技官方 Python 版 SDK（辅助参考）。
-- `providers/unitree_sdk2`、`providers/unitree_sdk2_python`：以上两个上游仓库的 git 子模块，提交由 gitlink 固定，哈希登记在 `THIRD-PARTY-NOTICES.md`；初始化用 `git submodule update --init --recursive`。
+- `providers/unitree_sdk2`、`providers/unitree_sdk2_python`：以上两个上游仓库的 git 子模块，提交由 gitlink 固定，`git submodule status` 即为来源记录；初始化用 `git submodule update --init --recursive`。
 
 与官方封装 C++ 库的 [unitree_sdk2_rs](https://github.com/unitreerobotics/unitree_sdk2_rs) 不同，本项目参考 C++ 版 `unitree_sdk2` 与 Python 版 `unitree_sdk2_python`，从零开始用纯 Rust 实现 SDK 协议与机器人业务逻辑。底层 DDS 传输通过 `cyclonedds-rust-sys` 直接调用原生 Eclipse CycloneDDS C 库，不链接任何宇树预编译 C++ 库，不包含 RPC 服务端与实体游戏手柄输入。
 
@@ -48,12 +48,12 @@
 - 变更完成后，在仓库根目录运行 `cargo xtask check`。
 - 该任务由 `xtask/` 实现，会自动配置回环 `CYCLONEDDS_URI`，并依次执行 `cargo fmt --all --check`、`cargo clippy --locked -p unitree-sdk2 --all-targets --all-features -- -D warnings`、`--all-features` 与 `--no-default-features` 测试，以及全部 11 个设备 feature 的独立编译检查。
 - 重新生成消息绑定使用 `cargo xtask generate-idl`（默认读取 `providers/unitree_sdk2`，可用 `--cpp <path>` 覆盖），输出固定写入 `src/protocol/idl/generated/`。
-- 生成一致性是本机与 CI 的硬约束：生成后 `git status --porcelain` 必须为空；CI 的 `generated` 作业先核对子模块 SHA 已登记在 `THIRD-PARTY-NOTICES.md`，再重跑生成器并检查工作区无差异。
+- 生成一致性是本机与 CI 的硬约束：生成后 `git status --porcelain` 必须为空；CI 的 `generated` 作业重跑生成器并检查工作区无差异。
 
 ## 许可证与文档维护
 
 - 本项目代码采用 `AGPL-3.0-or-later`（SPDX 标识），完整条款见根目录 `LICENSE`；`Cargo.toml` 的 `license` 字段必须与之保持一致。
-- 上游宇树 SDK 的 BSD 3-Clause 声明集中在 `THIRD-PARTY-NOTICES.md`，必须逐字保留，不得改写、合并或删除；新增派生来源或升级上游版本时，同步登记来源仓库与 commit 哈希。
+- 上游宇树 SDK 的 BSD 3-Clause 条款原文随子模块检出（`providers/unitree_sdk2/LICENSE`、`providers/unitree_sdk2_python/LICENSE`），仓库内不再另存副本；依赖与许可证清单维护在 `README.md` 的「致谢与依赖许可」表，新增派生来源或升级上游版本时同步更新该表。
 
 ## Git 提交规范
 
