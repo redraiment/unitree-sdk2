@@ -357,13 +357,15 @@ Python 独有：`Squat2StandUp`、`Lie2StandUp`、`StandUp2Squat`。
 | `Damp` | `LocoClient.Damp` | `damp` |  |
 | `Start` | `LocoClient.Start` | `start` |  |
 | `StandUp` | — | `stand_up` |  |
+| `LieDown` | `LocoClient.StandUp2Lie` | `lie_down` | C++ 2026-11 新增；FSM 702，与 Python 同名异写 |
+| `GetUp` | `LocoClient.Lie2StandUp` | `get_up` | C++ 组合语义：`StandUp` → 阻塞 3 秒 → FSM 701；Rust 以异步等待保留同一序列 |
 | `ZeroTorque` | `LocoClient.ZeroTorque` | `zero_torque` |  |
 | `StopMove` | `LocoClient.StopMove` | `stop_move` |  |
 | `Move` | `LocoClient.Move` | `r#move` / `move_with_mode` | 3 参重载 → `r#move`；4 参重载 → `move_with_mode(..., continuous)` |
 | `SwitchMoveMode` | — | `switch_move_mode` |  |
 | `SetSpeedMode` | — | `set_speed_mode` |  |
 
-Python 独有：`WaveHand`、`Stance`、`ShakeHand`、`SetTaskId`、`Lie2StandUp`、`StandUp2Lie`。
+Python 独有：`WaveHand`、`Stance`、`ShakeHand`、`SetTaskId`。
 
 #### b2 RobotState
 
@@ -626,7 +628,7 @@ Rust 以 C++ 头文件为准，上述方法均已实现；只有 Python 客户�
 | 客户端 | Python 独有 | Rust 处理 |
 | --- | --- | --- |
 | G1 Loco | `Squat2StandUp`、`Lie2StandUp`、`StandUp2Squat` | 视为 Python 组合封装，不实现；Rust 暴露对应的 `squat`/`stand_up`/`sit` 原子操作 |
-| R1 Loco | `Stance`、`Lie2StandUp`、`StandUp2Lie`、`WaveHand`、`ShakeHand`、`SetTaskId` | C++ 头文件无声明，Rust 不凭 Python 猜测协议 |
+| R1 Loco | `Stance`、`WaveHand`、`ShakeHand`、`SetTaskId` | C++ 头文件无声明，Rust 不凭 Python 猜测协议；`Lie2StandUp`/`StandUp2Lie` 已由 C++ `GetUp`/`LieDown` 覆盖 |
 | Go2 Sport | `AutoRecoverySet`、`AutoRecoveryGet` | 与 C++ `AutoRecoverSet`/`AutoRecoverGet` 同名异写；Rust 保留 C++ 名称 `auto_recover_set` / `auto_recover_get` |
 | B2 Sport | `FreeEuler` | C++ 无此名；Rust 提供 `free_euler`，保留与 Python 相同的能力但以 C++ 语义为准 |
 
@@ -643,3 +645,4 @@ Rust 以 C++ 头文件为准，上述方法均已实现；只有 Python 客户�
 - 同名重载被拆成语义明确的 Rust 方法：`Move` → `r#move`/`move_with_mode`，`ExecuteAction` → `execute_action`/`execute_custom_action`，`Meta` → `meta`/`meta_json`。
 - 回调式 API 统一改为异步接口：`SetDataHandler` → 订阅流/回调订阅，`ChangeStatusMessageHandler` → `ConfigSubscription::recv`。
 - 共享服务按型号暴露：`AudioClient`、`ConfigClient`、`MotionSwitcherClient` 的实现只在 `robot::service`，对外路径为 `robot::<型号>::<service>`。
+- H2X 上游未声明客户端头文件，只提供 `unitree_hg` 低层示例与 `h2x/common/terminations.hpp`（与 H2 版本逐函数等价）；`robot::h2x` 是 `h2` 的别名，方法集与 H2 一致。

@@ -3,6 +3,10 @@
 use crate::Result;
 use crate::protocol::rpc::RpcClient;
 use crate::robot::ClientTransport;
+use std::time::Duration;
+
+/// C++ `GetUp` 在起立与躺起 FSM 切换之间阻塞 3 秒。
+const GET_UP_DELAY: Duration = Duration::from_secs(3);
 
 pub const SERVICE_NAME: &str = "sport";
 pub const API_VERSION: &str = "1.0.0.0";
@@ -110,6 +114,22 @@ impl<T: ClientTransport> LocoClient<T> {
         self.set_fsm_id(4).await
     }
 
+    /// 与 Python `StandUp2Lie` 相同的躺下状态。
+    pub async fn lie_down(&self) -> Result<()> {
+        self.set_fsm_id(702).await
+    }
+
+    /// C++ `GetUp` 的组合语义：先起立，等待 3 秒后再切换到躺起 FSM。
+    pub async fn get_up(&self) -> Result<()> {
+        self.get_up_after(GET_UP_DELAY).await
+    }
+
+    async fn get_up_after(&self, delay: Duration) -> Result<()> {
+        self.stand_up().await?;
+        tokio::time::sleep(delay).await;
+        self.set_fsm_id(701).await
+    }
+
     pub async fn zero_torque(&self) -> Result<()> {
         self.set_fsm_id(0).await
     }
@@ -146,6 +166,34 @@ mod tests {
     use super::ROBOT_API_ID_LOCO_SET_FSM_ID;
     use super::ROBOT_API_ID_LOCO_SET_VELOCITY;
     use crate::testing::mock::MockTransport;
+    use std::time::Duration;
+
+    #[tokio::test]
+    async fn lie_and_get_up_match_cpp_fsm_sequence() {
+        let rpc = MockTransport::default();
+        let client = LocoClient::new(rpc.clone());
+        client.lie_down().await.unwrap();
+        rpc.assert_request(
+            ROBOT_API_ID_LOCO_SET_FSM_ID,
+            Some(serde_json::json!({"data":702})),
+            false,
+        )
+        .await;
+        client.get_up_after(Duration::ZERO).await.unwrap();
+        rpc.assert_request(
+            ROBOT_API_ID_LOCO_SET_FSM_ID,
+            Some(serde_json::json!({"data":4})),
+            false,
+        )
+        .await;
+        rpc.assert_request(
+            ROBOT_API_ID_LOCO_SET_FSM_ID,
+            Some(serde_json::json!({"data":701})),
+            false,
+        )
+        .await;
+    }
+
     #[tokio::test]
     async fn device_fsm_and_move_duration_match_cpp() {
         let rpc = MockTransport::default();

@@ -38,10 +38,24 @@ g1 = []
 g1d = ["g1"]
 h1 = []
 h2 = []
+h2x = ["h2"]
 r1 = []
 a2 = []
 as2 = []
-all-robots = ["go2", "go2w", "b2", "b2w", "g1", "g1d", "h1", "h2", "r1", "a2", "as2"]
+all-robots = [
+    "go2",
+    "go2w",
+    "b2",
+    "b2w",
+    "g1",
+    "g1d",
+    "h1",
+    "h2",
+    "h2x",
+    "r1",
+    "a2",
+    "as2",
+]
 
 [dependencies]
 cyclonedds-rust-sys = "1.2.2"

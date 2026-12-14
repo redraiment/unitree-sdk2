@@ -8,7 +8,7 @@
 
 | 来源仓库 | 对应版本 | 被使用的部分 |
 | --- | --- | --- |
-| `unitree_sdk2`（C++，权威基准） | `d1abf001220d3e5f59e00a0c4aaa595e00089a4a` | DDS 消息字段布局与 XTypes 元数据、RPC API 编号与协议常量、CRC 算法与内存布局、底层控制指令语义、无线遥控器协议 |
+| `unitree_sdk2`（C++，权威基准） | `b7fec6020eb93d4c059a6edf19905e12a75a8d3d` | DDS 消息字段布局与 XTypes 元数据、RPC API 编号与协议常量、CRC 算法与内存布局、底层控制指令语义、无线遥控器协议 |
 | `unitree_sdk2_python`（Python，辅助参考） | `814556d15970dd2ecf1c9984e845ca02ab07e206` | 仅上游 Python 提供的客户端行为（如 B2 VUI）、JSON 转换与响应解析规则 |
 | `unitree_sdk2` 中的 `include/unitree/dds_wrapper` 子树 | 同 C++ 仓库 | 遥控器按键边沿检测与摇杆轴平滑的算法行为 |
 

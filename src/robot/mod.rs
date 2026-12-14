@@ -187,6 +187,9 @@ pub use g1 as g1d;
 /// Go2-W 使用上游 SDK 提供的 Go2 服务契约。
 #[cfg(feature = "go2w")]
 pub use go2 as go2w;
+/// H2X 上游未声明独立客户端，复用 H2 服务契约。
+#[cfg(feature = "h2x")]
+pub use h2 as h2x;
 
 #[cfg(test)]
 mod tests {

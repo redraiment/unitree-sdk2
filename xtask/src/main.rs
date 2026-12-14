@@ -14,11 +14,11 @@ use std::process::ExitCode;
 const LOOPBACK_CONFIG: &str = "tests/fixtures/cyclonedds-loopback.xml";
 
 /// 需要独立编译检查的设备 feature。
-const DEVICES: [&str; 11] = [
-    "go2", "go2w", "b2", "b2w", "g1", "g1d", "h1", "h2", "r1", "a2", "as2",
+const DEVICES: [&str; 12] = [
+    "go2", "go2w", "b2", "b2w", "g1", "g1d", "h1", "h2", "h2x", "r1", "a2", "as2",
 ];
 
-/// 完整检查序列：格式、静态检查、两种 feature 组合的测试与 11 个设备 feature 的编译检查。
+/// 完整检查序列：格式、静态检查、两种 feature 组合的测试与 12 个设备 feature 的编译检查。
 const CHECK_STEPS: [&[&str]; 4] = [
     &["fmt", "--all", "--check"],
     &[
