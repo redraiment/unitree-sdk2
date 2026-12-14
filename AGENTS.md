@@ -45,6 +45,7 @@
 
 - 测试以内联 `#[cfg(test)] mod tests` 编写。
 - 执行涉及原生 DDS 的测试前，必须将 `CYCLONEDDS_URI` 设为 `tests/fixtures/cyclonedds-loopback.xml` 的内容，避免自动绑定到真实机器人网卡。
+- CycloneDDS 由 `.cargo/config.toml` 的 `CYCLONEDDS_STATIC=1` 静态链接：依赖 crate 的 `-rpath` 无法传播到本仓库二进制，动态链接的产物运行时会找不到 `libddsc.so.11`。切换链接方式后必须先 `rm -rf target/*/build/cyclonedds-rust-sys`，否则构建脚本会复用已有的 `libddsc.so`，链接方式静默不变。
 - 变更完成后，在仓库根目录运行 `cargo xtask check`。
 - 该任务由 `xtask/` 实现，会自动配置回环 `CYCLONEDDS_URI`，并依次执行 `cargo fmt --all --check`、`cargo clippy --locked -p unitree-sdk2 --all-targets --all-features -- -D warnings`、`--all-features` 与 `--no-default-features` 测试，以及全部 11 个设备 feature 的独立编译检查。
 - 重新生成消息绑定使用 `cargo xtask generate-idl`（默认读取 `providers/unitree_sdk2`，可用 `--cpp <path>` 覆盖），输出固定写入 `src/protocol/idl/generated/`。

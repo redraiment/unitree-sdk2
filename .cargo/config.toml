@@ -1,2 +1,9 @@
 [alias]
 xtask = "run --package xtask --quiet --"
+
+[env]
+# CycloneDDS 以静态库链接。`cyclonedds-rust-sys` 是库目标，其 build.rs 里的
+# `cargo:rustc-link-arg=-Wl,-rpath,...` 只作用于该包自己的目标，不会传播到本
+# 仓库的二进制，因此动态链接的产物在运行时找不到 OUT_DIR 里的 libddsc.so.11。
+# 静态链接产出自我包含的可执行文件，可直接拷贝到机器人上运行。
+CYCLONEDDS_STATIC = "1"
