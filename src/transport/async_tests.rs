@@ -23,6 +23,9 @@ use tokio::sync::watch;
 const BLOCKING_TIME: Duration = Duration::from_millis(300);
 const MIN_BLOCKING_TIME: Duration = Duration::from_millis(250);
 const TICK: Duration = Duration::from_millis(10);
+// 虚拟化 CI（尤其是 macOS）在并发测试下存在定时器合并与调度抖动，
+// 300ms 窗口内可能仅触发 8~9 次 10ms 定时；真正阻塞时 ticks 会退化至 0~1 且 max_gap >= 300ms。
+const MIN_TICKS: usize = 5;
 const MAX_SCHEDULING_GAP: Duration = Duration::from_millis(150);
 
 struct Scheduling {
@@ -75,7 +78,7 @@ fn assert_worker_progress(label: &str, elapsed: Duration, scheduling: Scheduling
         "test must exercise real blocking work: {elapsed:?}"
     );
     assert!(
-        scheduling.ticks >= 10,
+        scheduling.ticks >= MIN_TICKS,
         "single Tokio worker made only {} timer ticks during {elapsed:?}",
         scheduling.ticks
     );
