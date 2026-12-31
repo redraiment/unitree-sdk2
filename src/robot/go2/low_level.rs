@@ -216,7 +216,9 @@ mod tests {
     async fn convenience_publisher_prepares_crc_and_subscription_tracks_latest() {
         use crate::transport::ChannelQos;
         use std::time::Duration;
-        let factory = crate::testing::transport::factory(226, ChannelQos::default()).await;
+        // 该测试校验固定主题名 `rt/lowcmd`，按进程隔离域 ID 以避开并发测试串扰。
+        let domain_id = 226 + (std::process::id() % 4);
+        let factory = crate::testing::transport::factory(domain_id, ChannelQos::default()).await;
         let mut subscription = low_cmd_subscription(&factory).await.unwrap();
         let mut publisher = low_cmd_publisher(&factory).await.unwrap();
         assert!(subscription.is_timeout());

@@ -99,8 +99,10 @@ pub(crate) async fn native_roundtrip<T>(factory: &crate::transport::ChannelFacto
 where
     T: DdsType + Sample + Default + Debug + PartialEq + Sync + Clone,
 {
-    let subscriber = factory.subscriber::<T>(topic).await.unwrap();
-    let publisher = factory.publisher::<T>(topic).await.unwrap();
+    // 按进程隔离主题名，避免并发执行测试时串读其他进程的默认样本。
+    let topic = format!("{topic}_{}", std::process::id());
+    let subscriber = factory.subscriber::<T>(&topic).await.unwrap();
+    let publisher = factory.publisher::<T>(&topic).await.unwrap();
     for value in [T::sample(&mut 0), T::default()] {
         publisher
             .write_with_wait(value.clone(), std::time::Duration::from_secs(2))

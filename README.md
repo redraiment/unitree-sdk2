@@ -6,24 +6,18 @@ SDK 的协议逻辑与机器人业务逻辑使用 Rust 实现。SDK 通过 `cycl
 
 ## 构建与链接
 
-仓库内的 [`.cargo/config.toml`](.cargo/config.toml) 通过 `CYCLONEDDS_STATIC=1` 让 CycloneDDS 以静态库链接。产物是自我包含的可执行文件，可以直接拷贝到机器人上运行，不依赖目标机安装的 `libddsc.so`。
+`Cargo.toml` 通过 `cyclonedds-rust-sys` 的 `static` feature（`cyclonedds-rust-sys = { version = "1.3.0", features = ["static"] }`）默认以静态库链接 CycloneDDS。下游项目无需在自己的 `.cargo/config.toml` 中设置 `CYCLONEDDS_STATIC=1`，产物本身即为自我包含的可执行文件，可以直接拷贝到机器人上运行，不依赖目标机安装的 `libddsc.so`。
 
-不能依赖上游的动态链接：`cyclonedds-rust-sys` 是库目标，其 `build.rs` 里的 `cargo:rustc-link-arg=-Wl,-rpath,...` 只作用于该包自己的目标，不会传播到本仓库的二进制。最终产物因此只记录了 `libddsc.so.11` 这个 SONAME，而没有指向 Cargo 构建目录的 rpath，运行时报：
+不能依赖上游的动态链接：`cyclonedds-rust-sys` 是库目标，其 `build.rs` 里的 `cargo:rustc-link-arg=-Wl,-rpath,...` 只作用于该包自己的目标，不会传播到最终二进制。若以动态链接构建，最终产物只记录了 `libddsc.so.11` 这个 SONAME，而没有指向 Cargo 构建目录的 rpath，运行时会报：
 
 ```text
 error while loading shared libraries: libddsc.so.11: cannot open shared object file: No such file or directory
 ```
 
-切换链接模式（静态 ⇄ 动态）时必须先删掉 C 库构建目录，否则构建脚本会复用已存在的 `libddsc.so`，链接方式静默不变：
+切换链接模式（静态 ⇄ 动态）时必须先删掉 C 库构建目录，否则构建脚本会复用已存在的 `libddsc.so` / `libddsc.a`，链接方式静默不变：
 
 ```sh
 rm -rf target/*/build/cyclonedds-rust-sys
-```
-
-确实要用动态链接（例如复用系统安装的 CycloneDDS）时，移除该变量后需要把库目录加进加载路径再运行：Linux 用 `LD_LIBRARY_PATH`，macOS 用 `DYLD_LIBRARY_PATH`。
-
-```sh
-export LD_LIBRARY_PATH="$(dirname "$(find target/release/build -name 'libddsc.so.11' | head -1)")"
 ```
 
 ## 设备 feature

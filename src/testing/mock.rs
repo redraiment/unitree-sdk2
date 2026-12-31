@@ -1,5 +1,20 @@
 //! 机器人 RPC 测试替身：记录请求并按序返回预置响应。
 
+// 未启用任何设备 feature 时，仅部分通用测试使用 MockTransport，其余方法与字段在单测中暂未被调用。
+#![cfg_attr(
+    not(any(
+        feature = "go2",
+        feature = "b2",
+        feature = "g1",
+        feature = "h1",
+        feature = "h2",
+        feature = "r1",
+        feature = "a2",
+        feature = "as2"
+    )),
+    allow(dead_code)
+)]
+
 use crate::Result;
 use crate::robot::CallResponse;
 use crate::robot::ClientTransport;
